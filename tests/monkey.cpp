@@ -47,8 +47,8 @@
 // begin and end at any moment. It passes when nothing crashes or hangs, best
 // with a memory checker. It presses every button there is, so it only runs in
 // a sandbox, see build-tools/work/crash/monkey.sh, and never on its own:
-//   FLUX_MONKEY=1 FluxMonkey SEED SECONDS [session|viewer|host|ssh]
-using namespace flux;
+//   NOVA_MONKEY=1 NovaMonkey SEED SECONDS [session|viewer|host|ssh]
+using namespace nova;
 namespace {
 QRandomGenerator *dice=nullptr;
 bool chance(int percent) {return dice->bounded(100)<percent;}
@@ -174,8 +174,8 @@ void act() {
     }
     QMetaObject::invokeMethod(top,"close",Qt::QueuedConnection);
 }
-QVector<flux::Display> screens() {
-    QVector<flux::Display> list;
+QVector<nova::Display> screens() {
+    QVector<nova::Display> list;
     for (int i=0,n=1+dice->bounded(3);i<n;++i) list.append({QString("d%1").arg(i),QString("Display %1").arg(i+1),{i*640,0,640,480},{640,480}});
     return list;
 }
@@ -197,7 +197,7 @@ ScreenFactory adds() {
     };
 }
 std::unique_ptr<Link> host() {
-    std::unique_ptr<Link> l(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Picture>(d.pixels);},{},[](const flux::Display &,Input){}));
+    std::unique_ptr<Link> l(new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Picture>(d.pixels);},{},[](const nova::Display &,Input){}));
     l->enableVirtualScreen(adds());
     auto *raw=l.get();
     QObject::connect(raw,&Link::virtualScreenRequested,raw,[raw]{raw->answerVirtualScreen(raw->thread() && chance(80));});
@@ -352,10 +352,10 @@ void ssh() {
 }
 }
 int main(int argc,char **argv) {
-    if (qgetenv("FLUX_MONKEY")!="1") {fprintf(stderr,"This presses every button there is. See the top of tests/monkey.cpp.\n");return 77;}
+    if (qgetenv("NOVA_MONKEY")!="1") {fprintf(stderr,"This presses every button there is. See the top of tests/monkey.cpp.\n");return 77;}
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxMonkey");app.setApplicationVersion(FLUX_VERSION);
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaMonkey");app.setApplicationVersion(NOVA_VERSION);
     const auto seed=app.arguments().value(1,"1").toUInt();
     const qint64 seconds=app.arguments().value(2,"60").toInt();
     const auto only=app.arguments().value(3);

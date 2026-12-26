@@ -2,7 +2,7 @@
 #include "model.h"
 #include <QHostAddress>
 
-namespace flux::Saved {
+namespace nova::Saved {
 enum class Identity { Viewer, LocalHost, InternetHost, GrantIntegrity, LocalShell, InternetShell };
 struct Device {
     QByteArray key, routes;

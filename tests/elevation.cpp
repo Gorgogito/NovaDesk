@@ -1,4 +1,4 @@
-// Administrator access on a Windows host: the records FluxDesk sends its input
+// Administrator access on a Windows host: the records NovaDesk sends its input
 // helper, the session messages, and the consent flow between real connections
 // with a made-up helper. Nothing here runs anything as an administrator or
 // injects input into this computer.
@@ -26,7 +26,7 @@
 #include <stdexcept>
 #include <vector>
 
-using namespace flux;
+using namespace nova;
 namespace S=screeninput;
 namespace W=ElevationWire;
 namespace {
@@ -66,7 +66,7 @@ size_t packed(std::initializer_list<S::Record> records,uint8_t *out) {
     return S::pack(list.data(),list.size(),out);
 }
 
-// The records of the pipe between FluxDesk and its helper, and what the helper refuses.
+// The records of the pipe between NovaDesk and its helper, and what the helper refuses.
 void records() {
     const QList<S::Record> good{
         key(0x41,0x1e,0),key(0x41,0x1e,S::keyUp),key(0x27,0x4d,S::extendedKey),key(0x27,0x4d,S::extendedKey|S::keyUp),
@@ -77,7 +77,7 @@ void records() {
         pen(S::inRange|S::penUpdate,10,20),pen(S::inRange|S::inContact|S::penDown,-5,7,1024,359,90,-90,S::barrel|S::inverted|S::eraser),
         pen(S::inRange|S::inContact|S::penUpdate,S::maxPixels,-S::maxPixels,512,0,-90,90),pen(S::inRange|S::penUp,1,1),
         pen(S::penUpdate,1,1)};
-    for (const auto &r:good) check(S::valid(r) && readable(r),"a record FluxDesk sends was refused");
+    for (const auto &r:good) check(S::valid(r) && readable(r),"a record NovaDesk sends was refused");
     // Little-endian, and the unused byte stays zero.
     uint8_t bytes[S::recordBytes];
     S::write(pen(S::inRange|S::inContact|S::penDown,-2,0x01020304,1024,359,-90,90,S::eraser),bytes);
@@ -105,10 +105,10 @@ void records() {
     };
     for (const auto &[r,why]:bad) {
         if (S::valid(r)) qWarning()<<why;
-        check(!S::valid(r),"a record FluxDesk never sends was accepted");
+        check(!S::valid(r),"a record NovaDesk never sends was accepted");
         S::Record back;
         S::write(r,bytes);
-        check(!S::read(bytes,back),"a record FluxDesk never sends was read");
+        check(!S::read(bytes,back),"a record NovaDesk never sends was read");
     }
     // Fields a type does not use stay zero.
     auto stray=key(0x41,0,0);stray.x=1;check(!S::valid(stray),"a key with a position was accepted");
@@ -135,7 +135,7 @@ void records() {
     check(!S::unpack(message,2*S::recordBytes,out),"a pen beside a key was unpacked");
     S::write(key(0x41,0,0),message+S::recordBytes);message[S::recordBytes+8]=0;
     check(!S::unpack(message,2*S::recordBytes,out),"a message with one bad record was unpacked");
-    // Random bytes, and records FluxDesk sends with a byte changed, never crash
+    // Random bytes, and records NovaDesk sends with a byte changed, never crash
     // it, and whatever it accepts reads back the same.
     auto *random=QRandomGenerator::global();
     int accepted=0;
@@ -173,7 +173,7 @@ void records() {
     let.clear();
     pressed.release([&](const S::Record &r){let.append(r);});
     check(let.isEmpty(),"the helper lets go of something twice");
-    qInfo()<<"Input records: every kind FluxDesk sends, exact bytes, malformed fields, sizes, random bytes and releases passed";
+    qInfo()<<"Input records: every kind NovaDesk sends, exact bytes, malformed fields, sizes, random bytes and releases passed";
 }
 
 void wire() {
@@ -195,12 +195,12 @@ void wire() {
 struct Pattern final : Capture {
     QImage image;
     int n=0;
-    explicit Pattern(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,90,160));}
+    explicit Pattern(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,90,160));}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> pattern(const flux::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
+std::unique_ptr<Capture> pattern(const nova::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
 // Stands in for the Windows helper. It counts how many are alive.
 struct Helpers {
     int started=0,live=0;
@@ -222,7 +222,7 @@ struct Helpers {
 };
 struct Pair {
     QList<Input> input;
-    Link host{&pattern,{},[this](const flux::Display &,Input e){input.append(e);}};
+    Link host{&pattern,{},[this](const nova::Display &,Input e){input.append(e);}};
     Link viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     QList<int> hostSaid,viewerHeard;
@@ -505,7 +505,7 @@ void hostileViewer() {
     };
     for (const auto &item:cases) {
         Helpers helpers;
-        Link host(&pattern,{},[](const flux::Display &,Input){});
+        Link host(&pattern,{},[](const nova::Display &,Input){});
         host.enableElevation(helpers.factory());
         QString ended,text;bool done=false;int asked=0;
         QObject::connect(&host,&Link::finished,&host,[&](QString why){done=true;ended=why;});
@@ -575,7 +575,7 @@ void hostileHost() {
         QObject::connect(&viewer,&Link::elevationChanged,&viewer,[&](int a){heard.append(a);});
         const auto pin=me.cert.digest(QCryptographicHash::Sha256).left(16);
         const QByteArray secret(16,'q');
-        viewer.join(QString("flux://127.0.0.1:%1/%2").arg(server.serverPort())
+        viewer.join(QString("nova://127.0.0.1:%1/%2").arg(server.serverPort())
                     .arg(QString::fromLatin1((pin+secret).toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals))));
         check(until(5000,[&]{return server.fd>=0;}),"the viewer did not come");
         QSslSocket socket;Raw raw;raw.attach(&socket);
@@ -607,7 +607,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("ElevationTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("ElevationTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");

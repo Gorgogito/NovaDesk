@@ -13,7 +13,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $root=(Get-Location).Path
 $python=(Get-Command python.exe -ErrorAction Stop).Source
 . "$PSScriptRoot\windows-target.ps1"
-$target=Get-FluxWindowsTarget $Lite.IsPresent
+$target=Get-NovaWindowsTarget $Lite.IsPresent
 $arch=$target.Architecture
 $build=$target.Build
 $edition=$target.Name
@@ -48,7 +48,7 @@ if (!$PackageOnly) {
     $env:PATH="$QtRoot\bin;$OpenSslRoot\bin;$env:PATH"
     if (!$Lite) { $env:PATH="$ff\bin;$env:PATH" }
     $env:CARGO_BUILD_JOBS=$Jobs
-    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DFFMPEG_ROOT=$ff" "-DFLUX_LITE=$flag"
+    cmake --fresh -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$QtRoot" "-DQt6_DIR=$QtRoot\lib\cmake\Qt6" "-DOPENSSL_ROOT_DIR=$OpenSslRoot" "-DFFMPEG_ROOT=$ff" "-DNOVA_LITE=$flag"
     if ($LASTEXITCODE) { throw 'Configure failed' }
     cmake --build $build --parallel $Jobs '--' -k 0 # Report every compile error, not only the first.
     if ($LASTEXITCODE) { throw 'Compilation failed' }
@@ -67,7 +67,7 @@ if (!$PackageOnly) {
 }
 # Keep earlier portable installs usable while building the next release.
 $version=(Get-Item -LiteralPath "$build\$($target.Program).exe").VersionInfo.ProductVersion
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Build a versioned FluxDesk executable before packaging.' }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Build a versioned NovaDesk executable before packaging.' }
 $release=Join-Path "$root\dist\$version" $target.Directory
 $stage=Join-Path "$root\$build" ("portable-"+[guid]::NewGuid().ToString('N'))
 $out=Join-Path $stage $edition
@@ -75,14 +75,14 @@ foreach ($d in @($out,"$out\platforms","$out\tls","$out\multimedia","$out\imagef
     New-Item -ItemType Directory -Path $d -Force | Out-Null
 }
 Copy-Item "$build\$($target.Program).exe" $out
-Copy-Item "$build\FluxScreen.exe","$build\FluxService.exe" $out
-Copy-Item "$build\FluxPath.exe" $out
-Copy-Item "$build\fluxnet.dll" $out
+Copy-Item "$build\NovaScreen.exe","$build\NovaService.exe" $out
+Copy-Item "$build\NovaPath.exe" $out
+Copy-Item "$build\novanet.dll" $out
 # The programs were signed while they were built, see packaging/details.cmake.
-if ($env:FLUX_SIGN_COMMAND) {
-    $sign=$env:FLUX_SIGN_COMMAND -split ';'
-    & $sign[0] @($sign | Select-Object -Skip 1) "$out\fluxnet.dll"
-    if ($LASTEXITCODE) { throw 'Could not sign fluxnet.dll' }
+if ($env:NOVA_SIGN_COMMAND) {
+    $sign=$env:NOVA_SIGN_COMMAND -split ';'
+    & $sign[0] @($sign | Select-Object -Skip 1) "$out\novanet.dll"
+    if ($LASTEXITCODE) { throw 'Could not sign novanet.dll' }
 }
 Copy-Item "$QtRoot\plugins\platforms\qwindows.dll" "$out\platforms"
 Copy-Item "$QtRoot\plugins\tls\qopensslbackend.dll" "$out\tls"
@@ -125,15 +125,15 @@ $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
 $env:QT_PLUGIN_PATH=''
 $env:QT_QPA_PLATFORM_PLUGIN_PATH=''
 $env:QT_FORCE_STDERR_LOGGING='1'
-Copy-Item "$build\FluxCheck.exe" $out
+Copy-Item "$build\NovaCheck.exe" $out
 try {
-    Test-FluxWindowsBinaries $out $arch
+    Test-NovaWindowsBinaries $out $arch
     $smoke=Start-Process -FilePath "$out\$($target.Program).exe" -ArgumentList '--check-runtime' -WindowStyle Hidden -Wait -PassThru
     if ($smoke.ExitCode) { throw "Isolated $edition runtime check failed ($($smoke.ExitCode))" }
-    & "$out\FluxCheck.exe"
+    & "$out\NovaCheck.exe"
     if ($LASTEXITCODE) { throw "Isolated $edition self-test failed" }
 } finally {
-    Remove-Item -LiteralPath "$out\FluxCheck.exe" -Force
+    Remove-Item -LiteralPath "$out\NovaCheck.exe" -Force
 }
 $final=Join-Path $release $edition
 New-Item -ItemType Directory -Path $release -Force | Out-Null

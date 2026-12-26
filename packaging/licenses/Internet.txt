@@ -1,4 +1,4 @@
-FluxDesk internet transport dependencies
+NovaDesk internet transport dependencies
 
 This inventory covers the Rust lockfile for all target platforms.
 Some platform-specific and build-only dependencies are absent from a given binary.

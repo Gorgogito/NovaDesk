@@ -18,13 +18,13 @@
 #include <windows.h>
 #endif
 
-// `FluxDesk --mcp`: MCP over stdin and stdout for agents that start a command.
+// `NovaDesk --mcp`: MCP over stdin and stdout for agents that start a command.
 // One JSON-RPC message per line. The handshake, discovery and the tool list are
-// answered here, so that an agent can start before FluxDesk does. Each tool
+// answered here, so that an agent can start before NovaDesk does. Each tool
 // call goes to the running app's server with the key from this account's
 // settings, and starts the app first if it isn't running. If AI agents are
 // turned off, calls say so. Nothing but MCP messages goes to stdout.
-namespace flux {
+namespace nova {
 namespace {
 const char *const versionKey="io.modelcontextprotocol/protocolVersion";
 QByteArray idKey(const QJsonValue &id) {

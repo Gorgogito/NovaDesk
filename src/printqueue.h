@@ -18,7 +18,7 @@
 #include <memory>
 #include <vector>
 
-namespace flux {
+namespace nova {
 struct QueueCommand {
     QString program;
     QStringList arguments;

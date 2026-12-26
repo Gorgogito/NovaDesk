@@ -1,11 +1,11 @@
 # Shared by portable and MSIX packaging. Both execute native build products.
-function Get-FluxWindowsTarget([bool]$IsLite) {
+function Get-NovaWindowsTarget([bool]$IsLite) {
     $arch=$env:VSCMD_ARG_TGT_ARCH
     if ($arch -notin 'x64','arm64') {
         throw 'Use a Visual Studio x64 or ARM64 developer shell matching the installed Qt kit.'
     }
     $build='build'
-    $program='FluxDesk'
+    $program='NovaDesk'
     $suffix='win64'
     $directory=''
     if ($IsLite) { $build+='-lite' }
@@ -21,7 +21,7 @@ function Get-FluxWindowsTarget([bool]$IsLite) {
     [PSCustomObject]@{Architecture=$arch;Build=$build;Name=$name;Program=$program;Suffix=$suffix;Directory=$directory}
 }
 
-function Test-FluxWindowsBinaries([string]$Folder,[string]$Architecture) {
+function Test-NovaWindowsBinaries([string]$Folder,[string]$Architecture) {
     $machine=@{x64=0x8664;arm64=0xaa64}[$Architecture]
     foreach ($file in Get-ChildItem -LiteralPath $Folder -File -Recurse) {
         if ($file.Extension -notin '.exe','.dll') {continue}

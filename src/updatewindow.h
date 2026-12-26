@@ -8,7 +8,7 @@ class QPushButton;
 class QTextBrowser;
 // What the updater is doing, for someone to look at whenever they like. It only
 // shows an Update that belongs to Home, so closing it changes nothing.
-namespace flux {
+namespace nova {
 class UpdateWindow final : public QDialog {
 public:
     explicit UpdateWindow(Update *update,QWidget *parent=nullptr);

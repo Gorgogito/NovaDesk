@@ -1,6 +1,6 @@
 # The viewer for phones and tablets. It joins invitations and never hosts, so
 # it leaves out capture, input injection, printing, helper processes and the
-# Teams workspace. With -DFLUX_MOBILE=ON a Mac builds the same app for testing.
+# Teams workspace. With -DNOVA_MOBILE=ON a Mac builds the same app for testing.
 # Its sources are those of the desktop app. Keep `mobile_core` in step with
 # `core` in CMakeLists.txt.
 if(NOT IOS AND NOT ANDROID AND NOT APPLE)
@@ -9,53 +9,53 @@ endif()
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Network Concurrent)
 if(APPLE AND NOT IOS AND TARGET WrapOpenGL::WrapOpenGL)
   # As in CMakeLists.txt: Qt 6.8 links AGL, which the macOS 26 SDK lacks.
-  execute_process(COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE flux_sdk OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  execute_process(COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE nova_sdk OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   if(IS_ABSOLUTE "${CMAKE_OSX_SYSROOT}")
-    set(flux_sdk "${CMAKE_OSX_SYSROOT}")
+    set(nova_sdk "${CMAKE_OSX_SYSROOT}")
   endif()
-  if(IS_DIRECTORY "${flux_sdk}" AND NOT EXISTS "${flux_sdk}/System/Library/Frameworks/AGL.framework")
+  if(IS_DIRECTORY "${nova_sdk}" AND NOT EXISTS "${nova_sdk}/System/Library/Frameworks/AGL.framework")
     get_target_property(gl_links WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
     list(FILTER gl_links EXCLUDE REGEX "AGL(\\.framework)?$")
     set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${gl_links}")
   endif()
 endif()
-add_compile_definitions(FLUX_LITE FLUX_MOBILE)
+add_compile_definitions(NOVA_LITE NOVA_MOBILE)
 # Phone SDKs have no OpenSSL. Give the one built for this platform and architecture.
-set(FLUX_OPENSSL_ROOT "" CACHE PATH "OpenSSL 3 for the phone platform, with include/ and lib/libcrypto.a")
+set(NOVA_OPENSSL_ROOT "" CACHE PATH "OpenSSL 3 for the phone platform, with include/ and lib/libcrypto.a")
 if(ANDROID)
   # Qt loads the same libraries for TLS, so they go into the app under the
   # names it looks for. packaging/android/openssl.sh builds them.
   foreach(name ssl crypto)
-    if(NOT EXISTS "${FLUX_OPENSSL_ROOT}/lib/lib${name}_3.so")
-      message(FATAL_ERROR "Set FLUX_OPENSSL_ROOT to the result of packaging/android/openssl.sh for ${ANDROID_ABI}.")
+    if(NOT EXISTS "${NOVA_OPENSSL_ROOT}/lib/lib${name}_3.so")
+      message(FATAL_ERROR "Set NOVA_OPENSSL_ROOT to the result of packaging/android/openssl.sh for ${ANDROID_ABI}.")
     endif()
   endforeach()
   add_library(OpenSSL::Crypto SHARED IMPORTED)
-  set_target_properties(OpenSSL::Crypto PROPERTIES IMPORTED_LOCATION "${FLUX_OPENSSL_ROOT}/lib/libcrypto_3.so"
-                        INTERFACE_INCLUDE_DIRECTORIES "${FLUX_OPENSSL_ROOT}/include")
-elseif(FLUX_OPENSSL_ROOT)
+  set_target_properties(OpenSSL::Crypto PROPERTIES IMPORTED_LOCATION "${NOVA_OPENSSL_ROOT}/lib/libcrypto_3.so"
+                        INTERFACE_INCLUDE_DIRECTORIES "${NOVA_OPENSSL_ROOT}/include")
+elseif(NOVA_OPENSSL_ROOT)
   add_library(OpenSSL::Crypto STATIC IMPORTED)
-  set_target_properties(OpenSSL::Crypto PROPERTIES IMPORTED_LOCATION "${FLUX_OPENSSL_ROOT}/lib/libcrypto.a"
-                        INTERFACE_INCLUDE_DIRECTORIES "${FLUX_OPENSSL_ROOT}/include")
+  set_target_properties(OpenSSL::Crypto PROPERTIES IMPORTED_LOCATION "${NOVA_OPENSSL_ROOT}/lib/libcrypto.a"
+                        INTERFACE_INCLUDE_DIRECTORIES "${NOVA_OPENSSL_ROOT}/include")
 else()
   find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
 endif()
 # Unbranded. A brand file only renames the desktop app so far.
-set(FLUX_BRAND_NAME FluxDesk)
-set(FLUX_BRAND_ID io.github.fluxdeskk.FluxDesk)
-set(FLUX_BRAND_ORGANIZATION FluxDesk)
-set(FLUX_BRAND_ACCENT "")
-set(FLUX_BRAND_WORKSPACE "")
-set(flux_branded false)
-set(flux_brand_lock false)
-set(flux_brand_icon "")
+set(NOVA_BRAND_NAME NovaDesk)
+set(NOVA_BRAND_ID io.github.gorgogito.NovaDesk)
+set(NOVA_BRAND_ORGANIZATION NovaDesk)
+set(NOVA_BRAND_ACCENT "")
+set(NOVA_BRAND_WORKSPACE "")
+set(nova_branded false)
+set(nova_brand_lock false)
+set(nova_brand_icon "")
 configure_file(src/brandinfo.h.in brand/brandinfo.h @ONLY)
 include(packaging/stats.cmake)
 include_directories(BEFORE "${CMAKE_CURRENT_BINARY_DIR}/brand")
 
 # The transport as a static library. An iOS app may not carry a loose dylib.
-set(FLUX_NET_DIR "${CMAKE_CURRENT_BINARY_DIR}/net" CACHE PATH "Rust target directory")
-set(net_library "${FLUX_NET_DIR}/${FLUX_RUST_TARGET}/release/${CMAKE_STATIC_LIBRARY_PREFIX}fluxnet${CMAKE_STATIC_LIBRARY_SUFFIX}")
+set(NOVA_NET_DIR "${CMAKE_CURRENT_BINARY_DIR}/net" CACHE PATH "Rust target directory")
+set(net_library "${NOVA_NET_DIR}/${NOVA_RUST_TARGET}/release/${CMAKE_STATIC_LIBRARY_PREFIX}novanet${CMAKE_STATIC_LIBRARY_SUFFIX}")
 set(net_env)
 if(IOS)
   # Xcode exports the phone's SDK, which Cargo's build scripts for this Mac cannot use.
@@ -68,7 +68,7 @@ foreach(name CARGO_HOME RUSTUP_HOME)
 endforeach()
 if(ANDROID)
   # The C parts of the TLS library build with the NDK's compiler for this ABI.
-  string(REPLACE "-" "_" triple "${FLUX_RUST_TARGET}")
+  string(REPLACE "-" "_" triple "${NOVA_RUST_TARGET}")
   list(APPEND net_env "CC_${triple}=${CMAKE_C_COMPILER}" "CFLAGS_${triple}=--target=${CMAKE_C_COMPILER_TARGET}"
        "AR_${triple}=${CMAKE_AR}")
   # Some crates also link a library of their own, with the same compiler.
@@ -77,12 +77,12 @@ if(ANDROID)
        "CARGO_TARGET_${triple}_RUSTFLAGS=-Clink-arg=--target=${CMAKE_C_COMPILER_TARGET}")
 endif()
 add_custom_command(OUTPUT "${net_library}"
-  COMMAND "${CMAKE_COMMAND}" -E env ${net_env} "${CARGO_EXECUTABLE}" rustc --locked --release --target "${FLUX_RUST_TARGET}"
-          --no-default-features --crate-type staticlib --manifest-path net/Cargo.toml --target-dir "${FLUX_NET_DIR}"
+  COMMAND "${CMAKE_COMMAND}" -E env ${net_env} "${CARGO_EXECUTABLE}" rustc --locked --release --target "${NOVA_RUST_TARGET}"
+          --no-default-features --crate-type staticlib --manifest-path net/Cargo.toml --target-dir "${NOVA_NET_DIR}"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   DEPENDS net/Cargo.toml net/Cargo.lock net/src/lib.rs net/src/check.rs net/src/code.rs net/src/pilot.rs net/src/repair.rs net/src/routes.rs net/src/tide.rs net/src/emulate.rs
   VERBATIM)
-add_custom_target(fluxnet DEPENDS "${net_library}")
+add_custom_target(novanet DEPENDS "${net_library}")
 if(APPLE)
   # What `cargo rustc -- --print native-static-libs` lists for Apple targets.
   set(net_system resolv objc iconv "-framework Foundation" "-framework Network" "-framework Security"
@@ -106,7 +106,7 @@ if(NOT IOS)
   # Video through the decoder of the phone, drawn with OpenGL ES. The test
   # build on a Mac has everything but the decoder.
   find_package(Qt6 6.6 REQUIRED COMPONENTS OpenGL OpenGLWidgets)
-  target_compile_definitions(mobile_core PUBLIC FLUX_PHONE_VIDEO)
+  target_compile_definitions(mobile_core PUBLIC NOVA_PHONE_VIDEO)
   target_sources(mobile_core PRIVATE mobile/avcheader.cpp mobile/phoneframe.cpp mobile/phoneplanes.cpp)
   target_link_libraries(mobile_core PUBLIC Qt6::OpenGL Qt6::OpenGLWidgets)
   if(ANDROID)
@@ -140,7 +140,7 @@ add_library(mobile_ui OBJECT mobile/connect.cpp mobile/connect.h mobile/collabor
   src/micmenu.cpp src/performance.cpp src/design.cpp src/foresight.cpp src/elevationmenu.cpp
   src/arrangedialog.cpp src/displaydrag.cpp src/pointerlock.cpp src/deviceid.cpp
   src/language.cpp src/languages/languages.qrc src/stats.cpp src/code.cpp src/code.h)
-set_source_files_properties(src/stats.cpp PROPERTIES COMPILE_DEFINITIONS "FLUX_STATS_URL=\"${flux_stats_url}\"")
+set_source_files_properties(src/stats.cpp PROPERTIES COMPILE_DEFINITIONS "NOVA_STATS_URL=\"${nova_stats_url}\"")
 target_include_directories(mobile_ui PUBLIC mobile PRIVATE third_party/lz4)
 if(ANDROID)
   target_sources(mobile_ui PRIVATE mobile/androidphone.cpp)
@@ -156,12 +156,12 @@ if(APPLE AND NOT IOS)
 endif()
 set_target_properties(mobile_ui PROPERTIES AUTORCC ON AUTORCC_OPTIONS "--format-version;1")
 target_link_libraries(mobile_ui PUBLIC mobile_core "${net_library}" ${net_system})
-add_dependencies(mobile_ui fluxnet)
-qt_add_executable(FluxDeskMobile MACOSX_BUNDLE mobile/main.cpp)
-target_link_libraries(FluxDeskMobile PRIVATE mobile_ui)
+add_dependencies(mobile_ui novanet)
+qt_add_executable(NovaDeskMobile MACOSX_BUNDLE mobile/main.cpp)
+target_link_libraries(NovaDeskMobile PRIVATE mobile_ui)
 if(APPLE)
-  set_target_properties(FluxDeskMobile PROPERTIES MACOSX_BUNDLE_BUNDLE_NAME "${FLUX_BRAND_NAME}"
-    MACOSX_BUNDLE_GUI_IDENTIFIER "${FLUX_BRAND_ID}" MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+  set_target_properties(NovaDeskMobile PROPERTIES MACOSX_BUNDLE_BUNDLE_NAME "${NOVA_BRAND_NAME}"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "${NOVA_BRAND_ID}" MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
 endif()
 if(IOS)
@@ -169,7 +169,7 @@ if(IOS)
   # iOS platform of Xcode just to build.
   set(QT_NO_SET_DEFAULT_IOS_LAUNCH_SCREEN ON)
   # Unsigned builds: add -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO.
-  set_target_properties(FluxDeskMobile PROPERTIES MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/mobile/Info.plist"
+  set_target_properties(NovaDeskMobile PROPERTIES MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/mobile/Info.plist"
     XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
 elseif(ANDROID)
   set(version_code "${PROJECT_VERSION_MAJOR}")
@@ -189,21 +189,21 @@ elseif(ANDROID)
   foreach(part Components Internet OpenSSL LZ4 miniaudio Geist LGPL-3.0 GPL-3.0)
     configure_file("packaging/licenses/${part}.txt" "${package}/assets/licenses/${part}.txt" COPYONLY)
   endforeach()
-  set_target_properties(FluxDeskMobile PROPERTIES QT_ANDROID_PACKAGE_SOURCE_DIR "${package}"
+  set_target_properties(NovaDeskMobile PROPERTIES QT_ANDROID_PACKAGE_SOURCE_DIR "${package}"
     QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}" QT_ANDROID_VERSION_CODE "${version_code}"
     QT_ANDROID_MIN_SDK_VERSION 28 QT_ANDROID_TARGET_SDK_VERSION 34
-    QT_ANDROID_EXTRA_LIBS "${FLUX_OPENSSL_ROOT}/lib/libcrypto_3.so;${FLUX_OPENSSL_ROOT}/lib/libssl_3.so")
+    QT_ANDROID_EXTRA_LIBS "${NOVA_OPENSSL_ROOT}/lib/libcrypto_3.so;${NOVA_OPENSSL_ROOT}/lib/libssl_3.so")
 endif()
 include(CTest)
 if(BUILD_TESTING AND NOT IOS AND NOT ANDROID)
-  add_test(NAME mobile-runtime COMMAND FluxDeskMobile -platform offscreen --check-runtime)
+  add_test(NAME mobile-runtime COMMAND NovaDeskMobile -platform offscreen --check-runtime)
   # The connect screen joins a host in the same process, and touches reach it.
   find_package(Qt6 6.6 QUIET COMPONENTS Test)
   if(TARGET Qt6::Test)
-    add_executable(FluxMobileCheck tests/mobile.cpp)
-    target_link_libraries(FluxMobileCheck PRIVATE mobile_ui Qt6::Test)
+    add_executable(NovaMobileCheck tests/mobile.cpp)
+    target_link_libraries(NovaMobileCheck PRIVATE mobile_ui Qt6::Test)
     foreach(part session home team return statistics codes video)
-      add_test(NAME mobile-${part} COMMAND FluxMobileCheck -platform offscreen --${part})
+      add_test(NAME mobile-${part} COMMAND NovaMobileCheck -platform offscreen --${part})
       set_tests_properties(mobile-${part} PROPERTIES TIMEOUT 120)
     endforeach()
   endif()

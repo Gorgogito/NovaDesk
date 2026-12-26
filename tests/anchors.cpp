@@ -11,11 +11,11 @@
 #include <random>
 #include <vector>
 
-using flux::AnchorTracker;
+using nova::AnchorTracker;
 using State=AnchorTracker::State;
 namespace {
 constexpr double pi=std::numbers::pi;
-constexpr int width=480,height=270; // what FluxDesk sends and follows
+constexpr int width=480,height=270; // what NovaDesk sends and follows
 int failures=0;
 void expect(bool ok,const char *what) {
     if (!ok) {std::printf("FAILED: %s\n",what);++failures;}

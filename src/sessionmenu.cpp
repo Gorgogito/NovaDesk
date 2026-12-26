@@ -13,7 +13,7 @@
 #include <QToolTip>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 class Handle final : public QAbstractButton {
 public:

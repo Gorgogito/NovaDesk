@@ -23,7 +23,7 @@
 #include <random>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -359,13 +359,13 @@ struct Still final : Capture {
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> still(const flux::Display &,int,Sound) {return std::make_unique<Still>();}
+std::unique_ptr<Capture> still(const nova::Display &,int,Sound) {return std::make_unique<Still>();}
 // Over a real connection, on the local network or the internet path (QUIC,
 // where most messages are limited to 128 bytes). Without AnchoredPointers on
 // one side, or without the camera tool, the hello never passes and short
 // pointers remain.
 void connection(bool withAbility,int tools,bool quic=false) {
-    Link host(&still,{},[](const flux::Display &,Input){}),viewer;
+    Link host(&still,{},[](const nova::Display &,Input){}),viewer;
     if (!withAbility) viewer.limitAbilities(~quint32(AnchoredPointers));
     quint32 abilities=0;
     bool stated=false;
@@ -429,7 +429,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("GuidanceTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("GuidanceTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     try {

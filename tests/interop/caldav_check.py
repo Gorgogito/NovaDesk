@@ -155,8 +155,8 @@ level = warning
     team.mkcalendar("/team/shared/", "Team")
     mine, shared = "/tech@desk.example/support/", "/team/shared/"
     # The technician's collection path holds an @, as with Nextcloud or SOGo. The team URL lacks its final slash.
-    settings = {"FLUX_PUBLIC_ORIGIN": "https://desk.example",
-                "FLUX_CALDAV": json.dumps({"1": {"url": origin + mine, "user": "tech@desk.example",
+    settings = {"NOVA_PUBLIC_ORIGIN": "https://desk.example",
+                "NOVA_CALDAV": json.dumps({"1": {"url": origin + mine, "user": "tech@desk.example",
                                                  "passwordEnv": "CAL_TECH"},
                                            "*": {"url": origin + "/team/shared", "user": "team",
                                                  "passwordEnv": "CAL_TEAM"}}),
@@ -198,7 +198,7 @@ level = warning
         run.assertEqual(starts(events), [base, base + 7 * 86400])
         run.assertEqual(set(events), {href(folder, first, base), href(folder, first, base + 7 * 86400)})
         for _, data in events.values():
-            run.assertIn(f"SUMMARY:FluxDesk support #{first}", data)
+            run.assertIn(f"SUMMARY:NovaDesk support #{first}", data)
             run.assertNotIn("Audio interface", data)
     run.assertEqual([c["error"] for c in ws.call(owner, "calsync-status", {})["calendars"]], ["", ""])
 

@@ -10,10 +10,10 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = re.search(r"project\(FluxDesk VERSION ([\d.]+)", (ROOT/"CMakeLists.txt").read_text())[1]
-SOURCE = ROOT / "dist" / VERSION / "FluxDesk-source.zip"
+VERSION = re.search(r"project\(NovaDesk VERSION ([\d.]+)", (ROOT/"CMakeLists.txt").read_text())[1]
+SOURCE = ROOT / "dist" / VERSION / "NovaDesk-source.zip"
 FFMPEG = ROOT / "third_party/ffmpeg-n8.1.4-42-g989534991c-win64-lgpl-shared-8.1"
-OUTPUTS = ("FluxDesk.exe","FluxPath.exe","FluxScreen.exe","FluxService.exe","fluxnet.dll")
+OUTPUTS = ("NovaDesk.exe","NovaPath.exe","NovaScreen.exe","NovaService.exe","novanet.dll")
 
 
 def digest(path):
@@ -29,9 +29,9 @@ def build(folder, args):
     for name, lite in (("build","OFF"),("build-lite","ON")):
         subprocess.run(["cmake","-S",".","-B",name,"-G","Ninja","-DCMAKE_BUILD_TYPE=Release",
                         "-DCMAKE_PREFIX_PATH="+os.environ["QT_DIR"],"-DOPENSSL_ROOT_DIR="+args.openssl,
-                        "-DFFMPEG_ROOT="+str(FFMPEG),"-DFLUX_LITE="+lite,"-DFLUX_NETWORK_TESTS=OFF"],
+                        "-DFFMPEG_ROOT="+str(FFMPEG),"-DNOVA_LITE="+lite,"-DNOVA_NETWORK_TESTS=OFF"],
                        cwd=folder,check=True)
-        subprocess.run(["cmake","--build",name,"--parallel",str(args.jobs),"--target","FluxDesk","FluxPath"],
+        subprocess.run(["cmake","--build",name,"--parallel",str(args.jobs),"--target","NovaDesk","NovaPath"],
                        cwd=folder,check=True)
         for filename in OUTPUTS:
             result[name+"/"+filename] = digest(folder/name/filename)

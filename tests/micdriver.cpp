@@ -4,12 +4,12 @@
 // object errors, the clock, and that what the feed plays at a sample time is
 // what the microphone records at that time, and nothing else.
 //
-//   FluxMicDriverCheck <path to the .driver bundle> <device UID>
-//   FLUX_MIC_DRIVER=1 FluxMicDriverCheck --installed <device UID>
+//   NovaMicDriverCheck <path to the .driver bundle> <device UID>
+//   NOVA_MIC_DRIVER=1 NovaMicDriverCheck --installed <device UID>
 // The second form needs the driver installed in /Library/Audio/Plug-Ins/HAL.
 // It plays a tone into the feed and records it from the microphone through
 // coreaudiod. Terminal may need microphone permission. Exits 77 without
-// FLUX_MIC_DRIVER=1 or when the driver is not installed.
+// NOVA_MIC_DRIVER=1 or when the driver is not installed.
 #include <CoreAudio/AudioHardware.h>
 #include <CoreAudio/AudioServerPlugIn.h>
 #include <CoreFoundation/CoreFoundation.h>
@@ -347,8 +347,8 @@ double share(const std::vector<float> &v,double hz) {
     return energy>0?2*power/(energy*double(v.size())):0;
 }
 int installedChecks(const std::string &uid) {
-    if (const char *on=std::getenv("FLUX_MIC_DRIVER");!on || std::strcmp(on,"1")) {
-        std::printf("Set FLUX_MIC_DRIVER=1 to check the installed driver. Skipped.\n");
+    if (const char *on=std::getenv("NOVA_MIC_DRIVER");!on || std::strcmp(on,"1")) {
+        std::printf("Set NOVA_MIC_DRIVER=1 to check the installed driver. Skipped.\n");
         return 77;
     }
     const AudioObjectID mic=deviceFor(uid),feed=deviceFor(uid+".feed");
@@ -381,7 +381,7 @@ int main(int argc,char **argv) {
     int code=0;
     if (argc==3 && std::strcmp(argv[1],"--installed")==0) code=installedChecks(argv[2]);
     else if (argc==3) code=driverChecks(argv[1],argv[2]);
-    else {std::fprintf(stderr,"usage: FluxMicDriverCheck <driver bundle> <uid> | --installed <uid>\n");return 2;}
+    else {std::fprintf(stderr,"usage: NovaMicDriverCheck <driver bundle> <uid> | --installed <uid>\n");return 2;}
     if (code==0) std::printf("microphone driver checks passed\n");
     return code;
 }

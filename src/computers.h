@@ -6,7 +6,7 @@
 class QGridLayout;
 class QMenu;
 
-namespace flux {
+namespace nova {
 // The computers that let this one in, as cards. One click connects.
 class ComputerGrid final : public QWidget {
     Q_OBJECT
@@ -23,9 +23,9 @@ public:
     bool focusOn(const QByteArray &key);
 signals:
     void arranged(); // Another number of cards fits.
-    void chosen(flux::Saved::Device device);
+    void chosen(nova::Saved::Device device);
     // Fills the menu of a card, each time it opens.
-    void menuWanted(flux::Saved::Device device,QMenu *menu);
+    void menuWanted(nova::Saved::Device device,QMenu *menu);
 protected:
     void resizeEvent(QResizeEvent *event) override;
 private:

@@ -4,7 +4,7 @@
 #include <QObject>
 #include <array>
 
-namespace flux {
+namespace nova {
 // SSH for saved devices: they reach the SSH server of this computer the way
 // they reach its desktop, without an open port. Only devices that may control
 // this computer get in, and the SSH server still asks who they are. It runs

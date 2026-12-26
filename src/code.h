@@ -11,7 +11,7 @@ class QUdpSocket;
 // reads them from a screen and another types them, on any network. No server
 // keeps a list of codes. Both computers derive the same secret from the code
 // and the day, and meet through it. See net/src/code.rs.
-namespace flux {
+namespace nova {
 struct Code {
     static constexpr int length=12;
     static QString create();
@@ -62,7 +62,7 @@ public:
     void cancel();
 signals:
     void found(QString invitation);
-    void failed(flux::CodeSearch::Problem problem);
+    void failed(nova::CodeSearch::Problem problem);
 private:
     std::shared_ptr<std::atomic<quint8>> stop;
 };

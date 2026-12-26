@@ -53,7 +53,7 @@ class Idp:
         return root.get("entityID"), sso
 
     def register(self, sp_metadata, users):
-        status, data = self.request("PUT", "/services/fluxdesk", sp_metadata, "application/samlmetadata+xml")
+        status, data = self.request("PUT", "/services/novadesk", sp_metadata, "application/samlmetadata+xml")
         assert status in (200, 204), (status, data)
         for user in users:
             status, data = self.request("PUT", "/users/" + user["name"], json.dumps(user).encode(), "application/json")
@@ -65,7 +65,7 @@ class Idp:
 
 
 def check(run):
-    binary = tool("FLUX_INTEROP_SAML_IDP", TOOLS / "bin" / "saml-idp")
+    binary = tool("NOVA_INTEROP_SAML_IDP", TOOLS / "bin" / "saml-idp")
     if not binary:
         raise Skip("the example IdP is not built (go build -o build-tools/interop/bin/saml-idp ./example/idp "
                    "in github.com/crewjam/saml)")
@@ -77,9 +77,9 @@ def check(run):
     run.assertEqual((entity, sso), (idp.origin + "/metadata", idp.origin + "/sso"))
     port = free_port()
     origin = f"https://{LOOPBACK}:{port}"
-    settings = {"FLUX_PUBLIC_ORIGIN": origin, "FLUX_SAML_IDP_ENTITY": entity, "FLUX_SAML_IDP_SSO_URL": sso,
-                "FLUX_SAML_IDP_CERT": str(idp.cert), "FLUX_SAML_NAMEID_FORMAT": EMAIL_FORMAT, "FLUX_SAML_JIT": "1",
-                "FLUX_SAML_DOMAINS": "corp.example", "FLUX_SAML_EMAIL_ATTRIBUTE": MAIL}
+    settings = {"NOVA_PUBLIC_ORIGIN": origin, "NOVA_SAML_IDP_ENTITY": entity, "NOVA_SAML_IDP_SSO_URL": sso,
+                "NOVA_SAML_IDP_CERT": str(idp.cert), "NOVA_SAML_NAMEID_FORMAT": EMAIL_FORMAT, "NOVA_SAML_JIT": "1",
+                "NOVA_SAML_DOMAINS": "corp.example", "NOVA_SAML_EMAIL_ATTRIBUTE": MAIL}
     front = types.SimpleNamespace(ws=run.workspace(settings))
     owner = front.ws.call(front.ws.initialize("Studio", "Owner"), "login", {})["session"]
     run.serve(front, port)
@@ -139,7 +139,7 @@ def check(run):
     run.assertEqual(status, 200, page)
     carol = front.ws.call(key_of(page), "login", {})["session"]
     run.assertEqual(me(carol), ("carol@corp.example", "viewer", "Directory"))
-    run.assertIsNone(browser.cookie("__Host-FluxSAML"))
+    run.assertIsNone(browser.cookie("__Host-NovaSAML"))
 
     run.step("a used response, a changed response and an unverified domain are refused")
     run.assertEqual(finish(Browser(run.authority.ca), posted)[0], 401)
@@ -170,7 +170,7 @@ def check(run):
     status, _, page = finish(browser, sign_in(browser, "carol", "carol-idp-password"))
     run.assertEqual(status, 401, page)
     front.ws.db.close()
-    front.ws = run.workspace(settings)  # FLUX_SAML_IDP_CERT is read again at the restart.
+    front.ws = run.workspace(settings)  # NOVA_SAML_IDP_CERT is read again at the restart.
     browser = Browser(run.authority.ca)
     status, _, page = finish(browser, sign_in(browser, "carol", "carol-idp-password"))
     run.assertEqual(status, 200, page)

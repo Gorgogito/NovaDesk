@@ -1,7 +1,7 @@
 #include "sharedinput.h"
 #include "language.h"
 
-namespace flux {
+namespace nova {
 namespace {
 // Keys that change what a click or another key does, on the keypad too.
 bool modifier(int code) {

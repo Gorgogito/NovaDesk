@@ -1,9 +1,9 @@
 // Pictures of the main window for looking at the design: every page in both
 // themes, a small window, large text and strong contrast.
-//   FluxGallery -platform offscreen <folder> [part of a name]
+//   NovaGallery -platform offscreen <folder> [part of a name]
 // With --check instead of a folder it is a test: at many window and text sizes,
 // is anything cut off, or wider than its place?
-// FLUXDESK_LANGUAGE=de in the environment takes them in German.
+// NOVADESK_LANGUAGE=de in the environment takes them in German.
 // It uses settings of its own, made-up computers and no network.
 #include "home.h"
 #include "code.h"
@@ -25,7 +25,7 @@
 #include <functional>
 #include <QThread>
 #include <QDebug>
-using namespace flux;
+using namespace nova;
 static void settle(int rounds=3) {
     for (int i=0;i<rounds;++i) {QApplication::processEvents();QApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);}
 }
@@ -61,8 +61,8 @@ static void computer(const char *name,char key) {
     Saved::save(d,false);
 }
 // Every moment on the way to a session, without another computer.
-namespace flux { struct GalleryTest {static void eachMoment(Home &w,const std::function<void(const QString &)> &then);}; }
-void flux::GalleryTest::eachMoment(Home &w,const std::function<void(const QString &)> &then) {
+namespace nova { struct GalleryTest {static void eachMoment(Home &w,const std::function<void(const QString &)> &then);}; }
+void nova::GalleryTest::eachMoment(Home &w,const std::function<void(const QString &)> &then) {
     w.online=true;w.desk=std::make_unique<CodeDesk>(RelayAccess::Disabled);
     auto *link=new Link;w.setup(Home::Role::Host,link);
     if (!w.desk) w.desk=std::make_unique<CodeDesk>(RelayAccess::Disabled);
@@ -109,16 +109,16 @@ static int checkSizes(const QString &only) {
     return found;
 }
 int main(int argc,char **argv) {
-    qputenv("FLUXDESK_RELAY_ONLY","1");
+    qputenv("NOVADESK_RELAY_ONLY","1");
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxDesk");app.setApplicationVersion(FLUX_VERSION);
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaDesk");app.setApplicationVersion(NOVA_VERSION);
     const QString folder=app.arguments().value(1,"gallery"),only=app.arguments().value(2);
     if (folder!="--check") QDir().mkpath(folder);
     QTemporaryDir scratch;
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,scratch.path());
     QSettings().setValue("publicRelays",false);
-    if (qEnvironmentVariableIsSet("FLUXDESK_LANGUAGE")) Language::start();
+    if (qEnvironmentVariableIsSet("NOVADESK_LANGUAGE")) Language::start();
     styleApp();
     if (folder=="--check") return checkSizes(only)?1:0;
     int made=0;

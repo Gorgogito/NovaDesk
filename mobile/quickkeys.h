@@ -2,7 +2,7 @@
 #include "model.h"
 #include <QWidget>
 
-namespace flux {
+namespace nova {
 // What a phone's keyboard lacks, in the menu behind the app icon: copy and
 // paste, the keys that programs ask for most, and a place to write longer text
 // with everything the phone's own keyboard can do.

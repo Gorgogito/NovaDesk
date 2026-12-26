@@ -4,7 +4,7 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QRect>
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
@@ -15,9 +15,9 @@
 #include <X11/extensions/Xrandr.h>
 
 // Display modes through RandR on X11. Wayland, the screen picker and the
-// monitors FluxDesk adds have none to offer. Restart and shutdown through
+// monitors NovaDesk adds have none to offer. Restart and shutdown through
 // systemd-logind, which may ask the person here to confirm.
-namespace flux {
+namespace nova {
 namespace {
 bool x11() {
     return QGuiApplication::platformName()=="xcb" && qgetenv("XDG_SESSION_TYPE")!="wayland" &&
@@ -37,7 +37,7 @@ struct Server {
         if (x) XCloseDisplay(x);
     }
     // The one physical output behind this RandR monitor.
-    bool find(const flux::Display &d) {
+    bool find(const nova::Display &d) {
         if (!res || d.virtualScreen || d.portal) return false;
         int count=0;
         auto *monitors=XRRGetMonitors(x,root,True,&count);
@@ -66,7 +66,7 @@ struct Server {
 };
 class X11Modes final : public Resolutions {
 public:
-    QVector<DisplayMode> modes(const flux::Display &d,int &current) override {
+    QVector<DisplayMode> modes(const nova::Display &d,int &current) override {
         current=-1;
         Server s;
         if (!s.find(d)) return {};
@@ -78,7 +78,7 @@ public:
         });
         return result;
     }
-    bool set(const flux::Display &d,const DisplayMode &mode) override {
+    bool set(const nova::Display &d,const DisplayMode &mode) override {
         Server s;
         const auto wanted=QString("%1 to %2").arg(d.id,describe(mode));
         if (!s.find(d)) {qCWarning(lcCapture).noquote()<<"Could not change"<<wanted+": RandR has no single active output for it.";return false;}
@@ -117,12 +117,12 @@ public:
         else qCWarning(lcCapture).noquote()<<"The X server did not change"<<wanted+": XRRSetCrtcConfig gave status"<<int(result);
         return ok;
     }
-    QVector<flux::Display> displays() override {return flux::displays();}
+    QVector<nova::Display> displays() override {return nova::displays();}
 };
 class LinuxPower final : public Power {
 public:
     int actions() override {
-#ifdef FLUX_X11_ONLY
+#ifdef NOVA_X11_ONLY
         return 0;
 #else
         auto bus=QDBusConnection::systemBus();
@@ -138,12 +138,12 @@ public:
 #endif
     }
     void act(PowerAction action,std::function<void(QString)> done) override {
-#ifdef FLUX_X11_ONLY
+#ifdef NOVA_X11_ONLY
         (void)action;
         done("This build cannot restart or shut down the computer. Use the system menu there.");
 #else
         if (action==SafeMode) return done("Safe mode is only available on Windows.");
-        if (!qApp) return done("FluxDesk is not ready.");
+        if (!qApp) return done("NovaDesk is not ready.");
         QMetaObject::invokeMethod(qApp,[action,done]{
             auto request=QDBusMessage::createMethodCall("org.freedesktop.login1","/org/freedesktop/login1",
                                                         "org.freedesktop.login1.Manager",action==Restart?"Reboot":"PowerOff");

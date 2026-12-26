@@ -111,16 +111,16 @@ class Brand(unittest.TestCase):
         result = subprocess.run([sys.executable,"-I",str(ROOT/"packaging/brand.py"),str(file)],capture_output=True,timeout=60)
         self.assertEqual(result.returncode,0,result.stderr)
         lines = result.stdout.decode().splitlines()
-        self.assertEqual(lines[0],"-DFLUX_BRAND_NAME=Acme & Sons Remote")
-        self.assertIn("-DFLUX_BRAND_ID=com.example.AcmeRemote",lines)
-        self.assertIn("-DFLUX_BRAND_MSIX_NAME=com.example.AcmeRemote",lines)
-        self.assertIn("-DFLUX_BRAND_PUBLISHER=CN=Acme Ltd, O=Acme Ltd, L=Basel, C=CH",lines)
-        self.assertIn("-DFLUX_BRAND_PUBLISHER_NAME=Acme Group",lines)
-        self.assertIn("-DFLUX_BRAND_ICON="+(self.folder/"icon.png").resolve().as_posix(),lines)
+        self.assertEqual(lines[0],"-DNOVA_BRAND_NAME=Acme & Sons Remote")
+        self.assertIn("-DNOVA_BRAND_ID=com.example.AcmeRemote",lines)
+        self.assertIn("-DNOVA_BRAND_MSIX_NAME=com.example.AcmeRemote",lines)
+        self.assertIn("-DNOVA_BRAND_PUBLISHER=CN=Acme Ltd, O=Acme Ltd, L=Basel, C=CH",lines)
+        self.assertIn("-DNOVA_BRAND_PUBLISHER_NAME=Acme Group",lines)
+        self.assertIn("-DNOVA_BRAND_ICON="+(self.folder/"icon.png").resolve().as_posix(),lines)
         # The CMake block reads exactly these names.
         cmake = (ROOT/"CMakeLists.txt").read_text(encoding="utf-8")
-        names = re.search(r"\^-D\(FLUX_BRAND_\(([A-Z_|]+)\)\)=",cmake)[1].split("|")
-        self.assertEqual(sorted(names),sorted(line.split("=")[0][len("-DFLUX_BRAND_"):] for line in lines))
+        names = re.search(r"\^-D\(NOVA_BRAND_\(([A-Z_|]+)\)\)=",cmake)[1].split("|")
+        self.assertEqual(sorted(names),sorted(line.split("=")[0][len("-DNOVA_BRAND_"):] for line in lines))
         defaults = brand.values(self.brand(msixName="Acme.Remote"))
         self.assertEqual((defaults["MSIX_NAME"],defaults["PUBLISHER"],defaults["PUBLISHER_NAME"]),("Acme.Remote","CN=Acme Ltd","Acme Ltd"))
         bad = subprocess.run([sys.executable,"-I",str(ROOT/"packaging/brand.py"),str(self.brand(id="Remote"))],capture_output=True,timeout=60)
@@ -131,13 +131,13 @@ class Brand(unittest.TestCase):
         long = "com.example."+"a"*40
         for fields, message in ((dict(id="com.example"),"reverse-DNS"),(dict(id="com.1example.App"),"reverse-DNS"),
                                 (dict(id="com.exam_ple.App"),"reverse-DNS"),(dict(id="com..example.App"),"reverse-DNS"),
-                                (dict(id="io.github.fluxdeskk.Copy"),"own application id"),(dict(id=long),"Set msixName"),(dict(id="com.example.App-"),"Set msixName"),
+                                (dict(id="io.github.gorgogito.Copy"),"own application id"),(dict(id=long),"Set msixName"),(dict(id="com.example.App-"),"Set msixName"),
                                 (dict(id="con.example.App"),"reserved"),(dict(msixName="ab"),"3 to 46"),
                                 (dict(msixName="Acme_Remote"),"3 to 46"),(dict(msixName="Acme Remote"),"3 to 46"),
                                 (dict(msixName=".Acme.Remote"),"3 to 46"),(dict(msixName="Acme.Remote."),"3 to 46"),
                                 (dict(msixName="Acme..Remote"),"3 to 46"),(dict(msixName="A"*47),"3 to 46"),
                                 (dict(msixName="NUL"),"reserved"),(dict(msixName="lpt1.Remote"),"reserved"),
-                                (dict(msixName="FluxDesk.Desktop"),"own package"),(dict(msixName=7),"a string"),
+                                (dict(msixName="NovaDesk.Desktop"),"own package"),(dict(msixName=7),"a string"),
                                 (dict(publisher='CN="Acme"'),"certificate subject"),(dict(publisher="CN=Acme, Inc."),"certificate subject"),
                                 (dict(publisher="O=Acme"),"certificate subject"),(dict(publisher="CN=Acme, CN=Other"),"certificate subject"),
                                 (dict(publisher="CN=Acme<script>"),"certificate subject"),(dict(publisher="CN=$(calc)"),"certificate subject"),
@@ -147,7 +147,7 @@ class Brand(unittest.TestCase):
                                 (dict(publisher="CN= Acme"),"certificate subject"),(dict(publisher="CN=Acme@example.org"),"certificate subject"),
                                 (dict(publisher="CN="+"a"*260),"certificate subject"),(dict(publisher="CN=Acme+O=x"),"certificate subject"),
                                 (dict(organization="Acme, Inc"),"set publisher"),(dict(publisherName="Acme|Group"),"publisherName"),
-                                (dict(name="Flux Desk Pro"),"must not contain FluxDesk"),(dict(name="ＦｌｕｘＤｅｓｋ"),"must not contain FluxDesk"),
+                                (dict(name="Nova Desk Pro"),"must not contain NovaDesk"),(dict(name="ＮｏｖａＤｅｓｋ"),"must not contain NovaDesk"),
                                 (dict(unknown=1),"unknown key")):
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError,re.escape(message)):
                 brand.values(self.brand(**fields))
@@ -271,22 +271,22 @@ class Brand(unittest.TestCase):
         self.assertEqual(json.loads((out/"msix.json").read_text(encoding="utf-8")),
                          dict(name="com.example.AcmeRemote",publisher="CN=Acme Ltd",displayName="Acme & Sons Remote",publisherName="Acme Group"))
         header = (out/"brandrc.h").read_text(encoding="utf-8")
-        self.assertIn('#define FLUX_RC_PRODUCT "Acme & Sons Remote"\n',header)
-        self.assertIn('#define FLUX_RC_PRODUCT_LITE "Acme & Sons Remote Lite"\n',header)
-        self.assertIn('#define FLUX_RC_COMPANY "Acme Ltd"\n',header)
-        self.assertIn(f'#define FLUX_RC_ICON "{(out/"icons/AppIcon.ico").resolve().as_posix()}"\n',header)
-        template = (ROOT/"packaging/linux/io.github.fluxdeskk.FluxDesk.desktop").read_text(encoding="utf-8").splitlines()
+        self.assertIn('#define NOVA_RC_PRODUCT "Acme & Sons Remote"\n',header)
+        self.assertIn('#define NOVA_RC_PRODUCT_LITE "Acme & Sons Remote Lite"\n',header)
+        self.assertIn('#define NOVA_RC_COMPANY "Acme Ltd"\n',header)
+        self.assertIn(f'#define NOVA_RC_ICON "{(out/"icons/AppIcon.ico").resolve().as_posix()}"\n',header)
+        template = (ROOT/"packaging/linux/io.github.gorgogito.NovaDesk.desktop").read_text(encoding="utf-8").splitlines()
         entry = (out/"com.example.AcmeRemote.desktop").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(entry),len(template))
         self.assertEqual([a for a, b in zip(entry,template) if a!=b],
                          ["Name=Acme & Sons Remote","Exec=AcmeSonsRemote %u","Icon=com.example.AcmeRemote"])
         self.assertEqual((out/"program").read_text(encoding="utf-8"),"AcmeSonsRemote\n")
         self.assertTrue((out/"com.example.AcmeRemote.metainfo.xml.in").is_file())
-        self.assertIn("MimeType=x-scheme-handler/flux;",entry)
+        self.assertIn("MimeType=x-scheme-handler/nova;",entry)
         # Without an icon the files lose theirs, and a new id replaces the old entry.
         brand.assets(self.brand(id="org.example.Desk"),out)
         self.assertFalse((out/"icons").exists())
-        self.assertNotIn("FLUX_RC_ICON",(out/"brandrc.h").read_text(encoding="utf-8"))
+        self.assertNotIn("NOVA_RC_ICON",(out/"brandrc.h").read_text(encoding="utf-8"))
         self.assertEqual(sorted(p.name for p in out.glob("*.desktop")),["org.example.Desk.desktop"])
         self.assertEqual(sorted(p.name for p in out.glob("*.metainfo.xml.in")),["org.example.Desk.metainfo.xml.in"])
         # CMake removes what packaging scripts read when a build folder loses its brand.
@@ -297,22 +297,22 @@ class Brand(unittest.TestCase):
     def test_info_plist(self):
         template = (ROOT/"packaging/Info.plist").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"\$\{(\w+)\}",template)),
-                         {"FLUX_BUNDLE_ID","FLUX_BUNDLE_NAME","FLUX_BUNDLE_ICON","FLUX_MADE_BY","PROJECT_VERSION","CMAKE_OSX_DEPLOYMENT_TARGET",
-                          "MACOSX_BUNDLE_EXECUTABLE_NAME","FLUX_BUNDLE_EDITION"})
+                         {"NOVA_BUNDLE_ID","NOVA_BUNDLE_NAME","NOVA_BUNDLE_ICON","NOVA_MADE_BY","PROJECT_VERSION","CMAKE_OSX_DEPLOYMENT_TARGET",
+                          "MACOSX_BUNDLE_EXECUTABLE_NAME","NOVA_BUNDLE_EDITION"})
         cmake = (ROOT/"CMakeLists.txt").read_text(encoding="utf-8")
-        self.assertIn('string(REPLACE "&" "&amp;" FLUX_BUNDLE_NAME "${FLUX_BRAND_NAME}")',cmake)
+        self.assertIn('string(REPLACE "&" "&amp;" NOVA_BUNDLE_NAME "${NOVA_BRAND_NAME}")',cmake)
         # CMake names the bundle and its executable after OUTPUT_NAME, which only a brand sets.
-        self.assertIn('if(flux_branded)\n  # The executable, the macOS bundle and the packages take the brand\'s file name.\n'
-                      '  set_target_properties(FluxDesk PROPERTIES OUTPUT_NAME "${FLUX_BRAND_FILE_NAME}")\nendif()',cmake)
-        def render(bundle, name, icon, program="FluxDesk"):
-            values = dict(FLUX_BUNDLE_ID=bundle,FLUX_BUNDLE_NAME=name.replace("&","&amp;"),FLUX_BUNDLE_ICON=icon,
+        self.assertIn('if(nova_branded)\n  # The executable, the macOS bundle and the packages take the brand\'s file name.\n'
+                      '  set_target_properties(NovaDesk PROPERTIES OUTPUT_NAME "${NOVA_BRAND_FILE_NAME}")\nendif()',cmake)
+        def render(bundle, name, icon, program="NovaDesk"):
+            values = dict(NOVA_BUNDLE_ID=bundle,NOVA_BUNDLE_NAME=name.replace("&","&amp;"),NOVA_BUNDLE_ICON=icon,
                           PROJECT_VERSION="1.0.0",CMAKE_OSX_DEPLOYMENT_TARGET="13.0",MACOSX_BUNDLE_EXECUTABLE_NAME=program,
-                          FLUX_BUNDLE_EDITION="full",FLUX_MADE_BY="Based on FluxDesk by TLK Industries")
+                          NOVA_BUNDLE_EDITION="full",NOVA_MADE_BY="Based on FluxDesk by TLK Industries")
             return plistlib.loads(re.sub(r"\$\{(\w+)\}",lambda m: values[m[1]],template).encode())
-        own = render("local.fluxdesk.desktop","FluxDesk","FluxDesk.icns")
+        own = render("local.novadesk.desktop","NovaDesk","NovaDesk.icns")
         self.assertEqual((own["CFBundleIdentifier"],own["CFBundleName"],own["CFBundleDisplayName"],own["CFBundleIconFile"],
-                          own["CFBundleExecutable"]),("local.fluxdesk.desktop","FluxDesk","FluxDesk","FluxDesk.icns","FluxDesk"))
-        self.assertEqual(own["CFBundleURLTypes"][0]["CFBundleURLName"],"local.fluxdesk.desktop.invitation")
+                          own["CFBundleExecutable"]),("local.novadesk.desktop","NovaDesk","NovaDesk","NovaDesk.icns","NovaDesk"))
+        self.assertEqual(own["CFBundleURLTypes"][0]["CFBundleURLName"],"local.novadesk.desktop.invitation")
         named = brand.values(self.brand())
         other = render(named["ID"],named["NAME"],"AppIcon.icns",named["FILE_NAME"])
         self.assertEqual((other["CFBundleIdentifier"],other["CFBundleName"],other["CFBundleDisplayName"],other["CFBundleExecutable"]),
@@ -344,7 +344,7 @@ class Brand(unittest.TestCase):
     def test_file_names(self):
         self.assertEqual(brand.values(self.brand())["FILE_NAME"],"AcmeSonsRemote")
         self.assertEqual(brand.values(self.brand(fileName="Acme-Remote2"))["FILE_NAME"],"Acme-Remote2")
-        for bad in "2Remote","Acme Remote","Acme_Remote","Remote-","Acme.Remote","Flux-Remote","fluxdeskplus","CON","nul","A"*41,"":
+        for bad in "2Remote","Acme Remote","Acme_Remote","Remote-","Acme.Remote","Nova-Remote","novadeskplus","CON","nul","A"*41,"":
             with self.subTest(fileName=bad), self.assertRaises(ValueError):
                 brand.values(self.brand(fileName=bad))
         # A name that gives no usable file name asks for one.
@@ -363,48 +363,48 @@ class Brand(unittest.TestCase):
         out = self.folder/"brand"
         brand.assets(self.brand(icon="icon.png",fileName="AcmeRemote"),out)
         app = "com.example.AcmeRemote"
-        self.assertTrue(self.flatpak_id(app) and self.flatpak_id("io.github.fluxdeskk.FluxDesk"))
-        own = self.desktop_keys((ROOT/"packaging/linux/io.github.fluxdeskk.FluxDesk.desktop").read_text(encoding="utf-8"))
+        self.assertTrue(self.flatpak_id(app) and self.flatpak_id("io.github.gorgogito.NovaDesk"))
+        own = self.desktop_keys((ROOT/"packaging/linux/io.github.gorgogito.NovaDesk.desktop").read_text(encoding="utf-8"))
         keys = self.desktop_keys((out/(app+".desktop")).read_text(encoding="utf-8"))
         self.assertEqual((keys["Name"],keys["Exec"],keys["Icon"]),("Acme & Sons Remote","AcmeRemote %u",app))
         same = lambda entry: {key:value for key, value in entry.items() if key not in ("Name","Exec","Icon")}
         self.assertEqual(same(keys),same(own))
         text = (out/(app+".metainfo.xml.in")).read_text(encoding="utf-8")
-        filled = text.replace("@app_id@",app).replace("@PROJECT_VERSION@","1.0.0").replace("@FLUX_BUILD_DATE@","2026-12-21")
+        filled = text.replace("@app_id@",app).replace("@PROJECT_VERSION@","1.0.0").replace("@NOVA_BUILD_DATE@","2026-12-21")
         self.assertNotIn("@",filled)
         xml = ElementTree.fromstring(filled.encode())
         self.assertEqual((xml.findtext("id"),xml.findtext("name"),xml.find("developer").get("id"),xml.findtext("developer/name"),
                           xml.findtext("launchable"),xml.find("releases/release").get("version"),xml.findtext("project_license")),
                          (app,"Acme & Sons Remote","com.example","Acme Ltd",app+".desktop","1.0.0","AGPL-3.0-only"))
         self.assertIn("<name>Acme &amp; Sons Remote</name>",text)
-        # FluxDesk's links and screenshots go, and FluxDesk appears only as the base it is.
+        # NovaDesk's links and screenshots go, and NovaDesk appears only as the base it is.
         self.assertEqual((xml.findall("url"),xml.findall("screenshots")),([],[]))
         self.assertEqual(xml.findall("description/p")[-1].text,"Acme & Sons Remote is based on FluxDesk.")
-        self.assertNotIn("fluxdesk",filled.replace("is based on FluxDesk.","").casefold())
+        self.assertNotIn("novadesk",filled.replace("is based on FluxDesk.","").casefold())
 
     def test_flatpak_names(self):
         if os.name=="nt" or not shutil.which("bash"):
             self.skipTest("needs bash")
-        version = re.search(r"project\(FluxDesk VERSION ([\d.]+)",(ROOT/"CMakeLists.txt").read_text(encoding="utf-8"))[1]
-        env = {key:value for key, value in os.environ.items() if key!="FLUX_BRAND_FILE"}
+        version = re.search(r"project\(NovaDesk VERSION ([\d.]+)",(ROOT/"CMakeLists.txt").read_text(encoding="utf-8"))[1]
+        env = {key:value for key, value in os.environ.items() if key!="NOVA_BRAND_FILE"}
         def names(**extra):
             result = subprocess.run([shutil.which("bash"),str(ROOT/"packaging/flatpak.sh"),"--dry-run"],
                                     capture_output=True,text=True,timeout=60,env={**env,**extra})
             return result.returncode, dict(line.split("=",1) for line in result.stdout.splitlines()), result.stderr
-        self.assertEqual(names(),(0,dict(id="io.github.fluxdeskk.FluxDesk",command="FluxDesk",
-                                          bundle=f"FluxDesk-{version}-linux-<arch>.flatpak"),""))
+        self.assertEqual(names(),(0,dict(id="io.github.gorgogito.NovaDesk",command="NovaDesk",
+                                          bundle=f"NovaDesk-{version}-linux-<arch>.flatpak"),""))
         self.icon()
-        code, found, error = names(FLUX_BRAND_FILE=str(self.brand(icon="icon.png",fileName="AcmeRemote")))
+        code, found, error = names(NOVA_BRAND_FILE=str(self.brand(icon="icon.png",fileName="AcmeRemote")))
         self.assertEqual((code,found),(0,dict(id="com.example.AcmeRemote",command="AcmeRemote",
                                                bundle=f"AcmeRemote-{version}-linux-<arch>.flatpak")),error)
-        code, _, error = names(FLUX_BRAND_FILE=str(self.brand()))
+        code, _, error = names(NOVA_BRAND_FILE=str(self.brand()))
         self.assertEqual(code,1)
         self.assertIn("Add an icon",error)
 
     def test_msix_manifest(self):
         template = re.search(r'\$manifest=@"\n(.*?)\n"@',(ROOT/"packaging/msix.ps1").read_text(encoding="utf-8"),re.S)[1]
         target = (ROOT/"packaging/windows-target.ps1").read_text(encoding="utf-8")
-        self.assertIn("$program='FluxDesk'",target)
+        self.assertIn("$program='NovaDesk'",target)
         self.assertIn(r"if ($program -cnotmatch '^[A-Za-z][A-Za-z0-9-]{0,39}\z')",target)
         def render(identity, publisher, display, publisher_name, program):
             escape = lambda text: (text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
@@ -420,8 +420,8 @@ class Brand(unittest.TestCase):
             application = xml.find("m:Applications/m:Application",space)
             return (xml.find("m:Identity",space).get("Name"),xml.findtext("m:Properties/m:DisplayName",namespaces=space),
                     application.get("Id"),application.get("Executable"))
-        own = render("FluxDesk.Desktop","CN=FluxDesk Preview","FluxDesk","FluxDesk","FluxDesk")
-        self.assertEqual(names(own),("FluxDesk.Desktop","FluxDesk","FluxDesk","FluxDesk.exe"))
+        own = render("NovaDesk.Desktop","CN=NovaDesk Preview","NovaDesk","NovaDesk","NovaDesk")
+        self.assertEqual(names(own),("NovaDesk.Desktop","NovaDesk","NovaDesk","NovaDesk.exe"))
         named = brand.values(self.brand(fileName="Acme-Remote"))
         other = render(named["MSIX_NAME"],named["PUBLISHER"],named["NAME"],named["PUBLISHER_NAME"],named["FILE_NAME"])
         self.assertEqual(names(other),("com.example.AcmeRemote","Acme & Sons Remote","AcmeRemote","Acme-Remote.exe"))

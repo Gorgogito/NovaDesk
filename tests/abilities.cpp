@@ -41,7 +41,7 @@
 #include <winioctl.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -59,7 +59,7 @@ struct Pattern final : Capture {
     QImage image;
     bool bad;
     int n=0;
-    explicit Pattern(const flux::Display &d):image(d.pixels,QImage::Format_RGB32),bad(d.id=="bad") {image.fill(colorOf(d.id));}
+    explicit Pattern(const nova::Display &d):image(d.pixels,QImage::Format_RGB32),bad(d.id=="bad") {image.fill(colorOf(d.id));}
     bool acquire(int) override {
         if (bad) throw std::runtime_error("Simulated hotplug failure");
         image.setPixel(0,0,qRgb(++n%256,1,2));
@@ -68,13 +68,13 @@ struct Pattern final : Capture {
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> pattern(const flux::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
+std::unique_ptr<Capture> pattern(const nova::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
 // A corner of noise that changes every frame, so that each frame is several
 // kilobytes and a session that cannot pace itself stops within one.
 struct Noise final : Capture {
     QImage image;
     std::mt19937 random{7};
-    explicit Noise(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(colorOf(d.id));}
+    explicit Noise(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(colorOf(d.id));}
     bool acquire(int) override {
         for (int y=0;y<64;++y) for (int x=0;x<64;++x) image.setPixel(x,y,0xff000000u|(random()&0xffffffu));
         return true;
@@ -82,12 +82,12 @@ struct Noise final : Capture {
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> noise(const flux::Display &d,int,Sound) {return std::make_unique<Noise>(d);}
+std::unique_ptr<Capture> noise(const nova::Display &d,int,Sound) {return std::make_unique<Noise>(d);}
 // A connected pair on this computer, with the viewer's windows.
 struct Pair {
     QList<std::pair<QString,Input>> input;
     // On Windows a window with the focus also tells which lock keys are on here.
-    Link host{&pattern,{},[this](const flux::Display &d,Input e){if (e.action!=Action::Locks) input.append({d.id,e});}};
+    Link host{&pattern,{},[this](const nova::Display &d,Input e){if (e.action!=Action::Locks) input.append({d.id,e});}};
     Link viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     QMap<int,QRgb> shown;
@@ -126,8 +126,8 @@ void groupInvitation() {
         bool ended=false;
         QString why,user;  // Who else uses the display, as the host says.
     };
-    auto group=std::make_shared<SharedInput>([](const flux::Display &,Input){});
-    std::function<QString(const flux::Display &)> others;
+    auto group=std::make_shared<SharedInput>([](const nova::Display &,Input){});
+    std::function<QString(const nova::Display &)> others;
     Link host{&noise,{},group->participant("Viewer 1",&others)};
     host.displayUsers=others;
     std::vector<std::unique_ptr<Link>> guests;
@@ -141,7 +141,7 @@ void groupInvitation() {
     QObject::connect(&host,&Link::pending,&host,[&]{++approvals;host.approve();});
     QObject::connect(&host,&Link::guestArrived,&host,[&](quint64 guest,QString text){
         if (int(guests.size())>=cfg.guests) {++turnedAway;return Link::turnAway(guest,true);}
-        std::function<QString(const flux::Display &)> told;
+        std::function<QString(const nova::Display &)> told;
         // The fourth has a name longer than a control message may carry.
         const auto name=guests.size()==2 ? QString(60,QChar(0x6f22)) : QString("Viewer %1").arg(guests.size()+2);
         auto session=std::make_unique<Link>(&noise,Microphones::Factory{},group->participant(name,&told));
@@ -212,7 +212,7 @@ void groupInvitationHeld() {
         bool ended=false,revoked=false;
     };
     std::atomic_int moves=0;
-    auto group=std::make_shared<SharedInput>([&](const flux::Display &,Input e){moves+=e.action==Action::Move;});
+    auto group=std::make_shared<SharedInput>([&](const nova::Display &,Input e){moves+=e.action==Action::Move;});
     Link host{&pattern,{},group->participant("Viewer 1")};
     Team team(nullptr,QString());
     Config cfg;
@@ -488,7 +488,7 @@ void freePointer(bool quic) {
 }
 void sharedPen() {
     QList<Input> output;
-    auto group=std::make_shared<SharedInput>([&](const flux::Display &,Input e){output.append(e);});
+    auto group=std::make_shared<SharedInput>([&](const nova::Display &,Input e){output.append(e);});
     auto a=group->participant(),b=group->participant();
     Input ink{Action::Pen,100,200};
     ink.pen.flags=PenState::Near|PenState::Touching;
@@ -818,7 +818,7 @@ void realDesktop() {
     auto finish=qScopeGuard([&]{done=true;reader.join();});
     check(until(5000,[&]{return frames>0;}),"no picture of the ordinary desktop");
     const auto home=OpenInputDesktop(0,FALSE,GENERIC_ALL);
-    const auto other=CreateDesktopW(L"FluxDeskTest",nullptr,nullptr,0,GENERIC_ALL,nullptr);
+    const auto other=CreateDesktopW(L"NovaDeskTest",nullptr,nullptr,0,GENERIC_ALL,nullptr);
     check(home && other,"cannot create a desktop");
     constexpr COLORREF blue=RGB(24,64,140);
     DWORD thread=0;
@@ -826,7 +826,7 @@ void realDesktop() {
     std::thread painter([&]{
         SetThreadDesktop(other);
         thread=GetCurrentThreadId();
-        WNDCLASSW type{};type.lpszClassName=L"FluxDesktopTest";type.hInstance=GetModuleHandleW(nullptr);
+        WNDCLASSW type{};type.lpszClassName=L"NovaDesktopTest";type.hInstance=GetModuleHandleW(nullptr);
         type.hbrBackground=CreateSolidBrush(blue);
         type.lpfnWndProc=[](HWND w,UINT m,WPARAM a,LPARAM b)->LRESULT {
             if (m==WM_KEYDOWN && a=='K') ++keys;
@@ -895,12 +895,12 @@ struct Target {
 };
 void realInput() {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    WNDCLASSW type{};type.lpfnWndProc=&Target::receive;type.lpszClassName=L"FluxInputTest";type.hInstance=GetModuleHandleW(nullptr);
+    WNDCLASSW type{};type.lpfnWndProc=&Target::receive;type.lpszClassName=L"NovaInputTest";type.hInstance=GetModuleHandleW(nullptr);
     type.hbrBackground=HBRUSH(COLOR_WINDOW+1);
     RegisterClassW(&type);
     const auto screen=displays().first();
     const QRect area(screen.bounds.right()-420,screen.bounds.bottom()-460,400,400);
-    auto window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,type.lpszClassName,L"FluxDesk input test",
+    auto window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,type.lpszClassName,L"NovaDesk input test",
         WS_POPUP|WS_VISIBLE|WS_BORDER,area.x(),area.y(),area.width(),area.height(),nullptr,nullptr,type.hInstance,nullptr);
     POINT before{};GetCursorPos(&before);
     auto wait=[](int ms){until(ms,[]{return false;});};
@@ -1270,7 +1270,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("AbilityTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("AbilityTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");

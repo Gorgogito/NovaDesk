@@ -19,7 +19,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 QLineEdit *line(QVBoxLayout *v,const QString &title,const QString &hint,const QString &name,bool secret=false) {
     auto *box=new QWidget;auto *in=new QVBoxLayout(box);in->setContentsMargins(0,0,0,14);in->setSpacing(6);

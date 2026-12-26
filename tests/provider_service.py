@@ -19,8 +19,8 @@ class Tenants(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = pathlib.Path(temp.name)
-        self.config = {"FLUX_PROVIDER_DOMAIN": "Desk.Test", "FLUX_PROVIDER_HOSTS": '{"help.studio.example":"beta"}',
-                       "FLUX_PROVIDER_AUDIT_SECRET": "p" * 40, "FLUX_SEATS": "50"}
+        self.config = {"NOVA_PROVIDER_DOMAIN": "Desk.Test", "NOVA_PROVIDER_HOSTS": '{"help.studio.example":"beta"}',
+                       "NOVA_PROVIDER_AUDIT_SECRET": "p" * 40, "NOVA_SEATS": "50"}
         self.provider = Provider(self.root, lambda: self.now, self.config)
         self.addCleanup(self.provider.close)
         self.key = self.provider.initialize("Hosting", "Ops")
@@ -136,7 +136,7 @@ class Tenants(unittest.TestCase):
         self.assertEqual(self.admin("tenants", token=session)[0], 401)
         self.now += 61
         self.assertEqual(self.admin("login", token=self.key, code=totp(seed, self.now // 30))[0], 200)
-        restricted = Provider(self.root, lambda: self.now, dict(self.config, FLUX_PROVIDER_NETWORKS="10.0.0.0/8"))
+        restricted = Provider(self.root, lambda: self.now, dict(self.config, NOVA_PROVIDER_NETWORKS="10.0.0.0/8"))
         self.addCleanup(restricted.close)
         self.provider = restricted
         self.assertEqual(self.admin("login", token=self.key)[0], 403)
@@ -146,32 +146,32 @@ class Tenants(unittest.TestCase):
         self.provider.db.execute("UPDATE events SET action='edited' WHERE id=1")
         self.assertEqual(self.admin("events")[0], 503)
         self.provider.db.rollback()
-        self.assertRaises(audit.IntegrityError, Provider, self.root, config=dict(self.config, FLUX_PROVIDER_AUDIT_SECRET="q" * 40))
-        for bad in (dict(FLUX_PROVIDER_DOMAIN="localhost"), dict(FLUX_PROVIDER_HOSTS='{"x.test":"Bad Slug"}'),
-                    dict(FLUX_PROVIDER_HOSTS='{"desk.test":"alpha"}')):
+        self.assertRaises(audit.IntegrityError, Provider, self.root, config=dict(self.config, NOVA_PROVIDER_AUDIT_SECRET="q" * 40))
+        for bad in (dict(NOVA_PROVIDER_DOMAIN="localhost"), dict(NOVA_PROVIDER_HOSTS='{"x.test":"Bad Slug"}'),
+                    dict(NOVA_PROVIDER_HOSTS='{"desk.test":"alpha"}')):
             self.assertRaises(Error, Provider, self.root, config=dict(self.config, **bad))
         self.assertRaises(Error, Provider, self.root / "missing", config=self.config)
         self.assertRaises(Error, self.provider.initialize, "Again", "Ops")
 
     def test_directory_settings_stay_with_the_operator(self):
         # The operator's sign-in and directory settings would let its accounts into every workspace, and with JIT
-        # create them there. A workspace gets them only when FLUX_PROVIDER_TENANT_SETTINGS names it.
+        # create them there. A workspace gets them only when NOVA_PROVIDER_TENANT_SETTINGS names it.
         cert = self.root / "idp.pem"
         cert.write_text("-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n")
-        ldap = {"FLUX_LDAP_URL": "ldaps://dc.example", "FLUX_LDAP_BASE": "dc=example", "FLUX_LDAP_JIT": "1",
-                "FLUX_LDAP_BIND_DN": "cn=svc,dc=example", "FLUX_LDAP_BIND_PASSWORD_ENV": "LDAP_PASSWORD",
-                "FLUX_LDAP_GROUPS": json.dumps({"cn=staff,dc=example": {"role": "member", "team": "Staff"}})}
-        shared = dict(ldap, LDAP_PASSWORD="directory-secret", FLUX_OIDC_ISSUER="https://login.example",
-                      FLUX_OIDC_AUTHORIZE="https://login.example/authorize", FLUX_OIDC_TOKEN="https://login.example/token",
-                      FLUX_OIDC_JWKS="https://login.example/keys", FLUX_OIDC_CLIENT="flux", FLUX_OIDC_SECRET="client-secret",
-                      FLUX_SCIM_TOKEN="s" * 43, FLUX_SAML_IDP_ENTITY="https://idp.example", FLUX_SAML_IDP_CERT=str(cert),
-                      FLUX_SAML_IDP_SSO_URL="https://idp.example/sso",
-                      FLUX_VAULT_KEY=base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("="),
-                      FLUX_VAULT_LDAP=json.dumps({"corp": {"url": "ldaps://dc.example", "kind": "ad"}}),
-                      FLUX_VAULT_LDAP_BASES=json.dumps({"corp": ["dc=example"]}))
+        ldap = {"NOVA_LDAP_URL": "ldaps://dc.example", "NOVA_LDAP_BASE": "dc=example", "NOVA_LDAP_JIT": "1",
+                "NOVA_LDAP_BIND_DN": "cn=svc,dc=example", "NOVA_LDAP_BIND_PASSWORD_ENV": "LDAP_PASSWORD",
+                "NOVA_LDAP_GROUPS": json.dumps({"cn=staff,dc=example": {"role": "member", "team": "Staff"}})}
+        shared = dict(ldap, LDAP_PASSWORD="directory-secret", NOVA_OIDC_ISSUER="https://login.example",
+                      NOVA_OIDC_AUTHORIZE="https://login.example/authorize", NOVA_OIDC_TOKEN="https://login.example/token",
+                      NOVA_OIDC_JWKS="https://login.example/keys", NOVA_OIDC_CLIENT="nova", NOVA_OIDC_SECRET="client-secret",
+                      NOVA_SCIM_TOKEN="s" * 43, NOVA_SAML_IDP_ENTITY="https://idp.example", NOVA_SAML_IDP_CERT=str(cert),
+                      NOVA_SAML_IDP_SSO_URL="https://idp.example/sso",
+                      NOVA_VAULT_KEY=base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("="),
+                      NOVA_VAULT_LDAP=json.dumps({"corp": {"url": "ldaps://dc.example", "kind": "ad"}}),
+                      NOVA_VAULT_LDAP_BASES=json.dumps({"corp": ["dc=example"]}))
         self.provider.close()
         self.provider = Provider(self.root, lambda: self.now, dict(self.config, **shared,
-                                                                   FLUX_PROVIDER_TENANT_SETTINGS=json.dumps({"beta": ldap})))
+                                                                   NOVA_PROVIDER_TENANT_SETTINGS=json.dumps({"beta": ldap})))
         self.addCleanup(self.provider.close)
         self.session = self.admin("login", token=self.key)[1]["session"]
         self.create("alpha")
@@ -183,10 +183,10 @@ class Tenants(unittest.TestCase):
         self.assertEqual((beta.identity.providers, beta.saml.enabled), ({}, False))
         # Hosted workspaces never change directory passwords, and the vault itself refuses to there.
         self.assertEqual((alpha.vault.targets, beta.vault.targets), ({}, {}))
-        for bad in ([], {"beta": []}, {"Bad Slug": {}}, {"beta": {"FLUX_LDAP_URL": 5}}, {"beta": {"FLUX_VAULT_LDAP": "{}"}},
-                    {"beta": {"FLUX_ARCHIVE_DIR": str(self.root)}}, {"beta": {"FLUX_PROVIDER_TENANT": "alpha"}}):
+        for bad in ([], {"beta": []}, {"Bad Slug": {}}, {"beta": {"NOVA_LDAP_URL": 5}}, {"beta": {"NOVA_VAULT_LDAP": "{}"}},
+                    {"beta": {"NOVA_ARCHIVE_DIR": str(self.root)}}, {"beta": {"NOVA_PROVIDER_TENANT": "alpha"}}):
             with self.subTest(bad=bad):
-                self.assertRaises(Error, Provider, self.root, config=dict(self.config, FLUX_PROVIDER_TENANT_SETTINGS=json.dumps(bad)))
+                self.assertRaises(Error, Provider, self.root, config=dict(self.config, NOVA_PROVIDER_TENANT_SETTINGS=json.dumps(bad)))
 
 
     def test_console_assets(self):
@@ -203,7 +203,7 @@ class Tenants(unittest.TestCase):
         status, _, page = self.request("alpha.desk.test", "/", method="GET", raw=True)
         self.assertEqual(status, 200)
         self.assertNotIn(b"operator.js", page)
-        restricted = Provider(self.root, lambda: self.now, dict(self.config, FLUX_PROVIDER_NETWORKS="10.0.0.0/8"))
+        restricted = Provider(self.root, lambda: self.now, dict(self.config, NOVA_PROVIDER_NETWORKS="10.0.0.0/8"))
         self.addCleanup(restricted.close)
         self.provider = restricted
         self.assertEqual(self.request("desk.test", "/", method="GET")[0], 403)
@@ -215,7 +215,7 @@ class Tenants(unittest.TestCase):
         listed = self.admin("tenants")[1]
         self.assertEqual((listed["title"], listed["operator"], listed["inspectMinutes"], listed["inspection"]), ("Hosting", "Ops", 0, None))
         self.provider.close()
-        self.provider = Provider(self.root, lambda: self.now, dict(self.config, FLUX_PROVIDER_INSPECT_MINUTES="15"))
+        self.provider = Provider(self.root, lambda: self.now, dict(self.config, NOVA_PROVIDER_INSPECT_MINUTES="15"))
         self.addCleanup(self.provider.close)
         self.session = self.admin("login", token=self.key)[1]["session"]
         self.create("beta")
@@ -266,7 +266,7 @@ class Tenants(unittest.TestCase):
         tenant_log = [e["action"] for e in self.tenant("alpha.desk.test", "audit", owner)[1]["events"]]
         self.assertEqual(tenant_log.count("provider inspection"), 2)
         self.assertEqual(tenant_log.count("provider inspection ended"), 1)
-        self.assertRaises(Error, Provider, self.root, config=dict(self.config, FLUX_PROVIDER_INSPECT_MINUTES="241"))
+        self.assertRaises(Error, Provider, self.root, config=dict(self.config, NOVA_PROVIDER_INSPECT_MINUTES="241"))
 
     def test_witnesses(self):
         folder = self.root / "witness"
@@ -274,9 +274,9 @@ class Tenants(unittest.TestCase):
         keyfile = self.root / "provider.key"
         keyfile.write_text("p" * 40)
         keyfile.chmod(0o600)
-        config = dict(self.config, FLUX_PROVIDER_AUDIT_SECRET="", FLUX_PROVIDER_AUDIT_KEY_FILE=str(keyfile),
-                      FLUX_PROVIDER_AUDIT_WITNESS_FILE=str(folder / "provider.jsonl"), FLUX_AUDIT_SECRET="t" * 40,
-                      FLUX_AUDIT_WITNESS_FILE=str(folder / "tenants.jsonl"))
+        config = dict(self.config, NOVA_PROVIDER_AUDIT_SECRET="", NOVA_PROVIDER_AUDIT_KEY_FILE=str(keyfile),
+                      NOVA_PROVIDER_AUDIT_WITNESS_FILE=str(folder / "provider.jsonl"), NOVA_AUDIT_SECRET="t" * 40,
+                      NOVA_AUDIT_WITNESS_FILE=str(folder / "tenants.jsonl"))
         self.provider.close()
         self.provider = Provider(self.root, lambda: self.now, config)
         self.addCleanup(self.provider.close)
@@ -291,7 +291,7 @@ class Tenants(unittest.TestCase):
         witness.tick(ws)
         self.assertEqual(json.loads((folder / "tenants.jsonl").read_text())["name"], "alpha")
         self.assertRaises((Error, ValueError), Provider, self.root, config=dict(
-            self.config, FLUX_PROVIDER_AUDIT_SECRET="", FLUX_PROVIDER_AUDIT_WITNESS_FILE=str(folder / "x.jsonl")))
+            self.config, NOVA_PROVIDER_AUDIT_SECRET="", NOVA_PROVIDER_AUDIT_WITNESS_FILE=str(folder / "x.jsonl")))
 
 
 if __name__ == "__main__":

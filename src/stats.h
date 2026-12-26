@@ -11,13 +11,13 @@ class QNetworkReply;
 class QWidget;
 // Anonymous usage statistics. They go to the project's relay, which passes them
 // to Aptabase and alone has the key for it (packaging/stats-relay). Only a build
-// with the relay's address (-DFLUX_STATS_URL) can count, and only after the
+// with the relay's address (-DNOVA_STATS_URL) can count, and only after the
 // person here agreed. At most
 // three events exist: first_run once, active_month in a month in which the app
 // ran, and active_day on a day someone used one of its windows. What was
 // reported is remembered here, so no event carries anything that tells devices
 // apart. guides/desktop.md lists what they contain. Keep it in step.
-namespace flux {
+namespace nova {
 class Stats final : public QObject {
     Q_OBJECT
 public:
@@ -25,7 +25,7 @@ public:
         QUrl url; // Empty: this build has no statistics.
         bool debug=false; // Aptabase keeps these apart from real use.
         std::function<QDateTime()> now=[]{return QDateTime::currentDateTimeUtc();};
-        static Service built(); // From FLUX_STATS_URL. Never in a branded build.
+        static Service built(); // From NOVA_STATS_URL. Never in a branded build.
     };
     explicit Stats(QObject *parent=nullptr,Service service=Service::built());
     ~Stats() override;

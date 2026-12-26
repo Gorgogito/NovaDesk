@@ -10,7 +10,7 @@
 #include <functional>
 
 // Small widgets that the pages of the main window share.
-namespace flux::parts {
+namespace nova::parts {
 using ui::Icon;
 using ui::Tone;
 // The id is a name in theme.qss. Longer texts wrap.

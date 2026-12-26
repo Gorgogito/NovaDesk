@@ -6,7 +6,7 @@
 // The viewer's side of administrator access on a Windows host: the session
 // menu asks for it or ends it, and the viewer hears what the host said. The
 // mobile app builds this too. See elevation.h.
-namespace flux {
+namespace nova {
 namespace W=ElevationWire;
 void ViewingSession::watchElevation() {
     connect(transport,&Link::elevationChanged,this,[this](int answer){

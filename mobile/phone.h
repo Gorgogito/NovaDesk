@@ -5,7 +5,7 @@
 #include <QUrl>
 
 class QMimeData;
-namespace flux {
+namespace nova {
 // What the viewer needs from the phone itself. mobile/androidphone.cpp has it
 // for Android, mobile/plainphone.cpp for iOS and the test build on a Mac.
 namespace Phone {

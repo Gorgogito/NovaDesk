@@ -7,13 +7,13 @@
 #include <optional>
 
 // Administrator access for one attended session. Windows keeps the input that
-// FluxDesk injects away from programs that run as administrator, unless access
+// NovaDesk injects away from programs that run as administrator, unless access
 // before sign-in serves the session. The viewer may ask. The person at the host
 // answers, then Windows asks for an administrator itself. A helper then injects
 // the viewer's input at high integrity until either side ends it, control or
-// the session ends, or FluxDesk quits. See src/winadmin.cpp and
+// the session ends, or NovaDesk quits. See src/winadmin.cpp and
 // packaging/screeninput.cpp.
-namespace flux {
+namespace nova {
 class Elevation {
 public:
     enum Event { Up, Cancelled, Failed, Lost };
@@ -25,7 +25,7 @@ using ElevationFactory=std::function<std::unique_ptr<Elevation>(std::function<vo
 #ifdef Q_OS_WIN
 // Windows shows its prompt for `owner`, a window of this app, which should be in front.
 std::unique_ptr<Elevation> elevateInput(quintptr owner,std::function<void(Elevation::Event)> tell);
-// FluxDesk runs without administrator rights, and its helper is beside it.
+// NovaDesk runs without administrator rights, and its helper is beside it.
 bool elevationSupported();
 #else
 inline bool elevationSupported() {return false;}

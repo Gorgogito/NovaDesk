@@ -8,7 +8,7 @@ class QAbstractButton;
 class QInputMethodEvent;
 class QTouchEvent;
 
-namespace flux {
+namespace nova {
 // What touch gestures need from a view of a remote display. Points are in the
 // coordinates of the widget that receives the touches.
 class TouchView {
@@ -93,13 +93,13 @@ public:
     void type(const QString &text);
     void edit(const QInputMethodEvent *event);
     // Everything the viewer passed on, including this bar's keys.
-    void sent(const flux::Input &event);
+    void sent(const nova::Input &event);
     void setMode(int mode);
     bool keyboard() const;
     void setKeyboard(bool shown);
     void place();
 signals:
-    void input(flux::Input event);
+    void input(nova::Input event);
     void keyboardToggled(bool shown);
     void modeToggled(int mode);
     void securityRequested();

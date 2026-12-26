@@ -2,7 +2,7 @@
 #include "log.h"
 #include <stdexcept>
 
-namespace flux {
+namespace nova {
 namespace {
 // Sample at pixel centers. Inverting the same monotonic lookup also handles
 // fractional reductions and changes that touch no output samples.

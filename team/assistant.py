@@ -1,6 +1,6 @@
 """Ticket summaries, reply drafts and guide answers from an operator-hosted language model.
 
-FLUX_AI_URL names an OpenAI-compatible API that the operator runs, normally on
+NOVA_AI_URL names an OpenAI-compatible API that the operator runs, normally on
 this computer or the private network. Ticket text goes only there. Without a
 model, guide questions still return the most relevant passages of the bundled
 guides. Nothing generated is ever posted or sent automatically.
@@ -37,7 +37,7 @@ SUMMARY = ("You help an IT support technician. " + DATA +
 DRAFT = ("You draft a reply for an IT support technician to send to the person who asked for help. " + DATA +
          "Follow only the technician's note. Write one polite line of at most 500 characters in the language "
          "of the ticket. Make no promises the note does not make. Output only the reply.")
-ASK = ("You answer questions about the FluxDesk remote desktop software. " + DATA +
+ASK = ("You answer questions about the NovaDesk remote desktop software. " + DATA +
        "Answer only from the numbered guide passages. If they do not answer the question, say that the guides "
        "do not cover it. Keep the answer under 120 words and cite the section names you used in square brackets.")
 
@@ -102,9 +102,9 @@ class Guides:
 
 def guide_files(config):
     here = Path(__file__).resolve()
-    folders = [Path(config["FLUX_AI_GUIDES"])] if config.get("FLUX_AI_GUIDES") else [
+    folders = [Path(config["NOVA_AI_GUIDES"])] if config.get("NOVA_AI_GUIDES") else [
         here.parents[1] / "guides",                    # Source tree, server ZIP and desktop packages
-        here.parents[2] / "doc" / "fluxdesk" / "guides"]  # Linux installation prefix
+        here.parents[2] / "doc" / "novadesk" / "guides"]  # Linux installation prefix
     for folder in folders:
         found = [(label, folder / name) for label, name in (("Desktop", "desktop.md"), ("Teams", "teams.md"))
                  if (folder / name).is_file()]
@@ -148,7 +148,7 @@ def endpoint(url, remote):
     require(parts.scheme in ("http", "https") and parts.hostname and not parts.username and not parts.password
             and not parts.query and not parts.fragment and len(url) <= 512
             and all(32 < ord(c) < 127 for c in url) and "\\" not in url,
-            "Set FLUX_AI_URL to the base URL of an OpenAI-compatible API.")
+            "Set NOVA_AI_URL to the base URL of an OpenAI-compatible API.")
     try:
         address = ipaddress.ip_address(parts.hostname)
         local = (address.is_loopback or address.is_private) and not (address.is_unspecified or address.is_link_local
@@ -156,24 +156,24 @@ def endpoint(url, remote):
     except ValueError:
         local = parts.hostname == "localhost"
     require(local or (remote and parts.scheme == "https"),
-            "Use a model on this computer or the private network, or set FLUX_AI_ALLOW_REMOTE=1 for HTTPS.")
+            "Use a model on this computer or the private network, or set NOVA_AI_ALLOW_REMOTE=1 for HTTPS.")
     return url.rstrip("/") + "/chat/completions", local
 
 
 def configure(ws, config):
     model = None
-    if config.get("FLUX_AI_URL"):
-        url, local = endpoint(config["FLUX_AI_URL"], config.get("FLUX_AI_ALLOW_REMOTE", "0") == "1")
-        name = config.get("FLUX_AI_MODEL", "")
-        require(0 < len(name) <= 128 and name.isprintable(), "Set FLUX_AI_MODEL to the model name.")
+    if config.get("NOVA_AI_URL"):
+        url, local = endpoint(config["NOVA_AI_URL"], config.get("NOVA_AI_ALLOW_REMOTE", "0") == "1")
+        name = config.get("NOVA_AI_MODEL", "")
+        require(0 < len(name) <= 128 and name.isprintable(), "Set NOVA_AI_MODEL to the model name.")
         key = ""
-        if config.get("FLUX_AI_KEY_ENV"):
-            variable = config["FLUX_AI_KEY_ENV"]
+        if config.get("NOVA_AI_KEY_ENV"):
+            variable = config["NOVA_AI_KEY_ENV"]
             require(re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", variable) and config.get(variable),
-                    "Set the model credential in the variable named by FLUX_AI_KEY_ENV.")
+                    "Set the model credential in the variable named by NOVA_AI_KEY_ENV.")
             key = config[variable]
-        model = dict(url=url, local=local, name=name, key=key, timeout=setting(config, "FLUX_AI_TIMEOUT", 60, 5, 300),
-                     tokens=setting(config, "FLUX_AI_MAX_TOKENS", 400, 50, 4000))
+        model = dict(url=url, local=local, name=name, key=key, timeout=setting(config, "NOVA_AI_TIMEOUT", 60, 5, 300),
+                     tokens=setting(config, "NOVA_AI_MAX_TOKENS", 400, 50, 4000))
     ws.assistant = State(model, guide_files(config))
 
 

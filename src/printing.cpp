@@ -19,7 +19,7 @@
 #include <QPrinter>
 #include <QPrinterInfo>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int maxPages=maxPrintPages, edge=1800;
 QSize dimensions(double width,double height) {
@@ -174,7 +174,7 @@ QDialog *previewPages(QWidget *parent,QList<QImage> pages,const PrintOptions &op
     auto *dialog=new QPrintPreviewDialog(printer,parent);
     QObject::connect(dialog,&QObject::destroyed,qApp,[printer]{delete printer;},Qt::QueuedConnection);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(options.title.isEmpty()?tr("FluxDesk · Local print preview"):"FluxDesk · "+options.title);
+    dialog->setWindowTitle(options.title.isEmpty()?tr("NovaDesk · Local print preview"):"NovaDesk · "+options.title);
     QObject::connect(dialog,&QPrintPreviewDialog::paintRequested,dialog,[pages=std::move(pages)](QPrinter *p){
         paintPages(*p,pages);
     });

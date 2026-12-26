@@ -14,7 +14,7 @@
 #include "weave.h"
 #include "pointerhold.h"
 
-namespace flux {
+namespace nova {
 using Clock = std::chrono::steady_clock;
 inline qint64 micros() { return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now().time_since_epoch()).count(); }
 constexpr int maxPixels = 5120 * 2880;
@@ -301,6 +301,6 @@ private:
     std::unique_ptr<Impl> p;
 };
 }
-Q_DECLARE_METATYPE(flux::Config)
-Q_DECLARE_METATYPE(flux::Input)
-Q_DECLARE_METATYPE(flux::Packet)
+Q_DECLARE_METATYPE(nova::Config)
+Q_DECLARE_METATYPE(nova::Input)
+Q_DECLARE_METATYPE(nova::Packet)

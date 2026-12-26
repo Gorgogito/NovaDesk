@@ -4,7 +4,7 @@
 class QWidget;
 struct AVFrame;
 
-namespace flux {
+namespace nova {
 // Shows HDR video on a Windows display that is in HDR mode. What Qt draws ends
 // at ordinary white, so this has a window and a swap chain of its own inside
 // the widget. Mouse and keyboard go to the widget as if it weren't there.

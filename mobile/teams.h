@@ -6,7 +6,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 class Group;
 class Segments;
 // Teams on a phone: sign in, then connect to the computers of the team that

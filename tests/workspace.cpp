@@ -15,7 +15,7 @@
 #include <QTemporaryDir>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 
 namespace {
 void check(bool ok,const char *what) {
@@ -41,14 +41,14 @@ struct Pattern final : Capture {
     void release() override {}
     QImage pixels() override {return image;}
 };
-std::unique_ptr<Capture> source(const flux::Display &,int,Sound) {return std::make_unique<Pattern>();}
+std::unique_ptr<Capture> source(const nova::Display &,int,Sound) {return std::make_unique<Pattern>();}
 
 struct Machine {
     int presses=0,ups=0,releases=0,clicks=0;
     QString screen;
     Input click;
     QList<int> path;
-    Link link{source,{},[this](const flux::Display &d,Input e){
+    Link link{source,{},[this](const nova::Display &d,Input e){
         if (e.y==1234 && (e.action==Action::Move || e.action==Action::Scroll)) path.append(e.x);
         if (e.action==Action::KeyDown && e.code==Qt::Key_A) ++presses;
         if (e.action==Action::KeyUp) ++ups;
@@ -228,7 +228,7 @@ void run() {
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxWorkspaceCheck");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaWorkspaceCheck");
     QTemporaryDir scratch;if (!scratch.isValid()) return 2;
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,scratch.path());

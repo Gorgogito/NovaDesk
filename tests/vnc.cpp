@@ -35,7 +35,7 @@
 #include <openssl/rand.h>
 #include <openssl/rsa.h>
 #include <openssl/x509v3.h>
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 #include <zlib.h>
 #endif
 #include <atomic>
@@ -43,7 +43,7 @@
 #include <functional>
 #include <random>
 
-using namespace flux;
+using namespace nova;
 namespace {
 int failures=0,checks=0;
 void check(bool ok,const QString &what) {
@@ -229,7 +229,7 @@ void init(Server &s,int w,int h,const QByteArray &name="Test desk") {
     m=s.next();
     QList<qint32> list;
     for (int i=0;m.type==2 && 3+4*i+4<=m.body.size();++i) list<<qint32(qFromBigEndian<quint32>(m.body.constData()+3+4*i));
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     s.expect(list.value(0)==16,"ZRLE preferred");
 #endif
     for (qint32 e:{0,1,2,5,-223,-239}) s.expect(list.contains(e),QString("encoding %1 offered").arg(e));
@@ -300,7 +300,7 @@ QByteArray hextileRect(QImage &expected,int x,int y,int w,int h,std::mt19937 &rn
     }
     return out;
 }
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 // Length bytes of ZRLE runs: one less than the length, in steps of 255.
 QByteArray runLength(int length) {
     QByteArray out;
@@ -726,7 +726,7 @@ void everything() {
         s.write(two);
         s.stage(expected);
         s.request(true,200,140);
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
         Deflater zip;
         int kind=0;
         // Both rectangles advance one compression stream. Operands of + can
@@ -765,7 +765,7 @@ void everything() {
     watch(session,o,{},"secret12 and some more");
     session.open("127.0.0.1",server.port);
     const int stages=4
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
         +2
 #endif
         ;
@@ -823,7 +823,7 @@ void everything() {
     check(texts==QStringList{"hello ?\nline","done"},"clipboard text as Latin-1 with line feeds: "+texts.join("|"));
 }
 
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 // Text in every script, with servers such as TigerVNC and UltraVNC.
 void unicodeClipboard() {
     constexpr quint32 text=1,caps=1u<<24,ask=1u<<25,peek=1u<<26,notify=1u<<27,provide=1u<<28;
@@ -1066,7 +1066,7 @@ void hostileServers() {
         started(64,48)(s);s.write(update(1)+header(0,0,16,16,5)+char(2|4|8)+pixel(0)+pixel(0)+char(1)+char(0xf0)+char(0x10));s.hangUp();
     },"outside its tile");
     hostile("huge pointer",[&](Server &s){started(64,48)(s);s.write(update(1)+header(0,0,4000,4000,-239));s.hangUp();},"oversized pointer");
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     hostile("ZRLE bomb",[&](Server &s){
         started(64,48)(s);
         Deflater zip;
@@ -1266,11 +1266,11 @@ void weakKeyExchange() {
     tls.kill();tls.waitForFinished(2000);
 }
 
-// Against TigerVNC's own server library when FLUX_VNC_TIGER names a small
+// Against TigerVNC's own server library when NOVA_VNC_TIGER names a small
 // server built from it, and skipped otherwise. Plain sign-ins are left out:
 // TigerVNC checks them with PAM, which macOS does not have.
 void tigervnc(const Identity &named,const Identity &self) {
-    const auto harness=qEnvironmentVariable("FLUX_VNC_TIGER");
+    const auto harness=qEnvironmentVariable("NOVA_VNC_TIGER");
     if (harness.isEmpty()) return;
     QTemporaryDir dir;
     const auto save=[&dir](const char *name,const QByteArray &data){
@@ -1715,9 +1715,9 @@ int main(int argc,char **argv) {
     QTemporaryDir temp;
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("VncCheck");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("VncCheck");
     // An authority that only this run trusts, certificates from it, and certificates from nobody.
-    const auto authority=identity("FluxDesk test authority",{},true);
+    const auto authority=identity("NovaDesk test authority",{},true);
     const auto named=identity("127.0.0.1","IP:127.0.0.1,DNS:localhost",false,&authority);
     const auto elsewhere=identity("vnc.example","DNS:vnc.example",false,&authority);
     const auto self=identity("Self-signed desk","IP:127.0.0.1"),other=identity("Other desk","IP:127.0.0.1");
@@ -1726,7 +1726,7 @@ int main(int argc,char **argv) {
     QSslConfiguration::setDefaultConfiguration(tls);
     knownAnswers();
     everything();
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     unicodeClipboard();windowClipboard();
 #endif
     appleSignIn();
@@ -1749,7 +1749,7 @@ int main(int argc,char **argv) {
         return 1;
     }
     printf("VNC viewer: %d checks passed%s\n",checks,
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
            " including ZRLE"
 #else
            " without ZRLE"

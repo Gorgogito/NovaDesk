@@ -9,7 +9,7 @@
 // Signed software packages and workflows from a workspace job library.
 // Everything here checks data that the library signature already covers, so a
 // mistake in a signed manifest still cannot turn a package name into an option.
-namespace flux::Packages {
+namespace nova::Packages {
 struct Command {
     QString program;
     QStringList arguments;

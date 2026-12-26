@@ -7,7 +7,7 @@ class QApplication;
 class QLabel;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 class Collaboration;
 // The session tools of a visit that another process on this computer serves.
 class PipeTools final : public ToolChannel {
@@ -21,7 +21,7 @@ public:
 private:
     Courier *const courier;
 };
-// Says who is connected when no FluxDesk window was open for it, lets people
+// Says who is connected when no NovaDesk window was open for it, lets people
 // here end the visit and handles files with their own rights. See agent.h.
 class Companion final : public QWidget {
     Q_OBJECT

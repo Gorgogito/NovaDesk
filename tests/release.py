@@ -19,7 +19,7 @@ from archive import write_archive
 
 class Release(unittest.TestCase):
     def test_linux_desktop_entry(self):
-        app_id = "io.github.fluxdeskk.FluxDesk"
+        app_id = "io.github.gorgogito.NovaDesk"
         directory = ROOT/"packaging/linux"
         data = (directory/f"{app_id}.metainfo.xml.in").read_text(encoding="utf-8")
         xml = ET.fromstring(data.replace("@app_id@",app_id))
@@ -28,17 +28,17 @@ class Release(unittest.TestCase):
         self.assertEqual(xml.find("releases/release").get("version"),"@PROJECT_VERSION@")
         entry = (directory/xml.findtext("launchable")).read_text(encoding="utf-8").splitlines()
         self.assertIn("Icon="+app_id,entry)
-        self.assertIn("Exec=FluxDesk %u",entry)
-        self.assertIn("MimeType=x-scheme-handler/flux;",entry)
+        self.assertIn("Exec=NovaDesk %u",entry)
+        self.assertIn("MimeType=x-scheme-handler/nova;",entry)
 
     def test_mac_dependencies(self):
         spec = importlib.util.spec_from_file_location("mac_bundle",ROOT/"packaging/mac-bundle.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as folder:
-            app = Path(folder)/"FluxDesk.app"
+            app = Path(folder)/"NovaDesk.app"
             contents = app/"Contents"
-            main = contents/"MacOS/FluxDesk"
+            main = contents/"MacOS/NovaDesk"
             main.parent.mkdir(parents=True)
             main.touch()
             plist = contents/"Info.plist"
@@ -69,9 +69,9 @@ class Release(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as folder:
-            contents = Path(folder)/"FluxDesk.app/Contents"
+            contents = Path(folder)/"NovaDesk.app/Contents"
             (contents/"MacOS").mkdir(parents=True)
-            (contents/"MacOS/FluxDesk").touch()
+            (contents/"MacOS/NovaDesk").touch()
             (contents/"Info.plist").write_bytes(plistlib.dumps({"LSMinimumSystemVersion":"13.0"}))
             library = contents/"Frameworks/libfreerdp3.3.dylib"
             library.parent.mkdir()
@@ -96,11 +96,11 @@ class Release(unittest.TestCase):
 
     def test_managed_relay_policy(self):
         root = ROOT/"packaging/PolicyDefinitions"
-        policies = ET.parse(root/"FluxDesk.admx")
-        labels = ET.parse(root/"en-US/FluxDesk.adml")
+        policies = ET.parse(root/"NovaDesk.admx")
+        labels = ET.parse(root/"en-US/NovaDesk.adml")
         policy = policies.find(".//{*}policy[@name='DirectOnly']")
         self.assertEqual(policy.get("class"), "Machine")
-        self.assertEqual(policy.get("key"), r"Software\Policies\FluxDesk")
+        self.assertEqual(policy.get("key"), r"Software\Policies\NovaDesk")
         self.assertEqual(policy.get("valueName"), "DirectOnly")
         for name, value in (("enabledValue","1"),("disabledValue","0")):
             self.assertEqual(policy.find(f"{{*}}{name}/{{*}}decimal").get("value"), value)
@@ -122,9 +122,9 @@ class Release(unittest.TestCase):
     def test_signed_update(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            package = root/"FluxDesk-win64.zip"
+            package = root/"NovaDesk-win64.zip"
             package.write_bytes(b"sample")
-            data = dict(product="FluxDesk",version="0.8.0",sha256={package.name:hashlib.sha256(b"sample").hexdigest()})
+            data = dict(product="NovaDesk",version="0.8.0",sha256={package.name:hashlib.sha256(b"sample").hexdigest()})
             manifest = root/"release.json"
             manifest.write_text(json.dumps(data))
             def openssl(*args):
@@ -176,26 +176,26 @@ class Release(unittest.TestCase):
                 write(names[-1].replace("{version}","1.2.3"),names[-1].encode())
             for name in form["others"][1:]:
                 write(name.replace("{version}","1.2.3"),b"other")
-            write("FluxDesk-1.2.3-linux-x86_64.flatpak.sha256",b"sum")
+            write("NovaDesk-1.2.3-linux-x86_64.flatpak.sha256",b"sum")
             sums()
             problems, chosen = module.check(root,"1.2.3")
             self.assertEqual((problems,len(chosen)),([],14))
             # A build that was left out, a changed file, a name nobody finds and both kinds of one package.
-            (root/"FluxDesk-win-arm64.zip").rename(root/"FluxDesk-1.2.3-win-arm64.zip")
-            write("FluxDesk-win64.zip",b"changed")
-            write("FluxDesk-1.2.3-mac-arm64-notarized.zip",b"second")
+            (root/"NovaDesk-win-arm64.zip").rename(root/"NovaDesk-1.2.3-win-arm64.zip")
+            write("NovaDesk-win64.zip",b"changed")
+            write("NovaDesk-1.2.3-mac-arm64-notarized.zip",b"second")
             text = "\n".join(module.check(root,"1.2.3")[0])
-            for part in ("windows-arm64-full: expected FluxDesk-win-arm64.zip, found nothing","windows-x64-full: SHA256SUMS.txt has another checksum",
-                         "macos-arm64-full: expected","FluxDesk-1.2.3-win-arm64.zip is not part"):
+            for part in ("windows-arm64-full: expected NovaDesk-win-arm64.zip, found nothing","windows-x64-full: SHA256SUMS.txt has another checksum",
+                         "macos-arm64-full: expected","NovaDesk-1.2.3-win-arm64.zip is not part"):
                 self.assertIn(part,text)
             self.assertEqual(len(module.check(root,"1.2.3")[0]),4)
             with self.assertRaises(ValueError):
                 module.check(root,"v1.2.3")
 
     def test_brand_file_names(self):
-        # Release scripts keep FluxDesk's names unless a build folder holds a brand's (packaging/brand.py).
+        # Release scripts keep NovaDesk's names unless a build folder holds a brand's (packaging/brand.py).
         read = lambda name: (ROOT/"packaging"/name).read_text(encoding="utf-8")
-        default = 'program=FluxDesk\nif [[ -f "$build/brand/program" ]]; then program=$(<"$build/brand/program"); fi\n'
+        default = 'program=NovaDesk\nif [[ -f "$build/brand/program" ]]; then program=$(<"$build/brand/program"); fi\n'
         for name, uses in (("mac.sh",('app="$stage/$program.app"','ditto "$build/$program.app" "$app"',
                                        '"$app/Contents/MacOS/$program" --check-runtime','archive="$program-$version$suffix-mac-$arch-$label.zip"')),
                            ("linux.sh",('dir="$program-$version-$edition-linux-$(uname -m)"','ln -s "bin/$program" "$stage/$dir/$program"'))):
@@ -203,15 +203,15 @@ class Release(unittest.TestCase):
             self.assertIn(default,text)
             for use in uses:
                 self.assertIn(use,text)
-            self.assertNotIn("FluxDesk.app",text)
-            self.assertNotIn("bin/FluxDesk",text)
-        self.assertIn("    $program='FluxDesk'\n",read("windows-target.ps1"))
+            self.assertNotIn("NovaDesk.app",text)
+            self.assertNotIn("bin/NovaDesk",text)
+        self.assertIn("    $program='NovaDesk'\n",read("windows-target.ps1"))
         self.assertIn("    $name=$program\n    if ($IsLite) { $name+='-Lite' }\n",read("windows-target.ps1"))
         for name in "windows.ps1","msix.ps1":
-            self.assertNotIn("FluxDesk.exe",read(name))
-        self.assertIn('main = contents / "MacOS" / info.get("CFBundleExecutable", "FluxDesk")',read("mac-bundle.py"))
-        self.assertIn('#define FLUX_PROGRAM L"FluxDesk.exe"',read("service.cpp"))
-        self.assertNotIn('FluxDesk.exe',read("service.cpp").replace('#define FLUX_PROGRAM L"FluxDesk.exe"',""))
+            self.assertNotIn("NovaDesk.exe",read(name))
+        self.assertIn('main = contents / "MacOS" / info.get("CFBundleExecutable", "NovaDesk")',read("mac-bundle.py"))
+        self.assertIn('#define NOVA_PROGRAM L"NovaDesk.exe"',read("service.cpp"))
+        self.assertNotIn('NovaDesk.exe',read("service.cpp").replace('#define NOVA_PROGRAM L"NovaDesk.exe"',""))
 
 
 if __name__=="__main__":

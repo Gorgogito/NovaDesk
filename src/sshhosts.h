@@ -6,9 +6,9 @@
 
 class QPushButton;
 class QWidget;
-namespace flux {
+namespace nova {
 // A computer to reach over SSH, as saved here, read from OpenSSH's
-// configuration, typed as a command, or a saved FluxDesk computer.
+// configuration, typed as a command, or a saved NovaDesk computer.
 struct SshHost {
     enum class Source { Saved, Config, Device, Typed };
     Source source=Source::Saved;
@@ -43,7 +43,7 @@ bool remove(const QString &id);
 QList<SshHost> configured(const QString &path={});
 // What applies to `name`, as `ssh name` would see it.
 SshHost resolve(const QString &name,const QString &path={});
-// Saved FluxDesk computers that lead to their own SSH server.
+// Saved NovaDesk computers that lead to their own SSH server.
 QList<SshHost> devices();
 bool keepDevice(const SshHost &host); // What was changed for one of them.
 // "ssh -p 2222 -i key me@host", "me@host:2222" or "ssh://me@host". Nothing if
@@ -62,9 +62,9 @@ bool edit(QWidget *parent,SshHost &host);
 // Makes a key pair. The path of the private half, or empty.
 QString createKey(QWidget *parent,QString *publicLine=nullptr);
 // A block for OpenSSH's configuration, so that ssh, scp, git and editors on
-// this computer reach a saved FluxDesk computer too.
+// this computer reach a saved NovaDesk computer too.
 QString configBlock(const SshHost &host);
-// `FluxDesk --ssh-proxy <id>`: standard input and output lead there.
+// `NovaDesk --ssh-proxy <id>`: standard input and output lead there.
 int proxy(int argc,char **argv);
 void mainButton(QPushButton *button); // The one a dialog is for.
 // Text from a server stays text: no markup, images or links in it.

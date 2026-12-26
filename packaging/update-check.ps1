@@ -1,4 +1,4 @@
-# update-check.ps1 -From 1.0.0 -To 1.0.1 -Package FluxDesk-Lite-win64.zip
+# update-check.ps1 -From 1.0.0 -To 1.0.1 -Package NovaDesk-Lite-win64.zip
 # The published app of an earlier version updates itself to the newest release, by
 # the same clicks as a person. With the same version twice it only looks around.
 param([Parameter(Mandatory)][string]$From,[Parameter(Mandatory)][string]$To,[Parameter(Mandatory)][string]$Package,[string]$Pictures='pictures')
@@ -16,7 +16,7 @@ function Shot([string]$name) {
 }
 function Buttons {
     $type=New-Object System.Windows.Automation.PropertyCondition($element::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
-    foreach ($p in @(Get-Process FluxDesk -ErrorAction SilentlyContinue)) {
+    foreach ($p in @(Get-Process NovaDesk -ErrorAction SilentlyContinue)) {
         $mine=New-Object System.Windows.Automation.PropertyCondition($element::ProcessIdProperty,$p.Id)
         foreach ($w in $element::RootElement.FindAll($scope::Children,$mine)) {
             foreach ($b in $w.FindAll($scope::Descendants,$type)) {
@@ -38,15 +38,15 @@ function Press([string]$pattern,[int]$seconds) {
 }
 $folder=Join-Path $env:RUNNER_TEMP ('old-'+[IO.Path]::GetFileNameWithoutExtension($Package))
 $zip="$folder.zip"
-Invoke-WebRequest -UseBasicParsing "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$From/$Package" -OutFile $zip
+Invoke-WebRequest -UseBasicParsing "https://github.com/Gorgogito/NovaDesk/releases/download/v$From/$Package" -OutFile $zip
 Expand-Archive $zip $folder
-$exe=(Get-ChildItem $folder -Recurse -Filter FluxDesk.exe | Select-Object -First 1).FullName
+$exe=(Get-ChildItem $folder -Recurse -Filter NovaDesk.exe | Select-Object -First 1).FullName
 $root=Split-Path $exe
 $version={(Get-Item $exe).VersionInfo.ProductVersion}
 "Version $(& $version) in $root"
 if ((& $version) -ne $From) {throw 'Another version than expected'}
 Set-Content (Join-Path $root 'my notes.txt') 'mine'
-$profileKey='HKCU:\Software\FluxDesk\FluxDesk'+$(if ($Package -match 'Lite') {' Lite'} else {''})
+$profileKey='HKCU:\Software\NovaDesk\NovaDesk'+$(if ($Package -match 'Lite') {' Lite'} else {''})
 New-Item -Force $profileKey | Out-Null
 Set-ItemProperty $profileKey somethingOfMine 'still here'
 $first=Start-Process $exe -PassThru
@@ -64,14 +64,14 @@ Press '^Update now$' 30
 $end=(Get-Date).AddSeconds(300)
 while ((Get-Date) -lt $end) {
     Start-Sleep 2
-    $now=@(Get-Process FluxDesk -ErrorAction SilentlyContinue)
+    $now=@(Get-Process NovaDesk -ErrorAction SilentlyContinue)
     if ((& $version) -eq $To -and $first.HasExited -and $now.Count -eq 1) {break}
 }
 Start-Sleep 12;Shot 'updated'
-$now=@(Get-Process FluxDesk -ErrorAction SilentlyContinue)
+$now=@(Get-Process NovaDesk -ErrorAction SilentlyContinue)
 "Version $(& $version), $($now.Count) process(es), the first one $(if ($first.HasExited) {'ended'} else {'still runs'})"
 "Notes: $(Get-Content (Join-Path $root 'my notes.txt')), setting: $((Get-ItemProperty $profileKey).somethingOfMine)"
-Get-ChildItem $env:LOCALAPPDATA\FluxDesk -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {Copy-Item $_.FullName $Pictures;Select-String -Path $_.FullName -Pattern 'pdate|ersion|started as' | Select-Object -Last 25 | ForEach-Object Line}
+Get-ChildItem $env:LOCALAPPDATA\NovaDesk -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {Copy-Item $_.FullName $Pictures;Select-String -Path $_.FullName -Pattern 'pdate|ersion|started as' | Select-Object -Last 25 | ForEach-Object Line}
 if ((& $version) -ne $To -or $now.Count -ne 1 -or !$first.HasExited) {throw "It did not become $To"}
 if ((Get-ItemProperty $profileKey).somethingOfMine -ne 'still here' -or !(Test-Path (Join-Path $root 'my notes.txt'))) {throw 'Something of the person is gone'}
 "$From updated itself to $To and runs."

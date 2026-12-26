@@ -35,18 +35,18 @@ def valid(condition):
 
 
 def secret(config):
-    """The audit key from FLUX_AUDIT_SECRET or from the private file named by FLUX_AUDIT_KEY_FILE.
+    """The audit key from NOVA_AUDIT_SECRET or from the private file named by NOVA_AUDIT_KEY_FILE.
     The key never lives in the database that it protects."""
-    value, path = config.get("FLUX_AUDIT_SECRET", ""), config.get("FLUX_AUDIT_KEY_FILE", "")
+    value, path = config.get("NOVA_AUDIT_SECRET", ""), config.get("NOVA_AUDIT_KEY_FILE", "")
     if not path:
         return value.encode("utf-8")
     if value:
-        raise ValueError("Set FLUX_AUDIT_SECRET or FLUX_AUDIT_KEY_FILE, not both.")
+        raise ValueError("Set NOVA_AUDIT_SECRET or NOVA_AUDIT_KEY_FILE, not both.")
     try:
         info = os.stat(path)
         text = Path(path).read_bytes().decode("utf-8") if info.st_size <= 4096 else ""
     except (OSError, UnicodeError) as exc:
-        raise ValueError("FLUX_AUDIT_KEY_FILE must name a readable text file.") from exc
+        raise ValueError("NOVA_AUDIT_KEY_FILE must name a readable text file.") from exc
     # Like an SSH key, the file belongs to the service account or root and stays private.
     if os.name == "posix" and (info.st_mode & 0o077 or info.st_uid not in (os.geteuid(), 0)):
         raise ValueError("Restrict the audit key file to the service account, for example with chmod 600.")
@@ -154,9 +154,9 @@ def verify(db, key, previous=None, cutoff=None, full=False):
 
 def configure(db, config, migrate=False):
     key = secret(config)
-    days = int(config.get("FLUX_AUDIT_DAYS", 0))
+    days = int(config.get("NOVA_AUDIT_DAYS", 0))
     if not 0 <= days <= 3650 or ((key or days or migrate) and len(key) < 32):
-        raise ValueError("Set an independent 32+ byte FLUX_AUDIT_SECRET or FLUX_AUDIT_KEY_FILE and 0–3650 retention days.")
+        raise ValueError("Set an independent 32+ byte NOVA_AUDIT_SECRET or NOVA_AUDIT_KEY_FILE and 0–3650 retention days.")
     sealed = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='audit_seal'").fetchone()
     if sealed:
         verify(db, key, full=True)
@@ -278,9 +278,9 @@ def main():
     parser.add_argument("--witness", type=Path, action="append", default=[],
                         help="Checkpoint log kept by a witness, one JSON object per line. Repeat for each witness.")
     parser.add_argument("--name", default="", help="Witness name of this database: a hosted workspace's slug or provider.")
-    parser.add_argument("--key-file", help="Audit key file instead of FLUX_AUDIT_KEY_FILE or FLUX_AUDIT_SECRET.")
+    parser.add_argument("--key-file", help="Audit key file instead of NOVA_AUDIT_KEY_FILE or NOVA_AUDIT_SECRET.")
     args = parser.parse_args()
-    config = dict(os.environ, FLUX_AUDIT_SECRET="", FLUX_AUDIT_KEY_FILE=args.key_file) if args.key_file else os.environ
+    config = dict(os.environ, NOVA_AUDIT_SECRET="", NOVA_AUDIT_KEY_FILE=args.key_file) if args.key_file else os.environ
     key = secret(config)
     previous = args.checkpoint.read_text(encoding="utf-8-sig").strip() if args.checkpoint else None
     db = sqlite3.connect(args.db.resolve().as_uri()+"?mode=ro", uri=True)

@@ -1,15 +1,15 @@
-// The FluxDesk microphone for macOS: a CoreAudio driver (an AudioServerPlugIn)
+// The NovaDesk microphone for macOS: a CoreAudio driver (an AudioServerPlugIn)
 // that coreaudiod loads from /Library/Audio/Plug-Ins/HAL.
 //
 // It adds two devices that share one clock and one ring of samples:
 // - "<name> Microphone", an input that other programs record from, and
-// - "<name> Microphone Feed", an output that FluxDesk plays the other
+// - "<name> Microphone Feed", an output that NovaDesk plays the other
 //   computer's microphone into. It can never be a default device, so the
 //   Sound settings do not offer it as speakers.
 // What the feed plays for a sample time, the microphone records for the same
 // sample time. Nothing is stored and nothing leaves this computer.
 //
-// The build passes FLUX_MIC_NAME, FLUX_MIC_MANUFACTURER and FLUX_MIC_UID as
+// The build passes NOVA_MIC_NAME, NOVA_MIC_MANUFACTURER and NOVA_MIC_UID as
 // string literals, so a branded client gets its own devices.
 #include <CoreAudio/AudioServerPlugIn.h>
 #include <mach/mach_time.h>
@@ -19,14 +19,14 @@
 #include <stddef.h>
 #include <string.h>
 
-#ifndef FLUX_MIC_NAME
-#define FLUX_MIC_NAME "FluxDesk"
+#ifndef NOVA_MIC_NAME
+#define NOVA_MIC_NAME "NovaDesk"
 #endif
-#ifndef FLUX_MIC_MANUFACTURER
-#define FLUX_MIC_MANUFACTURER "FluxDesk"
+#ifndef NOVA_MIC_MANUFACTURER
+#define NOVA_MIC_MANUFACTURER "NovaDesk"
 #endif
-#ifndef FLUX_MIC_UID
-#define FLUX_MIC_UID "io.github.fluxdeskk.FluxDesk.microphone"
+#ifndef NOVA_MIC_UID
+#define NOVA_MIC_UID "io.github.gorgogito.NovaDesk.microphone"
 #endif
 
 #define EXPORT __attribute__((visibility("default")))
@@ -137,7 +137,7 @@ static OSStatus plugInProperty(const AudioObjectPropertyAddress *p,UInt32 qualif
     case kAudioObjectPropertyBaseClass: return giveNumber(a,kAudioObjectClassID);
     case kAudioObjectPropertyClass: return giveNumber(a,kAudioPlugInClassID);
     case kAudioObjectPropertyOwner: return giveNumber(a,kAudioObjectUnknown);
-    case kAudioObjectPropertyManufacturer: return giveText(a,CFSTR(FLUX_MIC_MANUFACTURER));
+    case kAudioObjectPropertyManufacturer: return giveText(a,CFSTR(NOVA_MIC_MANUFACTURER));
     case kAudioObjectPropertyOwnedObjects:
     case kAudioPlugInPropertyDeviceList: return giveList(a,devices,2);
     case kAudioPlugInPropertyBoxList:
@@ -151,8 +151,8 @@ static OSStatus plugInProperty(const AudioObjectPropertyAddress *p,UInt32 qualif
         if (qualifierSize!=sizeof(CFStringRef) || !qualifier) return kAudioHardwareBadPropertySizeError;
         const CFStringRef uid=*(const CFStringRef *)qualifier;
         if (p->mSelector==kAudioPlugInPropertyTranslateUIDToDevice && uid && CFGetTypeID(uid)==CFStringGetTypeID()) {
-            if (CFStringCompare(uid,CFSTR(FLUX_MIC_UID),0)==kCFCompareEqualTo) found=Mic;
-            else if (CFStringCompare(uid,CFSTR(FLUX_MIC_UID ".feed"),0)==kCFCompareEqualTo) found=Feed;
+            if (CFStringCompare(uid,CFSTR(NOVA_MIC_UID),0)==kCFCompareEqualTo) found=Mic;
+            else if (CFStringCompare(uid,CFSTR(NOVA_MIC_UID ".feed"),0)==kCFCompareEqualTo) found=Feed;
         }
         return giveNumber(a,found);
     }
@@ -171,14 +171,14 @@ static OSStatus deviceProperty(int d,const AudioObjectPropertyAddress *p,Answer 
     case kAudioObjectPropertyClass: return giveNumber(a,kAudioDeviceClassID);
     case kAudioObjectPropertyOwner: return giveNumber(a,PlugIn);
     case kAudioObjectPropertyName:
-        return giveText(a,d?CFSTR(FLUX_MIC_NAME " Microphone Feed"):CFSTR(FLUX_MIC_NAME " Microphone"));
-    case kAudioObjectPropertyManufacturer: return giveText(a,CFSTR(FLUX_MIC_MANUFACTURER));
+        return giveText(a,d?CFSTR(NOVA_MIC_NAME " Microphone Feed"):CFSTR(NOVA_MIC_NAME " Microphone"));
+    case kAudioObjectPropertyManufacturer: return giveText(a,CFSTR(NOVA_MIC_MANUFACTURER));
     case kAudioObjectPropertyOwnedObjects:
     case kAudioDevicePropertyStreams: return giveList(a,&own,scoped?1:0);
     case kAudioObjectPropertyControlList:
     case kAudioObjectPropertyCustomPropertyInfoList: return giveList(a,NULL,0);
-    case kAudioDevicePropertyDeviceUID: return giveText(a,d?CFSTR(FLUX_MIC_UID ".feed"):CFSTR(FLUX_MIC_UID));
-    case kAudioDevicePropertyModelUID: return giveText(a,CFSTR(FLUX_MIC_UID ".model"));
+    case kAudioDevicePropertyDeviceUID: return giveText(a,d?CFSTR(NOVA_MIC_UID ".feed"):CFSTR(NOVA_MIC_UID));
+    case kAudioDevicePropertyModelUID: return giveText(a,CFSTR(NOVA_MIC_UID ".model"));
     case kAudioDevicePropertyTransportType: return giveNumber(a,kAudioDeviceTransportTypeVirtual);
     case kAudioDevicePropertyRelatedDevices: return giveList(a,&self,1);
     case kAudioDevicePropertyClockDomain: return giveNumber(a,clockDomain);
@@ -462,7 +462,7 @@ static HRESULT QueryInterface(void *driver,REFIID uuid,LPVOID *out) {
 }
 
 // Named in Info.plist under CFPlugInFactories.
-EXPORT void *FluxMicrophone_Create(CFAllocatorRef allocator,CFUUIDRef type) {
+EXPORT void *NovaMicrophone_Create(CFAllocatorRef allocator,CFUUIDRef type) {
     (void)allocator;
     return type && CFEqual(type,kAudioServerPlugInTypeUUID)?driverRef:NULL;
 }

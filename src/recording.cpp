@@ -7,7 +7,7 @@
 #include <QtEndian>
 #include <array>
 
-namespace flux {
+namespace nova {
 namespace {
 QByteArray word(quint32 value) {
     QByteArray result(4,0);qToBigEndian(value,result.data());return result;

@@ -5,7 +5,7 @@
 #include <wrl/client.h>
 #include <string>
 
-namespace flux {
+namespace nova {
 struct Com {
     const HRESULT result=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED|COINIT_DISABLE_OLE1DDE);
     ~Com() {if (SUCCEEDED(result)) CoUninitialize();}

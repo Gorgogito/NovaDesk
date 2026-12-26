@@ -5,7 +5,7 @@
 #include <QSet>
 #include <mutex>
 
-namespace flux {
+namespace nova {
 // Each transport runs on its own thread. Serialize changes to the single
 // native keyboard and pointer and track who still holds each physical key.
 //

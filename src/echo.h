@@ -5,7 +5,7 @@
 #include <memory>
 #include <span>
 
-namespace flux {
+namespace nova {
 // Not thread-safe. Call farEnd() and nearEnd() from one thread, or hold one
 // lock around both. The two streams are paired by sample count: feed both
 // without gaps, with silence while nothing plays, and pass far-end samples

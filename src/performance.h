@@ -2,7 +2,7 @@
 #include <QWidget>
 #include <array>
 
-namespace flux {
+namespace nova {
 struct ViewSample {
     QString route="LAN",format,decoder;
     QSize resolution;

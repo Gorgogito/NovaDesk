@@ -8,7 +8,7 @@
 //   qCWarning(lcCapture).noquote()<<"Could not open display"<<id<<Log::systemError(hr);
 // Info is for the few events that explain the rest, such as a session that
 // starts or ends or the encoder it chose. Debug stays off unless someone asks
-// for it with QT_LOGGING_RULES="flux.*.debug=true".
+// for it with QT_LOGGING_RULES="nova.*.debug=true".
 //
 // Never log invitations, keys, seeds, passwords, tokens or verification codes,
 // nor what people type, copy, say, show or send. Nothing per frame, packet or
@@ -16,7 +16,7 @@
 #include <QLoggingCategory>
 #include <QString>
 
-namespace flux {
+namespace nova {
 Q_DECLARE_LOGGING_CATEGORY(lcApp)       // Start, exit, single instance, settings, the main window.
 Q_DECLARE_LOGGING_CATEGORY(lcSession)   // Invitations, approval, sessions and their viewers.
 Q_DECLARE_LOGGING_CATEGORY(lcNet)       // Transport: QUIC, relays, routes and TLS.

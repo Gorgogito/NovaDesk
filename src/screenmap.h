@@ -9,7 +9,7 @@
 class QCheckBox;
 class QLabel;
 class QPushButton;
-namespace flux {
+namespace nova {
 class ArrangeBoard;
 class Viewer;
 class ViewingSession;
@@ -51,7 +51,7 @@ public:
     static void open(QWidget *origin);
 signals:
     void changed();
-    void answered(flux::ViewingSession *session,int answer);
+    void answered(nova::ViewingSession *session,int answer);
 private:
     ScreenMap();
     struct Group {

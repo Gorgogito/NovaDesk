@@ -39,7 +39,7 @@
 #include <unistd.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 using namespace drive;
 // The viewer offers a folder (H). The host accepts (A) or declines (N), and
@@ -746,7 +746,7 @@ struct DriveServer::State {
             if (c.headers.contains("authorization") && !std::exchange(wrongSignIn,true))
                 qCWarning(lcFiles).noquote()<<"Refused a"<<QString::fromLatin1(c.method)<<"request to the shared drive"
                                            <<QString("\"%1\" with a wrong sign-in. Later refusals are not logged.").arg(label);
-            return respond(c,401,{{"WWW-Authenticate","Basic realm=\"FluxDesk drive\", charset=\"UTF-8\""}},{},true);
+            return respond(c,401,{{"WWW-Authenticate","Basic realm=\"NovaDesk drive\", charset=\"UTF-8\""}},{},true);
         }
         const auto encoding=c.headers.value("transfer-encoding").toLower();
         if (!encoding.isEmpty()) {
@@ -1445,7 +1445,7 @@ bool DriveServer::start() {
 #ifndef Q_OS_WIN
     // Anything on this computer that knows these can use the drive while the
     // share lasts. They never go on a command line, which every user can see.
-    s->user="flux"+random(8);s->password=random(32);
+    s->user="nova"+random(8);s->password=random(32);
     s->key=(s->user+':'+s->password).toLatin1();
 #endif
     s->live=true;

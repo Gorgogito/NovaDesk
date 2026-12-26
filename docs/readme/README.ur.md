@@ -1,10 +1,10 @@
 <div dir="rtl">
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -14,23 +14,19 @@
 <p align="center">12 ہندسوں کے کوڈ سے دوسرا کمپیوٹر دیکھیں اور کنٹرول کریں۔ اینڈ ٹو اینڈ انکرپٹڈ، اکاؤنٹ کی ضرورت نہیں۔</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ڈاؤن لوڈ کریں: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ڈاؤن لوڈ کریں: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ڈاؤن لوڈ کریں: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="ویب سائٹ: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="ڈاؤن لوڈ کریں: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="ڈاؤن لوڈ کریں: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="ڈاؤن لوڈ کریں: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="ویب سائٹ: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>ویب سائٹ</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">خصوصیات</a> ·
-  <a href="https://fluxdeskk.github.io/security/">سیکیورٹی</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">رفتار</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">موازنہ</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">دستاویزات</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDesk استعمال میں: 12 ہندسوں کے کوڈ سے کنکشن، اجازت دینا، دوسرے کمپیوٹر پر کام، ورچوئل اسکرین شامل کرنا، پھر SSH، فائل ٹرانسفر اور AI ایجنٹس"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>ویب سائٹ</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">خصوصیات</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">سیکیورٹی</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">رفتار</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">موازنہ</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">دستاویزات</a>
 </p>
 
 <div align="center">
@@ -65,7 +61,7 @@
 
 ## دو کمپیوٹرز کو جوڑیں
 
-1. دونوں پر FluxDesk کھولیں۔
+1. دونوں پر NovaDesk کھولیں۔
 2. جس کمپیوٹر تک پہنچنا ہے اس پر **کوڈ دکھائیں** منتخب کریں۔
 3. دوسرے کمپیوٹر پر کوڈ ٹائپ کریں اور **کنیکٹ کریں** منتخب کریں۔
 4. چیک کریں کہ دونوں پر ایک جیسے ہندسے نظر آ رہے ہیں، پھر **اجازت دیں** منتخب کریں۔
@@ -80,7 +76,7 @@
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[اسکرین اور کنٹرول](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[اسکرین اور کنٹرول](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 واضح متن، کم تاخیر، کئی مانیٹر، [ورچوئل اسکرینیں](../../guides/desktop.md#add-a-virtual-screen)۔ آپ طے کرتے ہیں کہ کون صرف دیکھ سکتا ہے۔
 
 </td>
@@ -88,7 +84,7 @@
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[فائلیں، کلپ بورڈ، آواز](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[فائلیں، کلپ بورڈ، آواز](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 فائلیں گھسیٹ کر منتقل کریں، یہاں کاپی کریں اور وہاں پیسٹ کریں، دوسرے کمپیوٹر کی آواز سنیں، بات اور چیٹ کریں۔
 
 </td>
@@ -98,7 +94,7 @@
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[کسی بھی وقت رسائی](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[کسی بھی وقت رسائی](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 ری سٹارٹ کے بعد اپنے کمپیوٹرز تک پہنچیں، Windows پر [کسی کے سائن ان کرنے سے پہلے بھی](../../guides/desktop.md#access-before-sign-in)۔
 
 </td>
@@ -106,7 +102,7 @@
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [ٹرمینلز، فائلیں اور ٹنلز](../../guides/desktop.md#ssh-terminals-files-and-tunnels)، کھلی پورٹ کے بغیر محفوظ کمپیوٹرز تک بھی۔
 
 </td>
@@ -116,7 +112,7 @@
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[پرنٹرز، USB، گیمز](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[پرنٹرز، USB، گیمز](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 گھر پر پرنٹ کریں، USB ڈیوائسز ادھار دیں، Windows میزبان کے ساتھ گیم پیڈز، قلم اور HDR استعمال کریں۔
 
 </td>
@@ -124,8 +120,8 @@
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[AI ایجنٹس](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) دیں۔ جب تک آپ آن نہ کریں، بند رہتا ہے۔
+**[AI ایجنٹس](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Claude Code، Codex یا Cursor کو MCP کے ذریعے [NovaDesk چلانے](../../guides/desktop.md#let-ai-agents-operate-novadesk) دیں۔ جب تک آپ آن نہ کریں، بند رہتا ہے۔
 
 </td>
 </tr>
@@ -134,7 +130,7 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 اراکین، پالیسیوں اور آڈٹ لاگ کے ساتھ اپنا [ورک اسپیس سرور](../../guides/teams.md) چلائیں۔
 
 </td>
@@ -157,14 +153,14 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [FluxDesk چلانے](.
 
 ## گائیڈز (انگریزی میں)
 
-- انسٹال کریں [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [پہلا کنکشن، قدم بہ قدم](https://fluxdeskk.github.io/docs/getting-started/)
-- [جب سامنے کوئی نہ ہو تب بھی اپنے کمپیوٹر تک پہنچیں](https://fluxdeskk.github.io/docs/unattended-access/)
-- [پورٹ فارورڈنگ کے بغیر کنکشن](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [سست کنکشن پر کام](https://fluxdeskk.github.io/docs/slow-connection/)
-- [TeamViewer، AnyDesk، Parsec اور RustDesk سے موازنہ](https://fluxdeskk.github.io/compare/)
-- [اپنا سرور چلائیں](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [مسئلہ حل کریں](https://fluxdeskk.github.io/docs/troubleshooting/)
+- انسٹال کریں [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [پہلا کنکشن، قدم بہ قدم](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [جب سامنے کوئی نہ ہو تب بھی اپنے کمپیوٹر تک پہنچیں](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [پورٹ فارورڈنگ کے بغیر کنکشن](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [سست کنکشن پر کام](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [TeamViewer، AnyDesk، Parsec اور RustDesk سے موازنہ](https://github.com/Gorgogito/NovaDesk)
+- [اپنا سرور چلائیں](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [مسئلہ حل کریں](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [ڈیسک ٹاپ گائیڈ](../../guides/desktop.md) · [Teams گائیڈ](../../guides/teams.md)
 
 ## 1.0.1 کی صورتحال
@@ -173,11 +169,11 @@ Windows کو سب سے زیادہ ٹیسٹ کیا گیا ہے۔ Mac یا Linux �
 
 ## لائسنس
 
-[اضافی شرائط](../../NOTICE) کے ساتھ [GNU AGPL 3.0](../../LICENSE)۔ اسے آزادی سے استعمال کریں، کام پر بھی۔ اگر آپ کوئی تبدیل شدہ ورژن تقسیم کریں یا اسے سروس کے طور پر پیش کریں، تو اس کا سورس شائع کریں اور FluxDesk کو کریڈٹ دیں۔ [نام اور لوگو](../../TRADEMARKS.md) محفوظ ہیں۔ [تعاون](../../CONTRIBUTING.md) کا خیرمقدم ہے، تراجم کا بھی۔
+[اضافی شرائط](../../NOTICE) کے ساتھ [GNU AGPL 3.0](../../LICENSE)۔ اسے آزادی سے استعمال کریں، کام پر بھی۔ اگر آپ کوئی تبدیل شدہ ورژن تقسیم کریں یا اسے سروس کے طور پر پیش کریں، تو اس کا سورس شائع کریں اور NovaDesk کو کریڈٹ دیں۔ [نام اور لوگو](../../TRADEMARKS.md) محفوظ ہیں۔ [تعاون](../../CONTRIBUTING.md) کا خیرمقدم ہے، تراجم کا بھی۔
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>
 
 </div>

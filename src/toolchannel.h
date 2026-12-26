@@ -1,7 +1,7 @@
 #pragma once
 #include "link.h"
 
-namespace flux {
+namespace nova {
 // Where the session tools send their messages and get them from. Usually that
 // is a connection in this process. The one before sign-in belongs to another.
 class ToolChannel : public QObject {
@@ -19,8 +19,8 @@ public:
     quint32 abilities() const {return shared;}
 signals:
     void abilitiesChanged(quint32 abilities);
-    void started(flux::Config cfg,bool hosting);
-    void displayAdded(int id,flux::Display display);
+    void started(nova::Config cfg,bool hosting);
+    void displayAdded(int id,nova::Display display);
     void displayRemoved(int id);
     void controlRevoked();
     void extendedTools();

@@ -2,7 +2,7 @@
 #include "language.h"
 #include "brandinfo.h"
 #include "log.h"
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "sheet.h"
 #include <QVBoxLayout>
 #endif
@@ -20,14 +20,14 @@
 #include <QSysInfo>
 #include <QWindow>
 #include <chrono>
-#ifndef FLUX_STATS_URL
-#define FLUX_STATS_URL ""
+#ifndef NOVA_STATS_URL
+#define NOVA_STATS_URL ""
 #endif
 using namespace std::chrono_literals;
-namespace flux {
+namespace nova {
 namespace {
 constexpr char choiceKey[]="statistics/share",firstKey[]="statistics/first",monthKey[]="statistics/month",dayKey[]="statistics/day";
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
 constexpr char edition[]="Lite";
 #else
 constexpr char edition[]="Full";
@@ -57,7 +57,7 @@ QString systemVersion() {
 }
 Stats::Service Stats::Service::built() {
     Service result;
-    const auto address=QStringLiteral(FLUX_STATS_URL);
+    const auto address=QStringLiteral(NOVA_STATS_URL);
     // Someone else's product does not report to this project.
     if (brand::branded || !address.startsWith("https://")) return result;
     result.url=QUrl(address);
@@ -111,7 +111,7 @@ void Stats::check() {
     if (asked()) report();
     else if (!question && window && window->isActiveWindow() && !window->isMinimized() && idle()) ask();
 }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 // Only a deliberate choice turns it on. Back, a swipe and a tap beside it do not.
 void Stats::ask() {
     const auto product=QString::fromUtf8(brand::name);
@@ -163,12 +163,12 @@ void Stats::report() {
     // A host that only waits in the tray counts for the month, not as someone using the app.
     if (const auto *focus=QGuiApplication::focusWindow();focus && focus->isVisible()) due("active_day",dayKey,day);
     if (names.isEmpty()) return;
-    QJsonObject body{{"events",QJsonArray::fromStringList(names)},{"version",QStringLiteral(FLUX_VERSION)},{"edition",edition},
+    QJsonObject body{{"events",QJsonArray::fromStringList(names)},{"version",QStringLiteral(NOVA_VERSION)},{"edition",edition},
                      {"system",system()},{"systemVersion",systemVersion()},{"processor",QSysInfo::currentCpuArchitecture()}};
     if (service.debug) body["debug"]=true;
     QNetworkRequest request(service.url);
     request.setHeader(QNetworkRequest::ContentTypeHeader,"application/json");
-    request.setHeader(QNetworkRequest::UserAgentHeader,"FluxDesk");
+    request.setHeader(QNetworkRequest::UserAgentHeader,"NovaDesk");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,QNetworkRequest::ManualRedirectPolicy);
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute,QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute,QNetworkRequest::Manual);

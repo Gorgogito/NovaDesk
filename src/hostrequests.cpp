@@ -17,7 +17,7 @@
 // or shutdown. The person here answers each question, and it is no if nobody
 // does. A visit by invitation that loses its connection may come back for a
 // short while without a new question.
-namespace flux {
+namespace nova {
 namespace {
 QString who(const QString &name) {return name.isEmpty()?tr("The viewer"):name;}
 }
@@ -32,7 +32,7 @@ void Home::watchHostRequests() {
             QMetaObject::invokeMethod(l,[l]{l->answerRequest(false);});
             return;
         }
-        askHost(tr("Allow %1 to change display %2 to %3?").arg(who(visitor)).arg(id+1).arg(flux::describe(mode)),
+        askHost(tr("Allow %1 to change display %2 to %3?").arg(who(visitor)).arg(id+1).arg(nova::describe(mode)),
                 tr("It stays that way until the session ends or you choose Restore display. Windows here may move."),
                 tr("Change resolution"));
     });
@@ -104,7 +104,7 @@ void Home::offerHostControls(const Config &cfg) {
     const bool modes=saved && pendingDevice.displayChanges,power=saved && pendingDevice.powerControls;
     const int seconds=qBound(0,QSettings().value("resumeSeconds",120).toInt(),3600);
     QMetaObject::invokeMethod(link,[l=link,modes,power,seconds]{
-        l->enableDisplayModes(flux::resolutions(),modes);
+        l->enableDisplayModes(nova::resolutions(),modes);
         l->enablePower(powerControl(),power);
         l->enableArranging(arranger());
         l->allowResume(seconds);

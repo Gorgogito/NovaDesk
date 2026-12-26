@@ -90,7 +90,7 @@ pub async fn stay_near(
         pause = OFFLINE[0];
         if ep.addr().relay_urls().all(|home| home != url) {
             let addr = EndpointAddr::new(nobody).with_relay_url(url.clone());
-            let knock = ep.connect(addr, b"fluxdesk/nobody");
+            let knock = ep.connect(addr, b"novadesk/nobody");
             let _ = timeout(Duration::from_secs(2), knock).await;
         }
         sleep(KEEP_OPEN).await;
@@ -359,7 +359,7 @@ mod tests {
         address
     }
 
-    /// Two endpoints as in FluxDesk that reach each other through the public
+    /// Two endpoints as in NovaDesk that reach each other through the public
     /// relays, and directly only while the gate is open.
     /// `known` tells whether the host lists that way from the beginning.
     async fn pair(open: Arc<AtomicBool>, known: bool) -> (Endpoint, Endpoint, EndpointAddr, SocketAddr) {

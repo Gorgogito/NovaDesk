@@ -45,8 +45,8 @@ class Domains(Base):
         for bad in ("localhost", "1.2.3.4", "-bad.example", "a" * 300, "", "exa mple.com", 7):
             self.assertRaises(Error, self.ws.call, self.owner, "domain-add", {"domain": bad})
         record = self.ws.call(self.owner, "domain-add", {"domain": "Example.COM."})
-        self.assertEqual((record["domain"], record["record"], record["type"]), ("example.com", "_fluxdesk.example.com", "TXT"))
-        self.assertTrue(record["value"].startswith("fluxdesk-verify="))
+        self.assertEqual((record["domain"], record["record"], record["type"]), ("example.com", "_novadesk.example.com", "TXT"))
+        self.assertTrue(record["value"].startswith("novadesk-verify="))
         self.assertEqual(self.ws.call(self.owner, "domain-add", {"domain": "example.com"}), record)
         self.assertEqual(self.ws.call(self.owner, "domain-add", {"domain": "bücher.example"})["domain"], "xn--bcher-kva.example")
         asked = []
@@ -54,14 +54,14 @@ class Domains(Base):
         def resolve(name):
             self.assertFalse(self.ws.lock.locked())
             asked.append(name)
-            return ["unrelated", "fluxdesk-verify=wrong"]
+            return ["unrelated", "novadesk-verify=wrong"]
 
         def offline(url):
             asked.append(url)
             raise OSError("offline")
         self.ws.org_domains.resolve, self.ws.org_domains.fetch = resolve, offline
         self.assertEqual(self.ws.call(self.owner, "domain-verify", {"domain": "example.com"}), {"verified": False})
-        self.assertEqual(asked, ["_fluxdesk.example.com", "https://example.com/.well-known/fluxdesk-domain.txt"])
+        self.assertEqual(asked, ["_novadesk.example.com", "https://example.com/.well-known/novadesk-domain.txt"])
         self.assertFalse(directory.verified(self.ws, "example.com"))
         self.ws.org_domains.resolve = lambda name: [" " + record["value"] + " "]
         self.assertTrue(self.ws.call(self.owner, "domain-verify", {"domain": "example.com"})["verified"])
@@ -103,9 +103,9 @@ class Domains(Base):
 class Ldap(Base):
     def setUp(self):
         super().setUp()
-        self.config = dict(FLUX_LDAP_URL="ldaps://ldap.test", FLUX_LDAP_BASE="ou=people,dc=test",
-                           FLUX_LDAP_BIND_DN="cn=svc,dc=test", FLUX_LDAP_BIND_PASSWORD_ENV="LDAP_SECRET",
-                           LDAP_SECRET="service-secret", FLUX_LDAP_GROUPS=json.dumps(GROUPS), FLUX_LDAP_JIT="1")
+        self.config = dict(NOVA_LDAP_URL="ldaps://ldap.test", NOVA_LDAP_BASE="ou=people,dc=test",
+                           NOVA_LDAP_BIND_DN="cn=svc,dc=test", NOVA_LDAP_BIND_PASSWORD_ENV="LDAP_SECRET",
+                           LDAP_SECRET="service-secret", NOVA_LDAP_GROUPS=json.dumps(GROUPS), NOVA_LDAP_JIT="1")
         self.server = ldap3.Server("ldap.test", get_info=ldap3.NONE)
         self.seed = ldap3.Connection(self.server, user="cn=svc,dc=test", password="service-secret",
                                      client_strategy=ldap3.MOCK_SYNC)
@@ -198,7 +198,7 @@ class Ldap(Base):
         self.assertEqual(self.sign_in("ann", "ann-pw")[0], 200)
 
     def test_linked_local_member(self):
-        self.ws = self.workspace(dict(self.config, FLUX_LDAP_JIT="0"))
+        self.ws = self.workspace(dict(self.config, NOVA_LDAP_JIT="0"))
         self.ws.ldap.connect = self.connect
         self.owner = self.ws.call(self.master, "login", {})["session"]
         local, _ = self.issue("Ann Local", "member", "Audio")
@@ -213,7 +213,7 @@ class Ldap(Base):
         self.assertEqual(self.sign_in("ann", "ann-pw")[0], 401)
 
     def test_admin_disable_and_sync(self):
-        self.ws = self.workspace(dict(self.config, FLUX_LDAP_SYNC_MINUTES="1"))
+        self.ws = self.workspace(dict(self.config, NOVA_LDAP_SYNC_MINUTES="1"))
         self.ws.ldap.connect = self.connect
         self.owner = self.ws.call(self.master, "login", {})["session"]
         session = self.ws.call(self.sign_in("ann", "ann-pw")[1]["key"], "login", {})["session"]
@@ -238,7 +238,7 @@ class Ldap(Base):
 
     def test_disable_revokes(self):
         # directory-disable ends the account like a revoke, so features drop what they keep for it.
-        self.ws = self.workspace(dict(self.config, FLUX_LDAP_SYNC_MINUTES="1"))
+        self.ws = self.workspace(dict(self.config, NOVA_LDAP_SYNC_MINUTES="1"))
         self.ws.ldap.connect = self.connect
         self.owner = self.ws.call(self.master, "login", {})["session"]
         revoked, emit = [], self.ws.extensions.emit
@@ -267,13 +267,13 @@ class Ldap(Base):
         self.assertEqual(revoked, [ann])
 
     def test_configuration(self):
-        for bad in (dict(FLUX_LDAP_URL="ldap://ldap.test"), dict(FLUX_LDAP_STARTTLS="1"),
-                    dict(FLUX_LDAP_URL="ldaps://user@ldap.test"), dict(LDAP_SECRET=""),
-                    dict(FLUX_LDAP_GROUPS="{}"), dict(FLUX_LDAP_GROUPS=json.dumps({DESK: {"role": "admin", "team": "X"}})),
-                    dict(FLUX_LDAP_FILTER="(uid=fixed)"), dict(FLUX_LDAP_ID_ATTRIBUTE="bad attr"),
-                    dict(FLUX_LDAP_CA="/missing/ca.pem")):
+        for bad in (dict(NOVA_LDAP_URL="ldap://ldap.test"), dict(NOVA_LDAP_STARTTLS="1"),
+                    dict(NOVA_LDAP_URL="ldaps://user@ldap.test"), dict(LDAP_SECRET=""),
+                    dict(NOVA_LDAP_GROUPS="{}"), dict(NOVA_LDAP_GROUPS=json.dumps({DESK: {"role": "admin", "team": "X"}})),
+                    dict(NOVA_LDAP_FILTER="(uid=fixed)"), dict(NOVA_LDAP_ID_ATTRIBUTE="bad attr"),
+                    dict(NOVA_LDAP_CA="/missing/ca.pem")):
             self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, **bad))
-        started = Workspace(":memory:", config=dict(self.config, FLUX_LDAP_URL="ldap://ldap.test:1389", FLUX_LDAP_STARTTLS="1"))
+        started = Workspace(":memory:", config=dict(self.config, NOVA_LDAP_URL="ldap://ldap.test:1389", NOVA_LDAP_STARTTLS="1"))
         self.addCleanup(started.db.close)
         self.assertEqual((started.ldap.port, started.ldap.starttls), (1389, True))
 

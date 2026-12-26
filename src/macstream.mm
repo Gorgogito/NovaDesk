@@ -14,7 +14,7 @@
 #include <mutex>
 #include <stdexcept>
 
-namespace flux {
+namespace nova {
 namespace {
 using Create=CGDisplayStreamRef (*)(CGDirectDisplayID,size_t,size_t,int32_t,CFDictionaryRef,dispatch_queue_t,
                                     CGDisplayStreamFrameAvailableHandler);
@@ -69,7 +69,7 @@ public:
         CFDictionaryRef options=CFDictionaryCreate(nullptr,keys,values,3,&kCFTypeDictionaryKeyCallBacks,
                                                    &kCFTypeDictionaryValueCallBacks);
         CFRelease(frameTime);CFRelease(queued);
-        queue=dispatch_queue_create("fluxdesk.displaystream",DISPATCH_QUEUE_SERIAL);
+        queue=dispatch_queue_create("novadesk.displaystream",DISPATCH_QUEUE_SERIAL);
         std::weak_ptr<Box> weak=box;
         stream=a.create(id,size_t(d.pixels.width()),size_t(d.pixels.height()),'BGRA',options,queue,
             ^(CGDisplayStreamFrameStatus status,uint64_t,IOSurfaceRef surface,CGDisplayStreamUpdateRef) {

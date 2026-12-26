@@ -6,7 +6,7 @@
 #include <QFont>
 class QAbstractButton;
 
-namespace flux {
+namespace nova {
 void styleApp();
 QIcon mark();
 namespace ui {
@@ -63,7 +63,7 @@ void silenceDialogs(QWidget *window);
 void discard(QWidget *part);
 // Tells people who use a screen reader what changed.
 void announce(QWidget *where,const QString &text);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 // What lies on the picture of a session is dark in every theme.
 const Colors &nightColors();
 #endif

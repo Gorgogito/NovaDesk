@@ -11,7 +11,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 ArrangeBoard::ArrangeBoard(QWidget *parent):QWidget(parent) {
     setObjectName("arrangeBoard");
     setFocusPolicy(Qt::StrongFocus);

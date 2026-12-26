@@ -1,5 +1,5 @@
 #include "arrangedialog.h"
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
 #include "filedrag.h"
 #endif
 #include "language.h"
@@ -12,7 +12,7 @@
 // What the viewer does with the places of the host's displays: it arranges
 // them, and it takes a drag from one to the next, as the mouse there would.
 // The other display may be in another window, behind this one or hidden.
-namespace flux {
+namespace nova {
 void ViewingSession::watchLayout() {
     connect(transport,&Link::displayLayout,this,[this](int serial,const QVector<Arrange::Spot> &spots){
         if (stopping) return;
@@ -25,7 +25,7 @@ void ViewingSession::watchLayout() {
     connect(transport,&Link::arrangementAnswered,this,[this](int answer){
         if (arranging) arranging->answered(answer);
     });
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     connect(transport,&Link::controlRevoked,this,[this]{FileDrag::here().withdraw(tools.get());});
     connect(&FileDrag::here(),&FileDrag::withdrawn,this,[this](const Collaboration *from){
         if (from!=tools.get() || !canControl()) return;
@@ -93,9 +93,9 @@ bool ViewingSession::carryTo(Action action,QPointF beyond,int button) {
     emit input(land.display,{action,drag.x,drag.y,button});
     return true;
 }
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
 // The button came up outside of the session with files. Over there it comes up
-// where the pointer was left, over a window of FluxDesk that swallows them.
+// where the pointer was left, over a window of NovaDesk that swallows them.
 void ViewingSession::part(Action action,int button) {
     late.append({drag.there,{action,drag.x,drag.y,button}});
     if (!parting) {
@@ -122,7 +122,7 @@ bool ViewingSession::carry(int id,Action action,QPoint global,QPointF part,int b
     if (action==Action::Release || (action==Action::Down && !held)) {
         if (pushing) pushing->stop();
         drag={};
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         FileDrag::here().begin(action==Action::Down && button==1 && canControl() && !mirrored ? tools.get() : nullptr);
 #endif
         return false;
@@ -156,7 +156,7 @@ bool ViewingSession::carry(int id,Action action,QPoint global,QPointF part,int b
         const auto edge=screen->geometry();
         push={(global.x()>=edge.right())-(global.x()<=edge.left()),(global.y()>=edge.bottom())-(global.y()<=edge.top())};
     }
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     // Files leave the session: for this computer, or for another session. A
     // program here may cover the window, which Qt does not see on a Mac.
     auto &files=FileDrag::here();
@@ -202,7 +202,7 @@ bool ViewingSession::carry(int id,Action action,QPoint global,QPointF part,int b
                         if (carryTo(Action::Move,drag.part,0)) return;
                         drag.shift={};
                     }
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
                     // No display of that computer is beyond, and no monitor here.
                     if (!QApplication::screenAt(drag.global+drag.push*8)) FileDrag::here().pushed(drag.global);
 #endif

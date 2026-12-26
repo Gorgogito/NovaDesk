@@ -23,15 +23,15 @@ except ImportError:
 class Directory(unittest.TestCase):
     def setUp(self):
         self.now = int(time.time())
-        self.config = {"FLUX_OIDC_ISSUER":"https://id.test", "FLUX_PUBLIC_ORIGIN":"https://desk.test",
-                       "FLUX_OIDC_CLIENT":"flux","FLUX_OIDC_SECRET":"private","FLUX_SCIM_TOKEN":"s"*43,
-                       "FLUX_OIDC_AUTHORIZE":"https://id.test/auth", "FLUX_OIDC_TOKEN":"https://id.test/token",
-                       "FLUX_OIDC_JWKS":"https://id.test/keys", "FLUX_NETWORKS":"127.0.0.0/8",
-                       "FLUX_GROUP_ROUTES":'[["Sales","Support"]]'}
+        self.config = {"NOVA_OIDC_ISSUER":"https://id.test", "NOVA_PUBLIC_ORIGIN":"https://desk.test",
+                       "NOVA_OIDC_CLIENT":"nova","NOVA_OIDC_SECRET":"private","NOVA_SCIM_TOKEN":"s"*43,
+                       "NOVA_OIDC_AUTHORIZE":"https://id.test/auth", "NOVA_OIDC_TOKEN":"https://id.test/token",
+                       "NOVA_OIDC_JWKS":"https://id.test/keys", "NOVA_NETWORKS":"127.0.0.0/8",
+                       "NOVA_GROUP_ROUTES":'[["Sales","Support"]]'}
         self.ws = Workspace(":memory:", lambda:self.now, self.config)
         self.addCleanup(self.ws.db.close)
         self.owner = self.ws.call(self.ws.initialize("Team","Owner"),"login",{})["session"]
-        self.link = "flux://127.0.0.1:4444/"+"a"*43
+        self.link = "nova://127.0.0.1:4444/"+"a"*43
         self.user = dict(userName="new@desk.test",externalId="123",active=True)
 
     def http(self, method="GET", path="/scim/v2/Users", body=None, status=200, token="s"*43,
@@ -161,7 +161,7 @@ class Directory(unittest.TestCase):
                     return {"keys":[jwk]}
                 challenge = base64.urlsafe_b64encode(hashlib.sha256(fields["code_verifier"].encode()).digest()).decode().rstrip("=")
                 verified.append(challenge)
-                claims = dict(iss=identity.issuer,aud="flux",sub="123",iat=int(time.time()),
+                claims = dict(iss=identity.issuer,aud="nova",sub="123",iat=int(time.time()),
                               exp=int(time.time())+60,nonce=params["nonce"][0])
                 claims.update(changes)
                 return {"id_token":jwt.encode(claims,other if forged else key,algorithm="RS256",headers={"kid":"one"})}
@@ -236,14 +236,14 @@ class Providers(Base):
                  authorize="https://login.corp.test/authorize", token="https://login.corp.test/token",
                  jwks="https://login.corp.test/keys", scopes=["groups"], domains=["corp.test", "corp-mail.test"], jit=True,
                  groups={"desk-support": {"role": "member", "team": "Support"}, "desk-view": {"role": "viewer", "team": "Guests"}}),
-            dict(id="partner", issuer="https://partner.test/oidc", client="flux", secretEnv="PARTNER_SECRET",
+            dict(id="partner", issuer="https://partner.test/oidc", client="nova", secretEnv="PARTNER_SECRET",
                  authorize="https://partner.test:8443/auth", token="https://partner.test/token", jwks="https://partner.test/jwks",
                  domains=["partner.test"])]
-        self.config = {"FLUX_OIDC_ISSUER": "https://id.test", "FLUX_PUBLIC_ORIGIN": "https://desk.test",
-                       "FLUX_OIDC_CLIENT": "flux", "FLUX_OIDC_SECRET": "private", "FLUX_OIDC_AUTHORIZE": "https://id.test/auth",
-                       "FLUX_OIDC_TOKEN": "https://id.test/token", "FLUX_OIDC_JWKS": "https://id.test/keys",
-                       "FLUX_OIDC_PROVIDERS": self.write(self.listed), "CORP_SECRET": "corp-secret",
-                       "PARTNER_SECRET": "partner-secret", "FLUX_SEATS": "4"}
+        self.config = {"NOVA_OIDC_ISSUER": "https://id.test", "NOVA_PUBLIC_ORIGIN": "https://desk.test",
+                       "NOVA_OIDC_CLIENT": "nova", "NOVA_OIDC_SECRET": "private", "NOVA_OIDC_AUTHORIZE": "https://id.test/auth",
+                       "NOVA_OIDC_TOKEN": "https://id.test/token", "NOVA_OIDC_JWKS": "https://id.test/keys",
+                       "NOVA_OIDC_PROVIDERS": self.write(self.listed), "CORP_SECRET": "corp-secret",
+                       "PARTNER_SECRET": "partner-secret", "NOVA_SEATS": "4"}
         self.ws = self.workspace(self.config)
         self.owner = self.ws.call(self.ws.initialize("Team", "Owner"), "login", {})["session"]
 
@@ -327,8 +327,8 @@ class Providers(Base):
             self.call(path, status=404)
         self.call("/sso/start", "POST", status=404)
         # A single provider without a chooser goes straight to its sign-in, as before.
-        single = self.workspace(dict(self.config, FLUX_OIDC_PROVIDERS=self.write(self.listed[1:], "one.json"),
-                                     FLUX_OIDC_ISSUER=""))
+        single = self.workspace(dict(self.config, NOVA_OIDC_PROVIDERS=self.write(self.listed[1:], "one.json"),
+                                     NOVA_OIDC_ISSUER=""))
         self.ws = single
         self.assertTrue(self.start("")[0]["Location"].startswith("https://partner.test:8443/auth?"))
 
@@ -343,7 +343,7 @@ class Providers(Base):
         # Tokens signed, issued or addressed for another issuer never verify.
         self.signin("partner", 401, signer="corp", **claims)
         self.signin("corp", 401, iss="https://partner.test/oidc", **claims)
-        self.signin("corp", 401, aud="flux", **claims)
+        self.signin("corp", 401, aud="nova", **claims)
         self.signin("corp", 401, kid="partner", **claims)
         self.signin("corp", 403, query_iss="https://partner.test/oidc", **claims)
         # Subjects are scoped by issuer.
@@ -412,7 +412,7 @@ class Providers(Base):
             items[0].update(change or {})
             if drop:
                 del items[0][drop]
-            config = dict(self.config, FLUX_OIDC_PROVIDERS=self.write(items, "broken.json"), **settings)
+            config = dict(self.config, NOVA_OIDC_PROVIDERS=self.write(items, "broken.json"), **settings)
             self.assertRaises(Error, Workspace, ":memory:", config=config)
         for change in (dict(id="default"), dict(id="Corp"), dict(id="partner"), dict(extra=1), dict(issuer="https://id.test"),
                        dict(issuer="https://partner.test/oidc"), dict(issuer="http://login.corp.test"),
@@ -425,26 +425,26 @@ class Providers(Base):
                        dict(jit="yes"), dict(jit=True, domains=[]), dict(scim=True), dict(scim=1)):
             broken(change)
         broken(drop="token")
-        broken(FLUX_PUBLIC_ORIGIN="")
+        broken(NOVA_PUBLIC_ORIGIN="")
         for content in ("{}", "[]", "not json", json.dumps([{}]), json.dumps([1]), json.dumps([self.listed[1]] * 21)):
             (self.folder / "raw.json").write_text(content)
-            self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_OIDC_PROVIDERS=str(self.folder / "raw.json")))
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_OIDC_PROVIDERS=str(self.folder / "missing.json")))
+            self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_OIDC_PROVIDERS=str(self.folder / "raw.json")))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_OIDC_PROVIDERS=str(self.folder / "missing.json")))
         (self.folder / "big.json").write_text(" " * 65537)
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_OIDC_PROVIDERS=str(self.folder / "big.json")))
-        # One listed provider may own SCIM when FLUX_OIDC_ISSUER is unset.
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_OIDC_PROVIDERS=str(self.folder / "big.json")))
+        # One listed provider may own SCIM when NOVA_OIDC_ISSUER is unset.
         scim = [dict(self.listed[1], scim=True)]
-        ws = self.workspace(dict(self.config, FLUX_OIDC_ISSUER="", FLUX_SCIM_TOKEN="s" * 43,
-                                 FLUX_OIDC_PROVIDERS=self.write(scim, "scim.json")))
+        ws = self.workspace(dict(self.config, NOVA_OIDC_ISSUER="", NOVA_SCIM_TOKEN="s" * 43,
+                                 NOVA_OIDC_PROVIDERS=self.write(scim, "scim.json")))
         self.assertEqual((ws.identity.issuer, sorted(ws.identity.providers)), ("https://partner.test/oidc", ["partner"]))
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_OIDC_ISSUER="", FLUX_SCIM_TOKEN="s" * 43,
-                          FLUX_OIDC_PROVIDERS=self.write([scim[0], dict(self.listed[0], scim=True)], "two.json")))
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_SCIM_GROUPS="1"))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_OIDC_ISSUER="", NOVA_SCIM_TOKEN="s" * 43,
+                          NOVA_OIDC_PROVIDERS=self.write([scim[0], dict(self.listed[0], scim=True)], "two.json")))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_SCIM_GROUPS="1"))
         pem = self.folder / "idp.pem"
         pem.write_text("-----BEGIN CERTIFICATE-----\nAA==\n-----END CERTIFICATE-----\n")
-        saml = dict(FLUX_SAML_IDP_SSO_URL="https://login.corp.test/saml", FLUX_SAML_IDP_CERT=str(pem))
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, FLUX_SAML_IDP_ENTITY="https://login.corp.test/tenant", **saml))
-        ws = self.workspace(dict(self.config, FLUX_SAML_IDP_ENTITY="https://id.test", **saml))
+        saml = dict(NOVA_SAML_IDP_SSO_URL="https://login.corp.test/saml", NOVA_SAML_IDP_CERT=str(pem))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, NOVA_SAML_IDP_ENTITY="https://login.corp.test/tenant", **saml))
+        ws = self.workspace(dict(self.config, NOVA_SAML_IDP_ENTITY="https://id.test", **saml))
         self.ws = ws
         self.assertIn("/saml/start", self.start("", 200)[1])
 
@@ -452,10 +452,10 @@ class Providers(Base):
 class Groups(Base):
     def setUp(self):
         self.now = int(time.time())
-        self.config = {"FLUX_OIDC_ISSUER": "https://id.test", "FLUX_PUBLIC_ORIGIN": "https://desk.test",
-                       "FLUX_OIDC_CLIENT": "flux", "FLUX_OIDC_SECRET": "private", "FLUX_SCIM_TOKEN": "s" * 43,
-                       "FLUX_OIDC_AUTHORIZE": "https://id.test/auth", "FLUX_OIDC_TOKEN": "https://id.test/token",
-                       "FLUX_OIDC_JWKS": "https://id.test/keys", "FLUX_SCIM_GROUPS": "1"}
+        self.config = {"NOVA_OIDC_ISSUER": "https://id.test", "NOVA_PUBLIC_ORIGIN": "https://desk.test",
+                       "NOVA_OIDC_CLIENT": "nova", "NOVA_OIDC_SECRET": "private", "NOVA_SCIM_TOKEN": "s" * 43,
+                       "NOVA_OIDC_AUTHORIZE": "https://id.test/auth", "NOVA_OIDC_TOKEN": "https://id.test/token",
+                       "NOVA_OIDC_JWKS": "https://id.test/keys", "NOVA_SCIM_GROUPS": "1"}
         self.ws = Workspace(":memory:", lambda: self.now, self.config)
         self.addCleanup(self.ws.db.close)
         self.owner = self.ws.call(self.ws.initialize("Team", "Owner"), "login", {})["session"]
@@ -580,7 +580,7 @@ class Groups(Base):
         self.call("/scim/v2/ServiceProviderConfig", "POST", {}, 405)
         self.call("/scim/v2/Schemas", token="t" * 43, status=401)
         # Groups stay off unless enabled, and discovery says so.
-        plain = Workspace(":memory:", lambda: self.now, dict(self.config, FLUX_SCIM_GROUPS="0"))
+        plain = Workspace(":memory:", lambda: self.now, dict(self.config, NOVA_SCIM_GROUPS="0"))
         self.addCleanup(plain.db.close)
         self.ws = plain
         self.call("/scim/v2/Groups", status=404)

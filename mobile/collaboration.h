@@ -17,7 +17,7 @@ class QLineEdit;
 class QProgressBar;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 class ChatView;
 class Row;
 class Toggle;

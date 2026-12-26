@@ -59,26 +59,26 @@ def email_address(value):
 class Public:
     def __init__(self, config):
         self.origins = []
-        for item in config.get("FLUX_WIDGET_ORIGINS", "").split(","):
+        for item in config.get("NOVA_WIDGET_ORIGINS", "").split(","):
             if item.strip():
                 origin = item.strip().rstrip("/")
-                require(https(origin, True), "Use HTTPS origins without paths in FLUX_WIDGET_ORIGINS.")
+                require(https(origin, True), "Use HTTPS origins without paths in NOVA_WIDGET_ORIGINS.")
                 self.origins.append(origin)
         require(len(self.origins) <= 20, "Use at most 20 widget origins.")
-        self.verify = config.get("FLUX_PUBLIC_VERIFY", "0") == "1"
-        self.bits = int(config.get("FLUX_PUBLIC_WORK", "16"))
-        require(12 <= self.bits <= 24, "FLUX_PUBLIC_WORK must be 12 to 24 bits.")
+        self.verify = config.get("NOVA_PUBLIC_VERIFY", "0") == "1"
+        self.bits = int(config.get("NOVA_PUBLIC_WORK", "16"))
+        require(12 <= self.bits <= 24, "NOVA_PUBLIC_WORK must be 12 to 24 bits.")
         self.challenges = {}
         self.hits = collections.defaultdict(collections.deque)
 
 
 def configure(ws, config):
     ws.intake = None
-    if config.get("FLUX_PUBLIC_SUPPORT", "0") != "1":
+    if config.get("NOVA_PUBLIC_SUPPORT", "0") != "1":
         return
     state = Public(config)
     # Codes leave through outgoing mail, which must be configured first.
-    require(not state.verify or getattr(ws, "mailer", None), "FLUX_PUBLIC_VERIFY needs outgoing email.")
+    require(not state.verify or getattr(ws, "mailer", None), "NOVA_PUBLIC_VERIFY needs outgoing email.")
     ws.intake = state
 
 

@@ -23,7 +23,7 @@ void fx_code_close(void *);
 int fx_code_find(const uint8_t *secrets,size_t count,const uint8_t *routes,size_t size,int options,
                  const std::atomic<quint8> *cancel,uint8_t *out,size_t room);
 }
-namespace flux {
+namespace nova {
 namespace {
 constexpr int transportPart=48;
 const QByteArray question("FXCODE1?"),reply("FXCODE1!");
@@ -101,7 +101,7 @@ Answer lookUp(const QString &digits,RelayAccess relays,const std::atomic<quint8>
     }
     if (stop.load()) return {-1,{}};
     // The other computer may be in the same room, even without the internet.
-    const auto nearby=qgetenv("FLUXDESK_RELAY_ONLY")=="1"?Nearby():askAround(tags,stop);
+    const auto nearby=qgetenv("NOVADESK_RELAY_ONLY")=="1"?Nearby():askAround(tags,stop);
     qCInfo(lcSession).noquote()<<"Looks for the computer that shows a code. It"<<(nearby.which<0?"did not answer on this network.":"answered on this network.");
     // Two identities at one address would get in each other's way.
     const auto keys=nearby.which<0?secrets.join():secrets[nearby.which];
@@ -158,7 +158,7 @@ QByteArray Code::secret(const QString &digits,qint64 day) {
     // about a third of a second for each try. The day keeps lists of all codes
     // from being worth the effort.
     QByteArray key(transportPart+16,0);
-    const auto code=digits.toLatin1(),salt="FluxDesk connection code v1\n"+QByteArray::number(day);
+    const auto code=digits.toLatin1(),salt="NovaDesk connection code v1\n"+QByteArray::number(day);
     if (EVP_PBE_scrypt(code.constData(),size_t(code.size()),bytes(salt),size_t(salt.size()),1<<17,8,1,192*1024*1024,
                        reinterpret_cast<uchar *>(key.data()),size_t(key.size()))!=1) {
         qCWarning(lcSession)<<"Could not derive the secret of a connection code. This needs 128 MB of free memory.";
@@ -185,7 +185,7 @@ void CodeDesk::open(const QByteArray &secret) {
     if (!desk) {qCWarning(lcSession)<<"Could not wait for people with the connection code.";return void(emit failed());}
     if (!words.isEmpty()) fx_code_offer(desk,bytes(words),size_t(words.size()));
     tag=secret.mid(transportPart);
-    if (qgetenv("FLUXDESK_RELAY_ONLY")=="1") return;
+    if (qgetenv("NOVADESK_RELAY_ONLY")=="1") return;
     nearby=new QUdpSocket(this);
     if (!nearby->bind(QHostAddress(QHostAddress::AnyIPv4),Code::nearbyPort,QUdpSocket::ShareAddress|QUdpSocket::ReuseAddressHint)) {
         qCInfo(lcSession).noquote()<<"The connection code can't be found on this network without the internet:"<<nearby->errorString()+".";

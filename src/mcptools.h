@@ -16,7 +16,7 @@ class QAbstractItemView;
 class QAction;
 class QMenu;
 class QWidget;
-namespace flux {
+namespace nova {
 class Home;
 class Viewer;
 class ViewingSession;

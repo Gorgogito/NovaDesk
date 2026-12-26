@@ -2,17 +2,17 @@ param(
     [switch]$Lite,
     [string]$CertificateThumbprint,
     [string]$TimestampUrl,
-    [string]$Publisher='CN=FluxDesk Preview',
-    [string]$DisplayName='FluxDesk',
-    [string]$PublisherName='TLK Industries'
+    [string]$Publisher='CN=NovaDesk Preview',
+    [string]$DisplayName='NovaDesk',
+    [string]$PublisherName='NovaDesk'
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 . "$PSScriptRoot\windows-target.ps1"
-$target=Get-FluxWindowsTarget $Lite.IsPresent
+$target=Get-NovaWindowsTarget $Lite.IsPresent
 $edition=$target.Name
 $build=Join-Path $root $target.Build
-$identity='FluxDesk.Desktop'
+$identity='NovaDesk.Desktop'
 # A branded build (packaging/brand.py) names its own package. Parameters given here still win.
 $brand=Join-Path $build 'brand'
 $branded=Test-Path -LiteralPath "$brand\msix.json"
@@ -26,10 +26,10 @@ if ($branded) {
 }
 if ($Lite) { $identity+='Lite'; $DisplayName+=' Lite' }
 $version=(Get-Item -LiteralPath "$build\$($target.Program).exe").VersionInfo.ProductVersion
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Build FluxDesk first.' }
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Build NovaDesk first.' }
 $release=Join-Path "$root\dist\$version" $target.Directory
 $app=(Resolve-Path -LiteralPath "$release\$edition").Path
-Test-FluxWindowsBinaries $app $target.Architecture
+Test-NovaWindowsBinaries $app $target.Architecture
 if ((Get-FileHash "$app\$($target.Program).exe").Hash -ne (Get-FileHash "$build\$($target.Program).exe").Hash) {
     throw 'Regenerate the portable package before MSIX packaging.'
 }
@@ -37,18 +37,18 @@ $assets=Join-Path $build 'msix'
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
 $env:PATH="$env:QT_DIR\bin;$env:PATH"
 if ($branded) {
-    # FluxIcons draws the FluxDesk logo, which a renamed client may not carry (TRADEMARKS.md).
+    # NovaIcons draws the NovaDesk logo, which a renamed client may not carry (TRADEMARKS.md).
     foreach($size in 44,50,150) {
         $tile="$brand\icons\Tile$size.png"
         if (-not (Test-Path -LiteralPath $tile)) {throw 'Add an icon to the brand file. An MSIX package needs tiles.'}
         Copy-Item -LiteralPath $tile -Destination $assets -Force
     }
 } else {
-    cmake --build $build --target FluxIcons
+    cmake --build $build --target NovaIcons
     if ($LASTEXITCODE) {throw 'Build of desktop icon helper failed.'}
     Push-Location $assets
     try {
-        & "$build\FluxIcons.exe" --msix
+        & "$build\NovaIcons.exe" --msix
         if ($LASTEXITCODE) {throw 'Tile generation failed.'}
     } finally {Pop-Location}
 }
@@ -77,7 +77,7 @@ $manifest=@"
                           BackgroundColor="transparent" Square150x150Logo="Assets\Tile150.png" Square44x44Logo="Assets\Tile44.png"/>
       <Extensions>
         <uap:Extension Category="windows.protocol">
-          <uap:Protocol Name="flux"><uap:DisplayName>$DisplayName invitation</uap:DisplayName></uap:Protocol>
+          <uap:Protocol Name="nova"><uap:DisplayName>$DisplayName invitation</uap:DisplayName></uap:Protocol>
         </uap:Extension>
       </Extensions>
     </Application>

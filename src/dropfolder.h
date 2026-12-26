@@ -3,7 +3,7 @@
 #include <QStringList>
 class QMimeData;
 
-namespace flux {
+namespace nova {
 // The folder a file dropped at this desktop point would land in: the desktop,
 // an open folder window, or a folder icon in either. Empty if there is none,
 // or if this system cannot tell. May wait on the file manager, so call it from

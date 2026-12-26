@@ -14,7 +14,7 @@
 #include <QTemporaryDir>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 QJsonObject json(const char *text) {
@@ -140,7 +140,7 @@ void workflows() {
 void secrets(const QString &root) {
     const QString account="jobs/test/key";
     // A test-only service, so the app's own items are never touched.
-    Secrets::setService(QString("FluxDesk test %1").arg(QCoreApplication::applicationPid()));
+    Secrets::setService(QString("NovaDesk test %1").arg(QCoreApplication::applicationPid()));
 #ifdef Q_OS_MACOS
     // The login keychain. A session without one, such as a build server, reports the part as skipped.
     if (!Secrets::save(account,"first")) {
@@ -182,7 +182,7 @@ int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
     QTemporaryDir temp;
     if (!temp.isValid()) return 2;
-    app.setOrganizationName("FluxDesk");app.setApplicationName("PackageTests");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("PackageTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     try {
         entries();commands();workflows();secrets(temp.path());

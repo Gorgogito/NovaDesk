@@ -6,7 +6,7 @@
 #include <stdexcept>
 #import <GameController/GameController.h>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 }

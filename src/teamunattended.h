@@ -5,7 +5,7 @@
 #include <QTimer>
 #include <optional>
 
-namespace flux {
+namespace nova {
 // The consent of the person signed in on this computer to unattended support from one
 // workspace. It is stored here and decides here: the workspace keeps a copy so that
 // members can find the computer, but a copy that allows more changes nothing.
@@ -56,7 +56,7 @@ public:
     static void visit(Team *team,int computer,bool control,const QString &code,QObject *context,
                       std::function<void(QString invitation,QString error)> done);
 signals:
-    void requested(flux::UnattendedRequest request);
+    void requested(nova::UnattendedRequest request);
     void changed();
 private:
     void sync();

@@ -21,7 +21,7 @@
 #include <cstring>
 #include <exception>
 #include <mutex>
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/avutil.h>
 #include <libavutil/log.h>
@@ -42,25 +42,25 @@ extern "C" {
 #endif
 
 // One line per message:
-//   2026-12-21 14:03:22.415 +05:30 WARN  flux.session   [Session transport] Host session 3f9a2c1b ended …
+//   2026-12-21 14:03:22.415 +05:30 WARN  nova.session   [Session transport] Host session 3f9a2c1b ended …
 // Local time with its offset, the level, the category, the thread and the
 // message. Further lines of a message are indented. A message that comes again
 // right away is counted instead of written again.
-namespace flux {
-Q_LOGGING_CATEGORY(lcApp,"flux.app",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcSession,"flux.session",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcNet,"flux.net",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcCapture,"flux.capture",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcVideo,"flux.video",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcAudio,"flux.audio",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcInput,"flux.input",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcFiles,"flux.files",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcPrint,"flux.print",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcUsb,"flux.usb",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcRecording,"flux.recording",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcTeam,"flux.team",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcAccess,"flux.access",QtInfoMsg)
-Q_LOGGING_CATEGORY(lcRemote,"flux.remote",QtInfoMsg)
+namespace nova {
+Q_LOGGING_CATEGORY(lcApp,"nova.app",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcSession,"nova.session",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcNet,"nova.net",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcCapture,"nova.capture",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcVideo,"nova.video",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcAudio,"nova.audio",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcInput,"nova.input",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcFiles,"nova.files",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcPrint,"nova.print",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcUsb,"nova.usb",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcRecording,"nova.recording",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcTeam,"nova.team",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcAccess,"nova.access",QtInfoMsg)
+Q_LOGGING_CATEGORY(lcRemote,"nova.remote",QtInfoMsg)
 
 namespace {
 // A file holds up to 4 MiB, and the four before it stay as name.1.log to
@@ -302,7 +302,7 @@ void crashLine(const char *what,const char *label=nullptr,quint64 code=0,const c
     line.number(quint64(rest/3600000),2);line.add(":");line.number(quint64(rest/60000%60),2);line.add(":");
     line.number(quint64(rest/1000%60),2);line.add(".");line.number(quint64(rest%1000),3);
     line.add(offset<0?" -":" +");line.number(quint64(qAbs(offset)/3600),2);line.add(":");line.number(quint64(qAbs(offset)/60%60),2);
-    line.add(" FATAL flux.app       [crash] ");
+    line.add(" FATAL nova.app       [crash] ");
     line.add(what);
     if (label) {line.add(label);line.number(code,8,16);}
     if (module) {line.add(" in ");line.add(module);line.add("+0x");line.number(position,1,16);}
@@ -362,7 +362,7 @@ std::terminate_handler earlierTerminate=nullptr;
     if (earlierTerminate) earlierTerminate();
     std::abort();
 }
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 // FFmpeg reports why a hardware encoder or a decoder could not open only
 // through its own log. At most 30 lines a minute: a broken stream can repeat
 // an error for every frame.
@@ -392,7 +392,7 @@ QString folderFor() {
 #elif defined(Q_OS_WIN) || defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)+"/logs";
 #else
-    // The XDG state folder, such as ~/.local/state/FluxDesk/FluxDesk/logs.
+    // The XDG state folder, such as ~/.local/state/NovaDesk/NovaDesk/logs.
     auto state=qEnvironmentVariable("XDG_STATE_HOME");
     if (!QDir::isAbsolutePath(state)) state=QDir::homePath()+"/.local/state";
     const auto organization=QCoreApplication::organizationName(),name=QCoreApplication::applicationName();
@@ -485,11 +485,11 @@ void start(Role role) {
     for (const int number:{SIGSEGV,SIGBUS,SIGILL,SIGFPE,SIGABRT}) sigaction(number,&action,nullptr);
 #endif
     earlierTerminate=std::set_terminate(&terminated);
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     av_log_set_callback(&codecLog);
 #endif
     const char *roles[]={"the app","the companion window","the agent for access before sign-in","the agent at the login window"};
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     const char *edition="Lite";
 #else
     const char *edition="Full";
@@ -508,7 +508,7 @@ void start(Role role) {
         QLocale::system().name(),QString::fromUtf8(QTimeZone::systemTimeZoneId()));
     if (!problem.isEmpty()) qCWarning(lcApp).noquote()<<problem<<"Messages go to the console only.";
     else if (!s.console) qCInfo(lcApp).noquote()<<"Log:"<<QDir::toNativeSeparators(s.path)
-        <<"Info and above. QT_LOGGING_RULES=\"flux.*.debug=true\" adds details.";
+        <<"Info and above. QT_LOGGING_RULES=\"nova.*.debug=true\" adds details.";
 }
 void environment() {
     auto *app=QCoreApplication::instance();

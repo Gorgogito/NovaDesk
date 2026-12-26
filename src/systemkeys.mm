@@ -7,7 +7,7 @@
 #include <QPointer>
 #include <utility>
 
-namespace flux::SystemKeys {
+namespace nova::SystemKeys {
 namespace {
 QPointer<QWidget> target;
 bool all=false;

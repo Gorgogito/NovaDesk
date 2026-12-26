@@ -23,7 +23,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 
-namespace flux {
+namespace nova {
 using namespace parts;
 namespace {
 const QString product=QString::fromUtf8(brand::name);

@@ -5,7 +5,7 @@
 #include <QTimeZone>
 #include <algorithm>
 
-namespace flux::Calendar {
+namespace nova::Calendar {
 namespace {
 QByteArray stamp(qint64 seconds) {
     return QDateTime::fromSecsSinceEpoch(seconds,Qt::UTC).toString("yyyyMMdd'T'HHmmss'Z'").toLatin1();
@@ -21,17 +21,17 @@ qint64 parse(const QByteArray &value) {
 }
 QByteArray uid(const QUrl &origin,int ticket,qint64 seconds) {
     const auto host=QCryptographicHash::hash(origin.toEncoded(),QCryptographicHash::Sha256).toHex().left(16);
-    return host+"-"+QByteArray::number(ticket)+"-"+stamp(seconds)+"@fluxdesk";
+    return host+"-"+QByteArray::number(ticket)+"-"+stamp(seconds)+"@novadesk";
 }
 }
 QByteArray exportBookings(const QUrl &origin,int ticket,const QJsonArray &times) {
-    QByteArray file="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FluxDesk//Support//EN\r\n";
+    QByteArray file="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//NovaDesk//Support//EN\r\n";
     const auto now=stamp(QDateTime::currentSecsSinceEpoch());
     for (const auto item:times) {
         const auto start=item.toInteger();
         file+="BEGIN:VEVENT\r\nUID:"+uid(origin,ticket,start)+"\r\n";
         file+="DTSTAMP:"+now+"\r\nDTSTART:"+stamp(start)+"\r\n";
-        file+="DTEND:"+stamp(start+1800)+"\r\nSUMMARY:FluxDesk support #"+QByteArray::number(ticket)+"\r\nEND:VEVENT\r\n";
+        file+="DTEND:"+stamp(start+1800)+"\r\nSUMMARY:NovaDesk support #"+QByteArray::number(ticket)+"\r\nEND:VEVENT\r\n";
     }
     return file+"END:VCALENDAR\r\n";
 }

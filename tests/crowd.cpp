@@ -36,7 +36,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #endif
-using namespace flux;
+using namespace nova;
 namespace {
 struct Stage {
     std::mutex mutex;
@@ -91,7 +91,7 @@ std::map<QString,double> spent() {
         std::lock_guard lock(rolesGuard);
         if (const auto known=roles.find(id);known!=roles.end()) return known->second;
         if (name.startsWith("Display ") || name.startsWith("Virtual ")) return QString("viewer: decode");
-        if (name.startsWith("FluxDesk QUIC")) return QString("network");
+        if (name.startsWith("NovaDesk QUIC")) return QString("network");
         return name.isEmpty()?QString("helpers"):name;
     };
 #ifdef Q_OS_MACOS
@@ -143,7 +143,7 @@ int number(const char *name,int usual) {bool ok=false;const int v=qEnvironmentVa
 int main(int argc,char **argv) {
     // Three monitors, so that the windows open as they would in life.
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM","offscreen");
-    QCoreApplication::setOrganizationName("FluxDesk test");QCoreApplication::setApplicationName("Crowd");
+    QCoreApplication::setOrganizationName("NovaDesk test");QCoreApplication::setApplicationName("Crowd");
     QApplication app(argc,argv);
     playing("viewer: interface");
     const QString label=argc>1?argv[1]:"",root=argc>2?QString::fromLocal8Bit(argv[2]):".";
@@ -208,10 +208,10 @@ int main(int argc,char **argv) {
     for (int s=0;s<sessions;++s) {
         auto &pair=pairs[size_t(s)];
         pair.shown.assign(size_t(displays),0);pair.filmed=pair.shown;pair.last.resize(size_t(displays));
-        pair.host=new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+        pair.host=new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
                 return std::make_unique<StageCapture>(*stages[size_t(d.id.toInt()/100)][size_t(d.id.toInt()%100)]);
             },{},
-            [](const flux::Display &,Input){});
+            [](const nova::Display &,Input){});
         pair.viewer=new Link;
         pair.hostThread.setObjectName("host: link");pair.viewerThread.setObjectName("viewer: link");
         pair.host->moveToThread(&pair.hostThread);pair.viewer->moveToThread(&pair.viewerThread);

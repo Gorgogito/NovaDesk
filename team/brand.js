@@ -1,6 +1,6 @@
 "use strict";
 // Applies the workspace name and logo chosen by its operator. Pages stay
-// usable with the FluxDesk defaults when this request fails.
+// usable with the NovaDesk defaults when this request fails.
 (() => {
     async function apply() {
         let brand;
@@ -10,7 +10,7 @@
         } catch { return; }
         if (!brand.name && !brand.logo) return;
         if (brand.name) {
-            document.title = document.title.replace(/FluxDesk/g, brand.name);
+            document.title = document.title.replace(/NovaDesk/g, brand.name);
             for (const node of document.querySelectorAll("[data-brand-text]")) node.textContent = brand.name;
         }
         for (const mark of document.querySelectorAll("svg.logo")) {

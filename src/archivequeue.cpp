@@ -20,7 +20,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr qint64 mib=1024*1024;
 const QString key="archive/queue";

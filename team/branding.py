@@ -1,8 +1,8 @@
 """Workspace name, colors and logo for the browser pages.
 
-FLUX_BRAND_NAME replaces the product name on the console, support portal, help
-form and guest viewer. FLUX_BRAND_ACCENT sets the accent color as #rrggbb.
-FLUX_BRAND_LOGO names a PNG or SVG file of at most 256 KiB. The AGPL notice in
+NOVA_BRAND_NAME replaces the product name on the console, support portal, help
+form and guest viewer. NOVA_BRAND_ACCENT sets the accent color as #rrggbb.
+NOVA_BRAND_LOGO names a PNG or SVG file of at most 256 KiB. The AGPL notice in
 the page footers and the source link stay, as NOTICE requires.
 """
 import hashlib
@@ -46,18 +46,18 @@ class Brand:
 
 def configure(ws, config):
     ws.brand = None
-    name = config.get("FLUX_BRAND_NAME", "").strip()
-    accent = config.get("FLUX_BRAND_ACCENT", "").strip()
-    path = config.get("FLUX_BRAND_LOGO", "").strip()
+    name = config.get("NOVA_BRAND_NAME", "").strip()
+    accent = config.get("NOVA_BRAND_ACCENT", "").strip()
+    path = config.get("NOVA_BRAND_LOGO", "").strip()
     if not (name or accent or path):
         return
-    require(not name or NAME.fullmatch(name), "Use a FLUX_BRAND_NAME of 1–40 characters without markup.")
-    require(not accent or COLOR.fullmatch(accent), "Use a FLUX_BRAND_ACCENT such as #1556d9.")
+    require(not name or NAME.fullmatch(name), "Use a NOVA_BRAND_NAME of 1–40 characters without markup.")
+    require(not accent or COLOR.fullmatch(accent), "Use a NOVA_BRAND_ACCENT such as #1556d9.")
     logo = mime = None
     if path:
         file = Path(path)
         kind = LOGOS.get(file.suffix.lower())
-        require(kind and file.is_absolute() and file.is_file(), "FLUX_BRAND_LOGO must be an absolute path to a .png or .svg file.")
+        require(kind and file.is_absolute() and file.is_file(), "NOVA_BRAND_LOGO must be an absolute path to a .png or .svg file.")
         logo = file.read_bytes()
         mime, magic = kind
         require(0 < len(logo) <= 262144 and (not magic or logo.startswith(magic)), "The brand logo must be a PNG or SVG of at most 256 KiB.")

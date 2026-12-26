@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=FluxDesk
+Name=NovaDesk
 Comment=Share a screen or connect to another desktop by invitation
-Exec=FluxDesk %u
-Icon=io.github.fluxdeskk.FluxDesk
+Exec=NovaDesk %u
+Icon=io.github.gorgogito.NovaDesk
 Terminal=false
 Categories=Network;RemoteAccess;
-MimeType=x-scheme-handler/flux;
+MimeType=x-scheme-handler/nova;
 Keywords=desktop;screen;share;assistance;remote;
 StartupNotify=true

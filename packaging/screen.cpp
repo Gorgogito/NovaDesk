@@ -1,11 +1,11 @@
 // The only elevated component. It takes a parent PID, a random stop-event
 // token and which of its devices to add, never a path, driver name, display
 // mode or command from a viewer.
-//   FluxScreen <pid> <token> <n>   Keep the nth virtual monitor until the event is set.
-//   FluxScreen <pid> <token> pads  Keep the gamepad bus for as long.
-//   FluxScreen <pid> <token> input Inject that process's input for one session. See screeninput.cpp.
-//   FluxScreen setup <pid>         Approve this account once, for unattended use.
-//   FluxScreen remove              Withdraw that approval.
+//   NovaScreen <pid> <token> <n>   Keep the nth virtual monitor until the event is set.
+//   NovaScreen <pid> <token> pads  Keep the gamepad bus for as long.
+//   NovaScreen <pid> <token> input Inject that process's input for one session. See screeninput.cpp.
+//   NovaScreen setup <pid>         Approve this account once, for unattended use.
+//   NovaScreen remove              Withdraw that approval.
 #include <windows.h>
 #include <wincrypt.h>
 #include <taskschd.h>
@@ -79,7 +79,7 @@ bool stageDriver(const Package &package) {
     GUID guid{};
     auto size=GetWindowsDirectoryW(windows,MAX_PATH);
     if (!size || size>=MAX_PATH || FAILED(CoCreateGuid(&guid)) || !StringFromGUID2(guid,token,40)) return false;
-    const auto dir=std::wstring(windows)+L"\\Temp\\FluxScreen-"+token;
+    const auto dir=std::wstring(windows)+L"\\Temp\\NovaScreen-"+token;
     PSECURITY_DESCRIPTOR acl=nullptr;
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
         L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",SDDL_REVISION_1,&acl,nullptr)) return false;
@@ -102,7 +102,7 @@ bool stageDriver(const Package &package) {
 }
 
 // Remember one administrator approval. A protected copy of this program and a
-// task for the approving account let FluxDesk start it without another prompt.
+// task for the approving account let NovaDesk start it without another prompt.
 // The task accepts the same values as above and nothing else.
 std::wstring account(HANDLE process,bool *admin=nullptr) {
     HANDLE token=nullptr;
@@ -133,7 +133,7 @@ bool save(HANDLE source,const std::wstring &path) {
     return ok;
 }
 bool remember(HANDLE parent,HANDLE self) {
-    // Nothing to remember if FluxDesk already runs as administrator. With
+    // Nothing to remember if NovaDesk already runs as administrator. With
     // another account's password, this user still needs approval each time.
     bool admin=true;
     const auto user=account(parent,&admin);
@@ -160,7 +160,7 @@ HRESULT status=E_PENDING;
 // Each monitor hangs on a device of its own. The first has no number.
 std::wstring deviceId;
 void WINAPI onCreated(HSWDEVICE,HRESULT result,void *,PCWSTR instance) {
-    status=SUCCEEDED(result) && instance && !_wcsicmp(instance,(L"SWD\\FluxDesk\\"+deviceId).c_str())
+    status=SUCCEEDED(result) && instance && !_wcsicmp(instance,(L"SWD\\NovaDesk\\"+deviceId).c_str())
         ? S_OK : E_FAIL;
     SetEvent(created);
 }
@@ -207,7 +207,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     if (token.find_first_not_of(L"0123456789abcdef")!=std::wstring::npos) return 1;
     HANDLE events[]{
         OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid),
-        OpenEventW(SYNCHRONIZE,FALSE,(L"Local\\FluxDesk.Screen."+token).c_str()),
+        OpenEventW(SYNCHRONIZE,FALSE,(L"Local\\NovaDesk.Screen."+token).c_str()),
         created=CreateEventW(nullptr,TRUE,FALSE,nullptr)
     };
     if (!events[0] || !events[1] || !created || WaitForMultipleObjects(2,events,FALSE,0)!=WAIT_TIMEOUT) return 1;
@@ -219,10 +219,10 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     info.cbSize=sizeof(info);
     info.pszInstanceId=deviceId.c_str();
     info.pszzHardwareIds=package.hardware;
-    info.pszDeviceDescription=pads ? L"FluxDesk Gamepads" : L"FluxDesk Virtual Screen";
+    info.pszDeviceDescription=pads ? L"NovaDesk Gamepads" : L"NovaDesk Virtual Screen";
     info.CapabilityFlags=SWDeviceCapabilitiesRemovable|SWDeviceCapabilitiesSilentInstall|SWDeviceCapabilitiesDriverRequired;
     HSWDEVICE device=nullptr;
-    if (FAILED(SwDeviceCreate(L"FluxDesk",L"HTREE\\ROOT\\0",&info,0,nullptr,onCreated,nullptr,&device))) return 3;
+    if (FAILED(SwDeviceCreate(L"NovaDesk",L"HTREE\\ROOT\\0",&info,0,nullptr,onCreated,nullptr,&device))) return 3;
     bool ok=WaitForMultipleObjects(3,events,FALSE,20000)==WAIT_OBJECT_0+2 && SUCCEEDED(status);
     if (ok) WaitForMultipleObjects(2,events,FALSE,INFINITE);
     SwDeviceClose(device);

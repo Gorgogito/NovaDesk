@@ -24,10 +24,10 @@ namespace weave {
 class Crew {
 public:
     static constexpr int most=6;
-    // FLUXDESK_PROCESSORS makes this computer pass for a smaller one in tests.
+    // NOVADESK_PROCESSORS makes this computer pass for a smaller one in tests.
     static int processors() {
         static const int count=[]{
-            const char *said=std::getenv("FLUXDESK_PROCESSORS");
+            const char *said=std::getenv("NOVADESK_PROCESSORS");
             const int all=std::max(1,int(std::thread::hardware_concurrency()));
             return said && std::atoi(said)>0?std::min(std::atoi(said),all):all;
         }();

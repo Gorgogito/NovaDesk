@@ -29,7 +29,7 @@ def run(binary, root):
         subprocess.run(["openssl", *args], cwd=root, env={**os.environ, "OPENSSL_CONF": str(config)}, check=True)
 
     key = ["-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes"]
-    openssl("req", "-new", "-x509", *key, "-days", "1", "-subj", "/CN=FluxTestCA",
+    openssl("req", "-new", "-x509", *key, "-days", "1", "-subj", "/CN=NovaTestCA",
             "-keyout", "ca.key", "-out", "ca.pem", "-addext", "basicConstraints=critical,CA:TRUE")
     for name in ("server", "client"):
         openssl("req", "-new", *key, "-subj", "/CN=" + name, "-keyout", name+".key", "-out", name+".csr")
@@ -41,7 +41,7 @@ def run(binary, root):
             "-out", "client.p12")
     leaf = ssl.PEM_cert_to_DER_cert((root/"client.pem").read_text())
     pin = hashlib.sha256(leaf).hexdigest()
-    ws = Workspace(root/"db.sqlite", config={"FLUX_DEVICE_CERTS": '{"1":["'+pin+'"]}'})
+    ws = Workspace(root/"db.sqlite", config={"NOVA_DEVICE_CERTS": '{"1":["'+pin+'"]}'})
     try:
         token = ws.initialize("Test", "Owner")
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

@@ -21,10 +21,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2022, package: FluxDesk-Lite-win64}
-          - {os: windows-2022, package: FluxDesk-win64}
-          - {os: windows-11-arm, package: FluxDesk-Lite-win-arm64}
-          - {os: windows-11-arm, package: FluxDesk-win-arm64}
+          - {os: windows-2022, package: NovaDesk-Lite-win64}
+          - {os: windows-2022, package: NovaDesk-win64}
+          - {os: windows-11-arm, package: NovaDesk-Lite-win-arm64}
+          - {os: windows-11-arm, package: NovaDesk-win-arm64}
     name: ${{ matrix.package }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -68,5 +68,5 @@ jobs:
         env:
           FROM: ${{ inputs.from }}
           TO: ${{ inputs.to }}
-        run: packaging/update-check.sh "$FROM" "$TO" "FluxDesk-$FROM-${{ matrix.package }}-local.zip"
+        run: packaging/update-check.sh "$FROM" "$TO" "NovaDesk-$FROM-${{ matrix.package }}-local.zip"
       - *pictures

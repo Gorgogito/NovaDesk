@@ -1,3 +1,5 @@
+> NovaDesk is an independent, modified version of FluxDesk with its own name and logo. The text below is FluxDesk's own, unchanged. It explains why this project does not use the FluxDesk name or logo.
+
 # FluxDesk name and logo
 
 The [license](LICENSE) covers the code. It gives no right to use the FluxDesk name or logo as your own brand.

@@ -1,12 +1,12 @@
 #pragma once
 #include "model.h"
 #include <mutex>
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/frame.h>
 }
 #endif
-namespace flux {
+namespace nova {
 struct PhoneFrame;
 struct Surface {
     std::mutex guard;
@@ -16,10 +16,10 @@ struct Surface {
 struct Picture {
     QImage rgb;
     std::shared_ptr<Surface> surface;
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     std::shared_ptr<AVFrame> yuv;
 #endif
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
     std::shared_ptr<PhoneFrame> video; // See mobile/phonevideo.h.
 #endif
     QString decoder;
@@ -43,7 +43,7 @@ public:
     // Whether this FFmpeg has an encoder that may make it.
     static bool supportsHevc444();
     // Tests only. libx265 makes it here instead of the graphics card. It is
-    // GPL, so FluxDesk never uses it otherwise. Forced sends H.265 4:4:4 even
+    // GPL, so NovaDesk never uses it otherwise. Forced sends H.265 4:4:4 even
     // to a viewer that did not ask, as a broken or hostile host would.
     enum class Testing { Off, Software, Forced };
     static void testHevc444(Testing how);
@@ -65,7 +65,7 @@ public:
     Picture decode(const Packet &);
     // Set up for Weave 2 ahead of its first packet.
     void prepare();
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
     // Whether pictures of earlier packets are still to come. late() waits for
     // one, and returns it or a picture without video.
     bool behind() const;
@@ -76,4 +76,4 @@ private:
     std::unique_ptr<Impl> p;
 };
 }
-Q_DECLARE_METATYPE(flux::Picture)
+Q_DECLARE_METATYPE(nova::Picture)

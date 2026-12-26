@@ -11,7 +11,7 @@
 #include <windows.h>
 #endif
 extern "C" void fx_prompt(int on);
-namespace flux {
+namespace nova {
 namespace {
 // Waits are precise while one of these exists, also in a minimized window.
 struct Prompt {
@@ -485,7 +485,7 @@ void Receiver::run() {
             Packet pkt;
             {
                 std::unique_lock lock(mutex);
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
                 // The decoder of a phone can finish a picture after its packet.
                 // When nothing follows, that is the picture to end with.
                 while (!stopping && queue.empty() && dec.behind()) {

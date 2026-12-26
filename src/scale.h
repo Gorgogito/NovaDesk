@@ -1,7 +1,7 @@
 #pragma once
 #include "model.h"
 
-namespace flux {
+namespace nova {
 // The scaler consumes the original capture and exposes only coordinates in
 // the encoded image. The native texture never has the right size here.
 class ScaledCapture final : public Capture {

@@ -13,7 +13,7 @@ class QPushButton;
 class QScrollArea;
 class QCheckBox;
 
-namespace flux {
+namespace nova {
 // The parts of the built-in RDP client that need no FreeRDP. Every build
 // compiles and tests them, so they stay right when the client is off.
 namespace Rdp {
@@ -46,7 +46,7 @@ struct Certificate {
 // The first certificate of PEM text, as servers send their chain.
 Certificate certificate(const QByteArray &pem);
 QString pretty(const QByteArray &digest);
-// FluxDesk does not follow a server redirection, as RD Connection Broker farms
+// NovaDesk does not follow a server redirection, as RD Connection Broker farms
 // send: FreeRDP would accept the certificate that the first computer names for
 // the next one without its pin, and send the password there again. The reason
 // names the other computer, which the server chose, on one short line.
@@ -58,13 +58,13 @@ void pin(const QString &host,quint16 port,const QByteArray &sha256);
 void forget(const QString &host,quint16 port);
 
 // Clipboard text travels as little-endian UTF-16 with CR LF line ends and a
-// closing NUL. What cannot be used, or is over the 4 MiB that FluxDesk
+// closing NUL. What cannot be used, or is over the 4 MiB that NovaDesk
 // exchanges anywhere, comes back empty.
 QByteArray clipboardData(const QString &text);
 QString clipboardText(const QByteArray &data);
 }
 
-#ifdef FLUX_FREERDP
+#ifdef NOVA_FREERDP
 struct RdpShared;
 // A Remote Desktop client built on FreeRDP. The connection runs on its own
 // thread. Sign-in and new certificates come back as signals and wait for an

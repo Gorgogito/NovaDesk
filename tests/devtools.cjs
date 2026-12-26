@@ -42,7 +42,7 @@ class Browser {
         this.listeners = new Map();
     }
     static async launch(executable) {
-        const profile = mkdtempSync(join(tmpdir(), "flux-chrome-profile-"));
+        const profile = mkdtempSync(join(tmpdir(), "nova-chrome-profile-"));
         // Chrome refuses to start as root with its sandbox, which is how many CI containers run.
         const root = process.getuid?.() === 0 ? ["--no-sandbox"] : [];
         const child = spawn(executable, [...FLAGS, ...root, "--user-data-dir=" + profile, "about:blank"],
@@ -131,7 +131,7 @@ class Browser {
 }
 
 // Reported to the test through a DevTools binding, before any script of the page runs.
-const WATCH = `document.addEventListener("securitypolicyviolation", e => globalThis.fluxdeskViolation?.(JSON.stringify({
+const WATCH = `document.addEventListener("securitypolicyviolation", e => globalThis.novadeskViolation?.(JSON.stringify({
     directive: e.effectiveDirective, blocked: e.blockedURI, source: e.sourceFile, line: e.lineNumber,
     sample: e.sample, disposition: e.disposition})), true);`;
 class Page {
@@ -168,7 +168,7 @@ class Page {
             else if (entry.level === "warning") this.notes.push(text);
         });
         this.on("Runtime.bindingCalled", ({name, payload}) => {
-            if (name === "fluxdeskViolation") this.problems.push("CSP violation: " + payload);
+            if (name === "novadeskViolation") this.problems.push("CSP violation: " + payload);
         });
         this.requests = [];
         this.loading = new Set();
@@ -182,7 +182,7 @@ class Page {
         this.on("Network.loadingFinished", settled);
         this.on("Network.loadingFailed", settled);
         for (const domain of ["Runtime", "Log", "Page", "Network"]) await this.send(domain + ".enable");
-        await this.send("Runtime.addBinding", {name: "fluxdeskViolation"});
+        await this.send("Runtime.addBinding", {name: "novadeskViolation"});
         await this.send("Page.addScriptToEvaluateOnNewDocument", {source: WATCH});
         await this.send("Emulation.setDeviceMetricsOverride", {width: 1280, height: 800, deviceScaleFactor: 1, mobile: false});
         await this.send("Emulation.setFocusEmulationEnabled", {enabled: true});

@@ -1,5 +1,5 @@
 #pragma once
-// AI agents operate FluxDesk through the Model Context Protocol (MCP).
+// AI agents operate NovaDesk through the Model Context Protocol (MCP).
 //
 // It is off until the person here turns it on under Settings → AI agents.
 // Then a server answers MCP's Streamable HTTP transport at
@@ -9,7 +9,7 @@
 // it. It speaks the stateless 2026-07-28 revision and the earlier ones that
 // begin with initialize.
 //
-// `FluxDesk --mcp` serves the same tools over stdin and stdout, for agents
+// `NovaDesk --mcp` serves the same tools over stdin and stdout, for agents
 // that start a command. It lists the tools itself and hands each call to the
 // running app, which it starts when needed. It never turns the server on.
 //
@@ -26,7 +26,7 @@
 class QTcpServer;
 class QTcpSocket;
 class QTimer;
-namespace flux {
+namespace nova {
 class Home;
 class McpTools;
 class McpServer final : public QObject {

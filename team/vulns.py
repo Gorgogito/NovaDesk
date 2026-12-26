@@ -1,7 +1,7 @@
 """Vulnerability findings from OSV feeds and advisory lists, and a patch catalogue.
 
-Off unless FLUX_VULNS=1. The operator lists local files or HTTPS URLs in
-FLUX_VULN_FEEDS. The background worker reads them outside the workspace lock,
+Off unless NOVA_VULNS=1. The operator lists local files or HTTPS URLs in
+NOVA_VULN_FEEDS. The background worker reads them outside the workspace lock,
 with size and time limits, and matches their advisories against the software
 and operating system versions that enrolled devices report to the fleet.
 Reports are self-reported, so a finding means "reported as affected", not
@@ -365,7 +365,7 @@ def parse(data):
 
 def download(state, source, etag):
     """The body and ETag of an HTTPS feed, or no body when unchanged. Never call with ws.lock held."""
-    headers = {"Accept": "application/json", "User-Agent": "FluxDesk-Teams"}
+    headers = {"Accept": "application/json", "User-Agent": "NovaDesk-Teams"}
     if etag:
         headers["If-None-Match"] = etag
     deadline = state.clock() + 60
@@ -373,13 +373,13 @@ def download(state, source, etag):
         with state.open(Request(source, headers=headers), timeout=20) as response:
             length = response.headers.get("Content-Length") or ""
             if length.isdigit() and int(length) > state.limit:
-                raise Problem("The feed is larger than FLUX_VULN_MAX_MB.")
+                raise Problem("The feed is larger than NOVA_VULN_MAX_MB.")
             parts, size = [], 0
             # read1 returns what has arrived, so a server that sends a byte at a time still meets the deadline.
             while chunk := response.read1(65536):
                 size += len(chunk)
                 if size > state.limit:
-                    raise Problem("The feed is larger than FLUX_VULN_MAX_MB.")
+                    raise Problem("The feed is larger than NOVA_VULN_MAX_MB.")
                 if state.clock() > deadline:
                     raise Problem("The feed took longer than 60 seconds.")
                 parts.append(chunk)
@@ -399,11 +399,11 @@ def read(state, source, stamp):
     if current == stamp:
         return None, stamp
     if info.st_size > state.limit:
-        raise Problem("The feed is larger than FLUX_VULN_MAX_MB.")
+        raise Problem("The feed is larger than NOVA_VULN_MAX_MB.")
     with open(source, "rb") as handle:
         data = handle.read(state.limit + 1)
     if len(data) > state.limit:
-        raise Problem("The feed is larger than FLUX_VULN_MAX_MB.")
+        raise Problem("The feed is larger than NOVA_VULN_MAX_MB.")
     return data, current
 
 
@@ -415,17 +415,17 @@ def number(config, name, default, low, high):
 
 class Settings:
     def __init__(self, config):
-        self.enabled = config.get("FLUX_VULNS", "0") == "1"
-        self.sources = [s.strip() for s in config.get("FLUX_VULN_FEEDS", "").split(",") if s.strip()]
-        require(len(self.sources) <= 8, "List up to eight feeds in FLUX_VULN_FEEDS.", 400)
+        self.enabled = config.get("NOVA_VULNS", "0") == "1"
+        self.sources = [s.strip() for s in config.get("NOVA_VULN_FEEDS", "").split(",") if s.strip()]
+        require(len(self.sources) <= 8, "List up to eight feeds in NOVA_VULN_FEEDS.", 400)
         for source in self.sources:
             require(https(source) if "://" in source else os.path.isfile(source),
-                    "FLUX_VULN_FEEDS takes HTTPS URLs without a query and readable files.", 400)
-        self.hours = number(config, "FLUX_VULN_REFRESH_HOURS", 24, 1, 168)
-        self.limit = number(config, "FLUX_VULN_MAX_MB", 32, 1, 256) * MIB
-        threshold = config.get("FLUX_VULN_ALERT_SEVERITY", "high")
+                    "NOVA_VULN_FEEDS takes HTTPS URLs without a query and readable files.", 400)
+        self.hours = number(config, "NOVA_VULN_REFRESH_HOURS", 24, 1, 168)
+        self.limit = number(config, "NOVA_VULN_MAX_MB", 32, 1, 256) * MIB
+        threshold = config.get("NOVA_VULN_ALERT_SEVERITY", "high")
         require(threshold in ("low", "medium", "high", "critical"),
-                "FLUX_VULN_ALERT_SEVERITY is low, medium, high or critical.", 400)
+                "NOVA_VULN_ALERT_SEVERITY is low, medium, high or critical.", 400)
         self.threshold = RANK[threshold]
         self.open, self.clock = lambda request, timeout: opened(request, timeout, 60), time.monotonic
         self.index, self.refreshed = None, 0

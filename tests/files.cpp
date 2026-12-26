@@ -52,7 +52,7 @@
 #undef Status
 #undef Unsorted
 #endif
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -82,7 +82,7 @@ QByteArray contents(const QString &path) {
 }
 // Nothing half finished may stay in a folder that people look at.
 bool clean(const QString &folder) {
-    return QDir(folder).entryList({".fluxdesk*"},QDir::AllEntries|QDir::Hidden|QDir::System).isEmpty();
+    return QDir(folder).entryList({".novadesk*"},QDir::AllEntries|QDir::Hidden|QDir::System).isEmpty();
 }
 QByteArray packed(const BundlePlan &plan) {
     BundleSource source(plan);
@@ -354,7 +354,7 @@ void selections() {
 }
 struct Still final : Capture {
     QImage image;int n=0;
-    explicit Still(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(40,90,140));}
+    explicit Still(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(40,90,140));}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
@@ -363,7 +363,7 @@ struct Still final : Capture {
 struct Computer {
     struct Hit {QPoint at;Input event;};
     QList<Hit> hits;
-    Link host{[](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[this](const flux::Display &d,Input e){
+    Link host{[](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[this](const nova::Display &d,Input e){
         hits.append({{d.bounds.x()+qRound((d.bounds.width()-1)*e.x/65535.),d.bounds.y()+qRound((d.bounds.height()-1)*e.y/65535.)},e});
     }};
     Link link;
@@ -660,7 +660,7 @@ void restart() {
     int made=0;
     QList<bool> refusals; // The next attempts to add a screen fail, some because a person says no.
     const auto computer=[&]{
-        std::unique_ptr<Link> host(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const flux::Display &,Input){}));
+        std::unique_ptr<Link> host(new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const nova::Display &,Input){}));
         host->enableVirtualScreen([&](const CancelScreen &){
             ++made;
             if (!refusals.isEmpty()) return VirtualScreen::failed("Not now.",refusals.takeFirst());
@@ -745,7 +745,7 @@ void restart() {
         int turned=0;
         std::unique_ptr<Link> host;
         const auto listen=[&]{
-            host.reset(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const flux::Display &,Input){}));
+            host.reset(new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const nova::Display &,Input){}));
             auto *l=host.get();
             QObject::connect(l,&Link::returning,l,[&turned,l]{++turned;l->stop();});
             l->openSaved(Saved::port(hostId),hostKey,grant.key,RelayAccess::Disabled);
@@ -764,7 +764,7 @@ void restart() {
         again();
         Home home;home.show();home.reopenSessions();
         int asked=0,ended=0;
-        std::unique_ptr<Link> host(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const flux::Display &,Input){}));
+        std::unique_ptr<Link> host(new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const nova::Display &,Input){}));
         QObject::connect(host.get(),&Link::returning,&home,[&]{++asked;});
         QObject::connect(host.get(),&Link::finished,&home,[&]{++ended;});
         host->openSaved(Saved::port(hostId),hostKey,grant.key,RelayAccess::Disabled);
@@ -776,7 +776,7 @@ void restart() {
         until(300,[]{return false;});
         QObject::disconnect(watch);
         // The app quits in the middle of an attempt: the window must not object.
-        host.reset(new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const flux::Display &,Input){}));
+        host.reset(new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},[](const nova::Display &,Input){}));
         QObject::connect(host.get(),&Link::returning,&home,[&]{++asked;});
         host->openSaved(Saved::port(hostId),hostKey,grant.key,RelayAccess::Disabled);
         home.showNormal();
@@ -807,7 +807,7 @@ void otherDisplays() {
     auto device=Saved::fromViewer(Saved::viewerInfo(Saved::viewerSecret(QByteArray(32,'v'),QByteArray(32,'h')),"test"),"test",true,shared);
     check(device.key.size()==32 && device.control && device.displays.size()==2,"sample device");
     Config cfg;
-    const flux::Display laptop{"c","C",{0,0,1024,768},{1024,768}};
+    const nova::Display laptop{"c","C",{0,0,1024,768},{1024,768}};
     check(!device.restore(cfg,{laptop}) && device.settle(cfg,{laptop}) && cfg.screens.size()==1 && cfg.screens[0].id=="c" && cfg.control,"another display takes the place");
     check(device.settle(cfg,{laptop,shared.screens[1]}) && cfg.screens.size()==2 && cfg.screens[0].id=="b","a display that is still there comes first");
     check(!device.settle(cfg,{}),"nothing to show was accepted");
@@ -844,7 +844,7 @@ struct Outside {
     static void close(AXUIElementRef w) {if (const auto b=get(w,kAXCloseButtonAttribute)) AXUIElementPerformAction(AXUIElementRef(b),kAXPressAction);}
 };
 void realRescue() {
-    QTemporaryDir dir("/tmp/FluxHome-XXXXXX");
+    QTemporaryDir dir("/tmp/NovaHome-XXXXXX");
     for (auto name:{"Plain","Filling"}) {QDir().mkpath(dir.filePath(name));QProcess::execute("open",{"-g",dir.filePath(name)});}
     AXUIElementRef plain=nullptr,filling=nullptr;
     wait([&]{return (plain=Outside::window("Plain")) && (filling=Outside::window("Filling"));},"the Finder did not open the folders");
@@ -1070,7 +1070,7 @@ int main(int argc,char **argv) {
         return 0;
     }
 #endif
-    QCoreApplication::setOrganizationName("FluxDesk");QCoreApplication::setApplicationName("FluxFilesCheck");
+    QCoreApplication::setOrganizationName("NovaDesk");QCoreApplication::setApplicationName("NovaFilesCheck");
     QStandardPaths::setTestModeEnabled(true);
     QTemporaryDir settings;
     QSettings::setDefaultFormat(QSettings::IniFormat);

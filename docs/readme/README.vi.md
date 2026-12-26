@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -12,23 +12,19 @@
 <p align="center">Xem và điều khiển máy tính khác bằng mã 12 chữ số. Mã hóa đầu cuối, không cần tài khoản.</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Tải xuống: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Tải xuống: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Tải xuống: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Trang web: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="Tải xuống: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="Tải xuống: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="Tải xuống: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="Trang web: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>Trang web</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">Tính năng</a> ·
-  <a href="https://fluxdeskk.github.io/security/">Bảo mật</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">Tốc độ</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">So sánh</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">Tài liệu</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDesk khi sử dụng: kết nối bằng mã 12 chữ số, cho phép kết nối, làm việc trên máy tính kia, thêm màn hình ảo, rồi đến SSH, truyền tệp và tác nhân AI"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>Trang web</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Tính năng</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Bảo mật</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">Tốc độ</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">So sánh</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Tài liệu</a>
 </p>
 
 <div align="center">
@@ -63,7 +59,7 @@
 
 ## Kết nối hai máy tính
 
-1. Mở FluxDesk trên cả hai máy.
+1. Mở NovaDesk trên cả hai máy.
 2. Trên máy tính bạn muốn truy cập, chọn **Hiện mã**.
 3. Nhập mã đó trên máy tính kia và chọn **Kết nối**.
 4. Kiểm tra xem cả hai máy có hiển thị cùng các chữ số không, rồi chọn **Cho phép**.
@@ -78,7 +74,7 @@
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[Màn hình và điều khiển](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[Màn hình và điều khiển](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 Chữ sắc nét, độ trễ thấp, nhiều màn hình, [màn hình ảo](../../guides/desktop.md#add-a-virtual-screen). Bạn quyết định ai chỉ được xem.
 
 </td>
@@ -86,7 +82,7 @@ Chữ sắc nét, độ trễ thấp, nhiều màn hình, [màn hình ảo](../.
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[Tệp, bảng nhớ tạm, âm thanh](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[Tệp, bảng nhớ tạm, âm thanh](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 Kéo tệp qua lại, sao chép ở đây và dán ở kia, nghe âm thanh máy tính kia, nói chuyện và nhắn tin.
 
 </td>
@@ -96,7 +92,7 @@ Kéo tệp qua lại, sao chép ở đây và dán ở kia, nghe âm thanh máy 
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[Truy cập bất cứ lúc nào](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[Truy cập bất cứ lúc nào](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 Truy cập máy tính của bạn sau khi khởi động lại, trên Windows cả [trước khi có người đăng nhập](../../guides/desktop.md#access-before-sign-in).
 
 </td>
@@ -104,7 +100,7 @@ Truy cập máy tính của bạn sau khi khởi động lại, trên Windows c�
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [Terminal, tệp và đường hầm](../../guides/desktop.md#ssh-terminals-files-and-tunnels), kể cả đến các máy tính đã lưu mà không cần mở cổng.
 
 </td>
@@ -114,7 +110,7 @@ Truy cập máy tính của bạn sau khi khởi động lại, trên Windows c�
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[Máy in, USB, trò chơi](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[Máy in, USB, trò chơi](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 In tại nhà, cho mượn thiết bị USB, dùng tay cầm chơi game, bút và HDR với máy chia sẻ chạy Windows.
 
 </td>
@@ -122,8 +118,8 @@ In tại nhà, cho mượn thiết bị USB, dùng tay cầm chơi game, bút v�
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[Tác nhân AI](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Để Claude Code, Codex hoặc Cursor [vận hành FluxDesk](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) qua MCP. Tính năng tắt cho đến khi bạn bật.
+**[Tác nhân AI](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Để Claude Code, Codex hoặc Cursor [vận hành NovaDesk](../../guides/desktop.md#let-ai-agents-operate-novadesk) qua MCP. Tính năng tắt cho đến khi bạn bật.
 
 </td>
 </tr>
@@ -132,7 +128,7 @@ In tại nhà, cho mượn thiết bị USB, dùng tay cầm chơi game, bút v�
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) của riêng bạn với thành viên, chính sách và nhật ký kiểm tra.
 
 </td>
@@ -155,14 +151,14 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 
 ## Hướng dẫn (bằng tiếng Anh)
 
-- Cài đặt trên [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [Kết nối đầu tiên, từng bước một](https://fluxdeskk.github.io/docs/getting-started/)
-- [Truy cập máy tính của bạn khi không có ai ở đó](https://fluxdeskk.github.io/docs/unattended-access/)
-- [Kết nối không cần chuyển tiếp cổng](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [Làm việc qua kết nối chậm](https://fluxdeskk.github.io/docs/slow-connection/)
-- [So sánh với TeamViewer, AnyDesk, Parsec và RustDesk](https://fluxdeskk.github.io/compare/)
-- [Chạy máy chủ của riêng bạn](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [Khắc phục sự cố](https://fluxdeskk.github.io/docs/troubleshooting/)
+- Cài đặt trên [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [Kết nối đầu tiên, từng bước một](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [Truy cập máy tính của bạn khi không có ai ở đó](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [Kết nối không cần chuyển tiếp cổng](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [Làm việc qua kết nối chậm](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [So sánh với TeamViewer, AnyDesk, Parsec và RustDesk](https://github.com/Gorgogito/NovaDesk)
+- [Chạy máy chủ của riêng bạn](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [Khắc phục sự cố](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Hướng dẫn cho máy tính](../../guides/desktop.md) · [Hướng dẫn Teams](../../guides/teams.md)
 
 ## Tình trạng của 1.0.1
@@ -171,9 +167,9 @@ Windows được kiểm thử nhiều nhất. Việc chia sẻ máy Mac hoặc m
 
 ## Giấy phép
 
-[GNU AGPL 3.0](../../LICENSE) kèm [điều khoản bổ sung](../../NOTICE). Bạn được dùng tự do, kể cả trong công việc. Nếu bạn phát hành phiên bản đã sửa đổi hoặc cung cấp nó dưới dạng dịch vụ, hãy công bố mã nguồn và ghi công FluxDesk. [Tên và logo](../../TRADEMARKS.md) được bảo lưu. Chúng tôi hoan nghênh [mọi đóng góp](../../CONTRIBUTING.md), kể cả bản dịch.
+[GNU AGPL 3.0](../../LICENSE) kèm [điều khoản bổ sung](../../NOTICE). Bạn được dùng tự do, kể cả trong công việc. Nếu bạn phát hành phiên bản đã sửa đổi hoặc cung cấp nó dưới dạng dịch vụ, hãy công bố mã nguồn và ghi công NovaDesk. [Tên và logo](../../TRADEMARKS.md) được bảo lưu. Chúng tôi hoan nghênh [mọi đóng góp](../../CONTRIBUTING.md), kể cả bản dịch.
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

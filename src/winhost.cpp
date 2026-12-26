@@ -8,7 +8,7 @@
 // Display modes as a dynamic change that Windows does not write to the
 // registry, so a restart forgets it. Restart and shutdown as a planned
 // shutdown that lets programs in this session ask to save their work.
-namespace flux {
+namespace nova {
 namespace {
 DisplayMode modeOf(const DEVMODEW &m) {
     // One or zero means the hardware's default rate.
@@ -67,7 +67,7 @@ public:
         if (!found) qCWarning(lcCapture).noquote()<<"Could not change"<<wanted+": Windows no longer offers that mode.";
         return done;
     }
-    QVector<Display> displays() override {return flux::displays();}
+    QVector<Display> displays() override {return nova::displays();}
 };
 bool token(DWORD access,HANDLE &handle) {return OpenProcessToken(GetCurrentProcess(),access,&handle);}
 bool shutdownRight() {
@@ -85,7 +85,7 @@ bool shutdownRight() {
     if (!ok) qCWarning(lcAccess).noquote()<<"Windows did not grant the shutdown right:"<<Log::systemError(error);
     return ok;
 }
-// Run as administrator, or as the system from the FluxDesk service.
+// Run as administrator, or as the system from the NovaDesk service.
 bool elevated() {
     HANDLE handle=nullptr;
     if (!token(TOKEN_QUERY,handle)) return false;
@@ -99,7 +99,7 @@ bool elevated() {
 bool serviceInstalled() {
     auto manager=OpenSCManagerW(nullptr,nullptr,SC_MANAGER_CONNECT);
     if (!manager) return false;
-    auto service=OpenServiceW(manager,fluxservice::name,SERVICE_QUERY_STATUS);
+    auto service=OpenServiceW(manager,novaservice::name,SERVICE_QUERY_STATUS);
     if (service) CloseServiceHandle(service);
     CloseServiceHandle(manager);
     return service!=nullptr;
@@ -114,8 +114,8 @@ QString reasonText(DWORD code) {
 }
 // Restarting in safe mode changes the boot entries, which is also what programs
 // do that encrypt a computer, so security software stops it or the whole app.
-// A build for your own computers can have it: -DFLUX_SAFE_MODE=ON.
-#ifdef FLUX_SAFE_MODE
+// A build for your own computers can have it: -DNOVA_SAFE_MODE=ON.
+#ifdef NOVA_SAFE_MODE
 constexpr bool safeModeOffered=true;
 #else
 constexpr bool safeModeOffered=false;
@@ -123,16 +123,16 @@ constexpr bool safeModeOffered=false;
 class WinPower final : public Power {
 public:
     // Not in safe mode, where the copy of the boot entry is what runs.
-    int actions() override {return Restart|ShutDown|(safeModeOffered && elevated() && serviceInstalled() && !fluxservice::safeMode()?SafeMode:0);}
+    int actions() override {return Restart|ShutDown|(safeModeOffered && elevated() && serviceInstalled() && !novaservice::safeMode()?SafeMode:0);}
     void act(PowerAction action,std::function<void(QString)> done) override {
-        if (!qApp) return done("FluxDesk is not ready.");
+        if (!qApp) return done("NovaDesk is not ready.");
         QMetaObject::invokeMethod(qApp,[action,done]{
-            if (!shutdownRight()) return done("Windows did not let FluxDesk "+powerName(action)+" this computer.");
+            if (!shutdownRight()) return done("Windows did not let NovaDesk "+powerName(action)+" this computer.");
             std::wstring entry;
             if (action==SafeMode && !safeModeOffered) return done("This version does not restart in safe mode.");
-            if constexpr (safeModeOffered) if (action==SafeMode && (!elevated() || !fluxservice::startSafeBoot(fluxservice::bootStore(),entry))) {
+            if constexpr (safeModeOffered) if (action==SafeMode && (!elevated() || !novaservice::startSafeBoot(novaservice::bootStore(),entry))) {
                 qCWarning(lcAccess).noquote()<<"Could not prepare a restart in safe mode:"<<(elevated() ?
-                    "the boot entry for safe mode could not be made." : "FluxDesk does not run as an administrator.");
+                    "the boot entry for safe mode could not be made." : "NovaDesk does not run as an administrator.");
                 return done("Windows could not prepare safe mode with networking. It needs an administrator.");
             }
             const DWORD reason=SHTDN_REASON_FLAG_PLANNED|SHTDN_REASON_MAJOR_OTHER|SHTDN_REASON_MINOR_OTHER;
@@ -143,14 +143,14 @@ public:
                 const auto fallback=GetLastError();
                 qCWarning(lcAccess).noquote()<<QString("Windows did not %1: InitiateShutdown gave %2, ExitWindowsEx %3.")
                     .arg(powerName(action),Log::systemError(error),Log::systemError(fallback));
-                if constexpr (safeModeOffered) if (action==SafeMode) fluxservice::endSafeBoot(fluxservice::bootStore(),entry);
+                if constexpr (safeModeOffered) if (action==SafeMode) novaservice::endSafeBoot(novaservice::bootStore(),entry);
                 return done("Windows did not "+powerName(action)+": "+reasonText(error));
             }
             // Still here five minutes later, someone cancelled the restart. A
             // later restart must not end up in safe mode by surprise.
             if constexpr (safeModeOffered) if (action==SafeMode) QTimer::singleShot(300000,qApp,[entry]{
                 qCInfo(lcAccess)<<"The restart did not happen within 5 minutes. The next start is an ordinary one again.";
-                fluxservice::endSafeBoot(fluxservice::bootStore(),entry);
+                novaservice::endSafeBoot(novaservice::bootStore(),entry);
             });
             qCInfo(lcAccess).noquote()<<QString("Windows accepted the request to %1 this computer.").arg(powerName(action));
             setPowerStarting();

@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace flux {
+namespace nova {
 namespace ipp {
 // Every request is checked against these before anything else happens.
 constexpr int maxHead=8192;           // HTTP request line and headers.

@@ -3,7 +3,7 @@
 #include <functional>
 
 class QKeyEvent;
-namespace flux {
+namespace nova {
 // The parts of the keyboard here that Qt leaves to the system: shortcuts such
 // as Alt+Tab, the Windows key and Command+Tab, and the state of the lock keys.
 namespace SystemKeys {

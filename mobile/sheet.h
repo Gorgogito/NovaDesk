@@ -4,7 +4,7 @@
 
 class QVariantAnimation;
 
-namespace flux {
+namespace nova {
 // Choices about one thing, on a panel that comes up from the bottom of the
 // window. A tap beside it, Back or a swipe down closes it.
 class Sheet final : public QWidget {

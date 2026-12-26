@@ -20,7 +20,7 @@
 #include <thread>
 
 using Microsoft::WRL::ComPtr;
-namespace flux {
+namespace nova {
 HKL frontLayout(); // winfocus.cpp
 bool lockOn(int key);
 bool changingVirtualScreen();

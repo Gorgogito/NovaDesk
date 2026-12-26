@@ -1,6 +1,6 @@
-libusb, for builds configured with FLUX_LIBUSB
+libusb, for builds configured with NOVA_LIBUSB
 
-FluxDesk can lend USB devices through libusb 1.0. It links libusb only as a
+NovaDesk can lend USB devices through libusb 1.0. It links libusb only as a
 shared library, which can be replaced. The reference builds do not include it.
 Builds that do must ship this notice with the library.
 

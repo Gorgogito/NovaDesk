@@ -17,11 +17,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from team.service import Workspace, Error
 from team import calsync
 
-CONFIG = {"FLUX_PUBLIC_ORIGIN": "https://desk.test",
-          "FLUX_CALDAV": json.dumps({"1": {"url": "https://cal.test/dav/chris", "user": "chris", "passwordEnv": "CAL_CHRIS"},
+CONFIG = {"NOVA_PUBLIC_ORIGIN": "https://desk.test",
+          "NOVA_CALDAV": json.dumps({"1": {"url": "https://cal.test/dav/chris", "user": "chris", "passwordEnv": "CAL_CHRIS"},
                                      "*": {"url": "https://cal.test/dav/team/", "user": "team", "passwordEnv": "CAL_TEAM"}}),
           "CAL_CHRIS": "first-secret-value", "CAL_TEAM": "second-secret-value",
-          "FLUX_GROUP_PARENTS": '{"Mix":"Audio"}'}
+          "NOVA_GROUP_PARENTS": '{"Mix":"Audio"}'}
 
 
 def stamp(seconds):
@@ -30,7 +30,7 @@ def stamp(seconds):
 
 def desktop_uid(origin, ticket, start):
     # src/calendar.cpp: SHA-256 of the origin, first 16 hex digits, ticket and UTC start.
-    return hashlib.sha256(origin.encode()).hexdigest()[:16] + f"-{ticket}-{stamp(start)}@fluxdesk"
+    return hashlib.sha256(origin.encode()).hexdigest()[:16] + f"-{ticket}-{stamp(start)}@novadesk"
 
 
 class FakeCalDAV:
@@ -152,9 +152,9 @@ class Calendars(unittest.TestCase):
         self.assertEqual(self.starts("/dav/chris/"), [start, start + 604800])
         self.assertEqual(self.starts("/dav/team/"), [start, start + 604800])
         body = self.events("/dav/chris/")[self.path("/dav/chris/", rid, start)]
-        for line in ("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FluxDesk//Support//EN",
+        for line in ("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NovaDesk//Support//EN",
                      "UID:" + desktop_uid("https://desk.test", rid, start), "DTSTART:" + stamp(start),
-                     "DTEND:" + stamp(start + 1800), f"SUMMARY:FluxDesk support #{rid}", "END:VCALENDAR"):
+                     "DTEND:" + stamp(start + 1800), f"SUMMARY:NovaDesk support #{rid}", "END:VCALENDAR"):
             self.assertIn(line + "\r\n", body)
         self.assertNotIn("Fix audio", body)
         self.assertTrue(all(nomatch == "*" for m, _, nomatch in self.fake.writes(self.path("/dav/chris/", rid, start))))
@@ -386,14 +386,14 @@ class Calendars(unittest.TestCase):
             ws.call(owner, "calsync-status", {})
         self.assertEqual(missing.exception.status, 404)
         entry = {"url": "https://cal.test/dav/a/", "user": "a", "passwordEnv": "CAL_A"}
-        for change in ({"FLUX_PUBLIC_ORIGIN": ""}, {"FLUX_PUBLIC_ORIGIN": "https://desk.test/path"},
-                       {"FLUX_CALDAV": "{}"}, {"FLUX_CALDAV": "[1]"}, {"FLUX_CALDAV": "{"},
-                       {"FLUX_CALDAV": json.dumps({"0": entry})},
-                       {"FLUX_CALDAV": json.dumps({"2": dict(entry, url="http://cal.test/dav/a/")})},
-                       {"FLUX_CALDAV": json.dumps({"2": dict(entry, user="a:b")})},
-                       {"FLUX_CALDAV": json.dumps({"2": dict(entry, passwordEnv="CAL_MISSING")})},
-                       {"FLUX_CALDAV": json.dumps({"2": dict(entry, extra=1)})},
-                       {"FLUX_CALDAV": json.dumps({"2": entry, "3": dict(entry, url="https://cal.test/dav/a")})}):
+        for change in ({"NOVA_PUBLIC_ORIGIN": ""}, {"NOVA_PUBLIC_ORIGIN": "https://desk.test/path"},
+                       {"NOVA_CALDAV": "{}"}, {"NOVA_CALDAV": "[1]"}, {"NOVA_CALDAV": "{"},
+                       {"NOVA_CALDAV": json.dumps({"0": entry})},
+                       {"NOVA_CALDAV": json.dumps({"2": dict(entry, url="http://cal.test/dav/a/")})},
+                       {"NOVA_CALDAV": json.dumps({"2": dict(entry, user="a:b")})},
+                       {"NOVA_CALDAV": json.dumps({"2": dict(entry, passwordEnv="CAL_MISSING")})},
+                       {"NOVA_CALDAV": json.dumps({"2": dict(entry, extra=1)})},
+                       {"NOVA_CALDAV": json.dumps({"2": entry, "3": dict(entry, url="https://cal.test/dav/a")})}):
             with self.subTest(change=change), self.assertRaises(Error):
                 Workspace(":memory:", config=dict(CONFIG, CAL_A="secret", **change))
 

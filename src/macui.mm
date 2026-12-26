@@ -9,7 +9,7 @@
 #include <QPixmap>
 #include <QWidget>
 
-namespace flux {
+namespace nova {
 QString systemName();
 QString systemName() {
     CFStringRef name=SCDynamicStoreCopyComputerName(nullptr,nullptr);
@@ -41,8 +41,8 @@ void ui::frameWindow(QWidget *widget) {
 bool ui::systemWantsContrast() {return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast;}
 bool SystemAccess::allowed(Part part) {
     // For pictures and tests of the guide: which parts are allowed, as in "screen,control".
-    static const bool pretend=qEnvironmentVariableIsSet("FLUXDESK_PRETEND_ACCESS");
-    if (pretend) return qgetenv("FLUXDESK_PRETEND_ACCESS").split(',').contains(part==Screen?"screen":"control");
+    static const bool pretend=qEnvironmentVariableIsSet("NOVADESK_PRETEND_ACCESS");
+    if (pretend) return qgetenv("NOVADESK_PRETEND_ACCESS").split(',').contains(part==Screen?"screen":"control");
     return part==Screen?CGPreflightScreenCaptureAccess():AXIsProcessTrusted();
 }
 void SystemAccess::request(Part part) {
@@ -81,7 +81,7 @@ NSCursor *systemCursor(const QCursor &cursor) {
     return [[NSCursor alloc] initWithImage:made hotSpot:NSMakePoint(hot.x(),hot.y())];
 }
 }
-void flux::showCursorNow(QWidget *widget) {
+void nova::showCursorNow(QWidget *widget) {
     if (QGuiApplication::platformName()!="cocoa" || widget->window()->isActiveWindow() || !NSApp.active || !widget->underMouse()) return;
     // Making one from a picture takes a moment, and most motions change nothing.
     static QCursor last;
@@ -90,12 +90,12 @@ void flux::showCursorNow(QWidget *widget) {
     if (!made || cursor!=last) {made=systemCursor(cursor);last=cursor;}
     if (NSCursor.currentCursor!=made) [made set];
 }
-void flux::keepCursorWhileTyping() {
+void nova::keepCursorWhileTyping() {
     if (QGuiApplication::platformName()!="cocoa") return;
     // Once Qt is done with this key.
     dispatch_async(dispatch_get_main_queue(),^{[NSCursor setHiddenUntilMouseMoves:NO];});
 }
-void flux::movePointerHere(QPoint at) {
+void nova::movePointerHere(QPoint at) {
     if (QGuiApplication::platformName()!="cocoa") {QCursor::setPos(at);return;}
     CGWarpMouseCursorPosition(CGPointMake(at.x(),at.y()));
     // Otherwise the mouse rests for a quarter of a second after this.

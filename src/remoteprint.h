@@ -1,6 +1,6 @@
 #pragma once
 // Printing from the host on the viewer's printers. The viewer offers them,
-// and the person at the host agrees to a printer called "FluxDesk – <viewer>".
+// and the person at the host agrees to a printer called "NovaDesk – <viewer>".
 // Programs at the host print to it, and each document reaches the viewer as a
 // PDF that opens in a print preview there. Either side can stop at any time,
 // and the printer goes away with the session.
@@ -17,7 +17,7 @@ class QLabel;
 class QMessageBox;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 class ToolChannel;
 namespace printer {
 // The messages travel on the Files tool after this letter, so they go the
@@ -91,7 +91,7 @@ signals:
     void notice(QString message);
     void asked(QString viewer);                                 // Host.
     void sent(QString title);                                   // Host.
-    void document(QByteArray pdf,flux::PrintOptions options);   // Viewer.
+    void document(QByteArray pdf,nova::PrintOptions options);   // Viewer.
 private:
     struct State;
     std::unique_ptr<State> s;

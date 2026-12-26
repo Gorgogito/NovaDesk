@@ -25,7 +25,7 @@
 #include <unistd.h>
 #endif
 
-namespace flux::Secrets {
+namespace nova::Secrets {
 namespace {
 constexpr qsizetype limit=65536;
 QString chosenService,chosenFolder;
@@ -234,7 +234,7 @@ bool save(const QString &account,const QByteArray &value) {
     auto extra=entropy(account);
     DATA_BLOB input{DWORD(value.size()),reinterpret_cast<BYTE *>(const_cast<char *>(value.constData()))},
               salt{DWORD(extra.size()),reinterpret_cast<BYTE *>(extra.data())},output{};
-    if (!CryptProtectData(&input,L"FluxDesk secret",&salt,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&output)) {
+    if (!CryptProtectData(&input,L"NovaDesk secret",&salt,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&output)) {
         failed("saving",Log::systemError(GetLastError()));
         return false;
     }

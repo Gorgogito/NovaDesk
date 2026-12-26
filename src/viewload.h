@@ -5,7 +5,7 @@
 // and then the one that someone works on suffers as well. So the others get
 // fewer pictures for as long as that is the case. A plain rule, so that tests
 // need no slow computer.
-namespace flux {
+namespace nova {
 class ViewLoad {
 public:
     // Once a second: how much of all processors this app used, from 0 to 1, and

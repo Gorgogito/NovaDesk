@@ -1,5 +1,5 @@
 #pragma once
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "phonemenu.h" // The same for fingers, see mobile/.
 #else
 #include "design.h"
@@ -13,7 +13,7 @@ class QMenu;
 class QPushButton;
 class QVBoxLayout;
 
-namespace flux {
+namespace nova {
 // The handle and the menu are siblings of the video surface. They never
 // participate in scaling or change the coordinates sent to the host.
 class SessionMenu final : public QFrame {

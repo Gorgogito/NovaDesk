@@ -13,7 +13,7 @@
 class QMenu;
 class QPushButton;
 class QTimer;
-namespace flux {
+namespace nova {
 class Canvas;
 class SessionMenu;
 class TouchBar;
@@ -65,7 +65,7 @@ public:
     // No more pictures a second than this, while this computer is too slow for
     // all of them. Zero for no limit.
     void setCeiling(int fps) {if (std::exchange(ceiling,fps)!=fps) updateRate();}
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     void setComputer(const QString &name) {computer=name;updateMenu();}
     // What is on the display now. The rest of the work can be on another thread.
     std::function<QImage()> snapshot() const;
@@ -125,7 +125,7 @@ public:
     void setHostColors(const QByteArray &icc);
     void setColorMatching(bool on);
     // The modes the host offers for this display, and the size it shows now.
-    void setModes(const QVector<flux::DisplayMode> &modes,int current,bool changed);
+    void setModes(const QVector<nova::DisplayMode> &modes,int current,bool changed);
     void resizeSource(QSize pixels);
 signals:
     void fileRequested();
@@ -134,7 +134,7 @@ signals:
     void keyboardChanged(int profile);
     void gamepadsChanged();
     void ink(int mode,quint16 x,quint16 y);
-    void input(flux::Input event);
+    void input(nova::Input event);
     void displayed(quint32 sequence);
     void ended();
     void reconnectWanted();
@@ -149,8 +149,8 @@ signals:
     void virtualScreenRequested(QScreen *target);
     void virtualScreenRemoval(int id);
     void stopMirroring();
-    void microphoneRequested(flux::MicSelection state);
-    void modeRequested(flux::DisplayMode mode);
+    void microphoneRequested(nova::MicSelection state);
+    void modeRequested(nova::DisplayMode mode);
     void modeRestore();
 protected:
     void closeEvent(QCloseEvent *) override;

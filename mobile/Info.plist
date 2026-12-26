@@ -34,11 +34,11 @@
   <array>
     <dict>
       <key>CFBundleURLName</key><string>${MACOSX_BUNDLE_GUI_IDENTIFIER}.invitation</string>
-      <key>CFBundleURLSchemes</key><array><string>flux</string></array>
+      <key>CFBundleURLSchemes</key><array><string>nova</string></array>
       <key>CFBundleTypeRole</key><string>Viewer</string>
     </dict>
   </array>
-  <key>NSHumanReadableCopyright</key><string>Copyright © 2026 The FluxDesk authors. AGPL-3.0-only. Made by TLK Industries</string>
+  <key>NSHumanReadableCopyright</key><string>Copyright © 2026 The FluxDesk authors. AGPL-3.0-only. Based on FluxDesk by TLK Industries</string>
   <key>NSLocalNetworkUsageDescription</key><string>Connect directly to a computer on this network after you paste its invitation.</string>
   <key>NSMicrophoneUsageDescription</key><string>Send your microphone to a connected computer when you turn on microphone sharing.</string>
   <key>NSCameraUsageDescription</key><string>Send camera video when you start camera assistance during an approved session.</string>

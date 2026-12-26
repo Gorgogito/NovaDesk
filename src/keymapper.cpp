@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <array>
 
-namespace flux {
+namespace nova {
 #if defined(__linux__) && !defined(__ANDROID__)
 bool textSupported();
 #endif

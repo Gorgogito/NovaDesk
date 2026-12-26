@@ -10,7 +10,7 @@
 #include <QtEndian>
 #include <cstring>
 
-namespace flux {
+namespace nova {
 namespace {
 enum Kind { End, File, Folder };
 enum Flag { Program=1 };
@@ -196,7 +196,7 @@ bool BundleSink::begin() {
         if (++tops>most) return fail(tr("The files did not arrive as they should."),"more files and folders than announced");
         if (kind==File && inner.isEmpty()) {
             // Next to where it goes, so that saving it is only a new name.
-            loose=std::make_unique<QTemporaryFile>(QDir(into).filePath(".fluxdesk-XXXXXX.part"));
+            loose=std::make_unique<QTemporaryFile>(QDir(into).filePath(".novadesk-XXXXXX.part"));
             if (!loose->open() || loose->fileName().isEmpty())
                 return fail(tr("Cannot save to the folder for received files."),QDir::toNativeSeparators(into)+": "+loose->errorString());
             setHidden(loose->fileName(),true);

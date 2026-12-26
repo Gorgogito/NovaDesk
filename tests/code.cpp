@@ -1,6 +1,6 @@
 // Connection codes: the digits people type, and two sides that find each other
 // on this network. With --internet they meet through relays only, which needs
-// FLUXDESK_RELAY_URL or --public-relays.
+// NOVADESK_RELAY_URL or --public-relays.
 #include "code.h"
 #include "link.h"
 #include <QCoreApplication>
@@ -11,7 +11,7 @@
 #include <QTimer>
 #include <QDebug>
 #include <stdexcept>
-using namespace flux;
+using namespace nova;
 static void check(bool value,const char *reason) {
     if (!value) throw std::runtime_error(reason);
 }
@@ -49,7 +49,7 @@ static void digits() {
     check(Code::digits(QString::fromUtf8("٤٨٢١ ٠٩٣٧ ٥٥١٦"))=="482109375516","Arabic digits");
     check(Code::digits(QString::fromUtf8("४८२१ ०९३७ ५५१६"))=="482109375516","Devanagari digits");
     check(Code::digits(QString::fromUtf8("4821\u00a00937\u20135516"))=="482109375516","Typographic spaces and dashes");
-    for (const char *other:{"flux://auto/abc","192.168.1.20","ana@server","4821 0937 551x"})
+    for (const char *other:{"nova://auto/abc","192.168.1.20","ana@server","4821 0937 551x"})
         check(Code::digits(other).isEmpty(),"Something else was taken for a code");
     check(!Code::valid("") && !Code::valid("48210937551") && !Code::trouble("4821093755160").isEmpty() && Code::trouble("4821").isEmpty(),"Lengths");
     // Around midnight, or with clocks that differ, both sides still agree.
@@ -61,7 +61,7 @@ static void secrets() {
     qInfo()<<"A guess takes"<<clock.elapsed()<<"ms";
     // Both computers must always agree, also with another version. Never change this.
     check(one.size()==64 && one==Code::secret("482109375516",20000),"The secret is not stable");
-    check(one.toHex().left(32)=="54eaa39ab706d43a05cbcd6f13e17c0e","The secret of a known code changed");
+    check(one.toHex().left(32)=="6105b904f1a26e112cf28d718046ed6c","The secret of a known code changed");
     check(one!=Code::secret("482109375516",20001) && one!=Code::secret("482109375525",20000),"Secrets repeat");
 }
 struct Result {
@@ -74,7 +74,7 @@ static void meet(RelayAccess relays,bool nearby) {
     CodeSearch search;Result result;
     QObject::connect(&search,&CodeSearch::found,&search,[&](QString text){result.invitation=text;});
     QObject::connect(&search,&CodeSearch::failed,&search,[&](CodeSearch::Problem p){result.problem=p;});
-    const QString link="flux://auto/just-an-example";
+    const QString link="nova://auto/just-an-example";
     // The other person types at once, before the invitation is ready.
     if (nearby) until(1500,[]{return false;});
     QElapsedTimer clock;clock.start();
@@ -104,13 +104,13 @@ static void nobody() {
 }
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxCodeCheck");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaCodeCheck");
     try {
         const bool internet=app.arguments().contains("--internet");
         if (internet) {
-            if (app.arguments().contains("--public-relays")) qputenv("FLUXDESK_PUBLIC_RELAYS","1");
-            else check(qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL"),"--internet needs FLUXDESK_RELAY_URL or --public-relays");
-            qputenv("FLUXDESK_RELAY_ONLY","1");
+            if (app.arguments().contains("--public-relays")) qputenv("NOVADESK_PUBLIC_RELAYS","1");
+            else check(qEnvironmentVariableIsSet("NOVADESK_RELAY_URL"),"--internet needs NOVADESK_RELAY_URL or --public-relays");
+            qputenv("NOVADESK_RELAY_ONLY","1");
             meet(app.arguments().contains("--public-relays")?RelayAccess::Automatic:RelayAccess::Configured,false);
             qInfo()<<"Codes over the internet passed";
             return 0;

@@ -1,4 +1,4 @@
-// libusb opens devices for FluxDesk's own USB/IP server. Linux lets it take
+// libusb opens devices for NovaDesk's own USB/IP server. Linux lets it take
 // a device from its driver and hands the device back afterwards. macOS and
 // Windows keep every device that one of their drivers uses, such as
 // keyboards, mice, drives and security keys, so those are not offered there.
@@ -15,7 +15,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace flux {
+namespace nova {
 // UsbPort uses libusb's own numbers, so they pass through unchanged.
 static_assert(int(UsbPort::Io)==LIBUSB_ERROR_IO && int(UsbPort::Param)==LIBUSB_ERROR_INVALID_PARAM &&
               int(UsbPort::Access)==LIBUSB_ERROR_ACCESS && int(UsbPort::NoDevice)==LIBUSB_ERROR_NO_DEVICE &&
@@ -315,7 +315,7 @@ UsbCandidate describe(libusb_device *device) {
 #endif
     if (opened<0) qCDebug(lcUsb).noquote()<<QString("USB device %1 (%2:%3) cannot be opened: %4").arg(c.key)
         .arg(dd.idVendor,4,16,QChar('0')).arg(dd.idProduct,4,16,QChar('0')).arg(QString::fromLatin1(libusb_error_name(opened)));
-    if (opened==LIBUSB_ERROR_ACCESS) c.unavailable="FluxDesk may not open it. Ask for access to USB devices.";
+    if (opened==LIBUSB_ERROR_ACCESS) c.unavailable="NovaDesk may not open it. Ask for access to USB devices.";
     else if (opened==LIBUSB_ERROR_NOT_SUPPORTED) c.unavailable="Its driver here keeps it. It needs the WinUSB driver.";
     else if (opened<0) c.unavailable="It cannot be opened.";
     else if (held && !detachable) c.unavailable="A driver of this computer is using it.";

@@ -10,7 +10,7 @@
 // display, a restart or shutdown, and coming back after a lost connection.
 // The person there agrees to each request. The platform parts sit behind
 // these interfaces, so tests use made-up displays and never switch anything.
-namespace flux {
+namespace nova {
 struct DisplayMode {
     QSize pixels;      // What capture sees.
     int refresh=0;     // Hundredths of a hertz. Zero if the display doesn't say.
@@ -189,4 +189,4 @@ struct HostControls {
     QString shellAccount;
 };
 }
-Q_DECLARE_METATYPE(flux::DisplayMode)
+Q_DECLARE_METATYPE(nova::DisplayMode)

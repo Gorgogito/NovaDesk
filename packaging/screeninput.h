@@ -1,14 +1,14 @@
 #pragma once
-// What FluxDesk sends the administrator input helper (packaging/screeninput.cpp)
-// through its pipe. Each record is one INPUT that FluxDesk would otherwise pass
+// What NovaDesk sends the administrator input helper (packaging/screeninput.cpp)
+// through its pipe. Each record is one INPUT that NovaDesk would otherwise pass
 // to SendInput, or one reading of its pen for InjectSyntheticPointerInput.
 // There are no Windows types here, so every platform tests it. The helper
-// checks each message and ends at the first one FluxDesk would never send.
+// checks each message and ends at the first one NovaDesk would never send.
 #include <cstddef>
 #include <cstdint>
 
 namespace screeninput {
-// The flags FluxDesk uses, as Windows defines them. The Windows code checks
+// The flags NovaDesk uses, as Windows defines them. The Windows code checks
 // that they match.
 constexpr uint32_t extendedKey=0x1,keyUp=0x2;  // KEYEVENTF_
 constexpr uint32_t move=0x1,leftDown=0x2,leftUp=0x4,rightDown=0x8,rightUp=0x10,middleDown=0x20,middleUp=0x40,
@@ -27,14 +27,14 @@ struct Record {
 };
 // Little-endian: type, tilt x, tilt y, a zero, then flags, code, scan, x, y and data.
 constexpr size_t recordBytes=24;
-// One message for each call to SendInput. FluxDesk types a character with up
+// One message for each call to SendInput. NovaDesk types a character with up
 // to four keyboard events in one call. A pen reading goes alone.
 constexpr size_t maxRecords=4,maxMessage=recordBytes*maxRecords;
-// FluxDesk proves itself with the token it gave Windows for the helper, which
+// NovaDesk proves itself with the token it gave Windows for the helper, which
 // answers `ready` before it takes any input.
 constexpr size_t tokenChars=32;
 constexpr uint8_t ready='R';
-constexpr wchar_t pipePrefix[]=L"\\\\.\\pipe\\FluxDesk.Input.";
+constexpr wchar_t pipePrefix[]=L"\\\\.\\pipe\\NovaDesk.Input.";
 // Larger than any desktop, and far from overflowing anything.
 constexpr int32_t maxPixels=1<<20;
 

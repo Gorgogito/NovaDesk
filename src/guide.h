@@ -8,7 +8,7 @@ class QLabel;
 class QPushButton;
 class QTimer;
 
-namespace flux {
+namespace nova {
 // What the system must allow once before this computer can be shared. Only
 // macOS asks. Everywhere else nothing is missing.
 namespace SystemAccess {

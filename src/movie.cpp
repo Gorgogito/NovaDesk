@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <QtEndian>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int fps=10, samples=48000/fps, slice=4*samples;
 QByteArray le(quint32 n) {

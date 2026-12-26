@@ -18,7 +18,7 @@
 #include <functional>
 #include <random>
 #include <stdexcept>
-using namespace flux;
+using namespace nova;
 namespace {
 void verify(bool ok,const QString &message) {if (!ok) throw std::runtime_error(message.toStdString());}
 class Words final : public QSyntaxHighlighter {

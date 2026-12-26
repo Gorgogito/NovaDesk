@@ -5,7 +5,7 @@
 #include <QString>
 #include <QWidget>
 
-namespace flux {
+namespace nova {
 class Collaboration;
 class ViewingSession;
 
@@ -45,7 +45,7 @@ signals:
     void released(bool files);
     // Files were on their way out when that happened. Nothing over there takes
     // them any more, so the drag there has to end.
-    void withdrawn(const flux::Collaboration *from);
+    void withdrawn(const nova::Collaboration *from);
 private:
     FileDrag();
     void ask();

@@ -4,7 +4,7 @@
 
 class QLabel;
 class QPushButton;
-namespace flux {
+namespace nova {
 // The displays of the other computer as rectangles that can be dragged, with
 // the mouse, a finger or the arrow keys.
 class ArrangeBoard final : public QWidget {

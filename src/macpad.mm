@@ -9,7 +9,7 @@
 // PlayStation, Nintendo and MFi pads. macOS hands their input to the app in
 // front, which this one is while a viewer window is. The Home button stays
 // with macOS.
-namespace flux {
+namespace nova {
 namespace {
 // Controllers come and go on the main thread. The reader takes a copy.
 struct Known {

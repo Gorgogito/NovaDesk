@@ -193,21 +193,21 @@ def attribute(label, kind="string", required=False, unique="none", case=False, m
 
 
 def setting(condition, ident, what):
-    require(condition, f"Check {what} of OpenID Connect provider {ident} in FLUX_OIDC_PROVIDERS.")
+    require(condition, f"Check {what} of OpenID Connect provider {ident} in NOVA_OIDC_PROVIDERS.")
 
 
 def load(config, origin, legacy):
-    """Further issuers from the JSON file named by FLUX_OIDC_PROVIDERS, checked field by field."""
-    path = config.get("FLUX_OIDC_PROVIDERS", "")
+    """Further issuers from the JSON file named by NOVA_OIDC_PROVIDERS, checked field by field."""
+    path = config.get("NOVA_OIDC_PROVIDERS", "")
     if not path:
         return []
     try:
         data = Path(path).read_bytes()
         items = json.loads(data) if len(data) <= 65536 else None
     except (OSError, ValueError) as exc:
-        raise Error("FLUX_OIDC_PROVIDERS must name a readable JSON file.") from exc
-    require(isinstance(items, list) and 0 < len(items) <= 20, "List 1–20 providers in the FLUX_OIDC_PROVIDERS file.")
-    require(https(origin, True), "Set FLUX_PUBLIC_ORIGIN to the workspace's HTTPS origin for OpenID Connect.")
+        raise Error("NOVA_OIDC_PROVIDERS must name a readable JSON file.") from exc
+    require(isinstance(items, list) and 0 < len(items) <= 20, "List 1–20 providers in the NOVA_OIDC_PROVIDERS file.")
+    require(https(origin, True), "Set NOVA_PUBLIC_ORIGIN to the workspace's HTTPS origin for OpenID Connect.")
     found, issuers, domains = [], {legacy} - {""}, set()
     for item in items:
         require(isinstance(item, dict) and isinstance(item.get("id"), str) and SLUG.fullmatch(item["id"])
@@ -243,7 +243,7 @@ def load(config, origin, legacy):
         jit, scim = get("jit", False), get("scim", False)
         setting(type(jit) is bool and (not jit or names), ident, "jit, which needs email domains")
         setting(type(scim) is bool and (not scim or not (legacy or jit or mapping or any(p.scim for p in found))),
-                ident, "scim, which one provider without jit or groups may set when FLUX_OIDC_ISSUER is unset")
+                ident, "scim, which one provider without jit or groups may set when NOVA_OIDC_ISSUER is unset")
         issuers.add(item["issuer"])
         domains.update(names)
         found.append(SimpleNamespace(
@@ -259,16 +259,16 @@ class Identity:
     def __init__(self, ws, config, request=fetch):
         self.ws, self.request = ws, request
         self.pending, self.tickets, self.providers = {}, {}, {}
-        self.issuer = config.get("FLUX_OIDC_ISSUER", "")
-        self.scim = config.get("FLUX_SCIM_TOKEN", "")
-        self.origin = config.get("FLUX_PUBLIC_ORIGIN", "").rstrip("/")
-        self.client = config.get("FLUX_OIDC_CLIENT", "")
-        self.secret = config.get("FLUX_OIDC_SECRET", "")
+        self.issuer = config.get("NOVA_OIDC_ISSUER", "")
+        self.scim = config.get("NOVA_SCIM_TOKEN", "")
+        self.origin = config.get("NOVA_PUBLIC_ORIGIN", "").rstrip("/")
+        self.client = config.get("NOVA_OIDC_CLIENT", "")
+        self.secret = config.get("NOVA_OIDC_SECRET", "")
         if self.issuer:
             require(https(self.issuer) and https(self.origin, True) and self.client and self.secret,
                     "Check the OIDC issuer, origin and client credentials.")
             self.redirect = self.origin + "/sso/callback"
-            self.auth, self.token, self.jwks = [config.get("FLUX_OIDC_" + k, "") for k in ("AUTHORIZE","TOKEN","JWKS")]
+            self.auth, self.token, self.jwks = [config.get("NOVA_OIDC_" + k, "") for k in ("AUTHORIZE","TOKEN","JWKS")]
             require(all(https(url) for url in (self.auth, self.token, self.jwks)), "Set HTTPS OIDC endpoints.")
             self.providers["default"] = SimpleNamespace(
                 id="default", name="Single sign-on", issuer=self.issuer, client=self.client, secret=self.secret,
@@ -280,12 +280,12 @@ class Identity:
             self.providers[provider.id] = provider
             if provider.scim:
                 self.issuer = provider.issuer
-        # SCIM provisions the accounts of exactly one issuer: FLUX_OIDC_ISSUER or the listed provider marked scim.
+        # SCIM provisions the accounts of exactly one issuer: NOVA_OIDC_ISSUER or the listed provider marked scim.
         if self.scim:
             require(re.fullmatch(r"[\w-]{43,128}", self.scim, flags=re.ASCII) and self.issuer,
                     "SCIM requires an issuer and an independent provisioning token.")
-        self.groups = config.get("FLUX_SCIM_GROUPS", "0") == "1"
-        require(not self.groups or self.scim, "FLUX_SCIM_GROUPS needs FLUX_SCIM_TOKEN.")
+        self.groups = config.get("NOVA_SCIM_GROUPS", "0") == "1"
+        require(not self.groups or self.scim, "NOVA_SCIM_GROUPS needs NOVA_SCIM_TOKEN.")
 
     def clear(self, uid):
         self.tickets = {k:v for k,v in self.tickets.items() if v[0] != uid}
@@ -338,7 +338,7 @@ class Identity:
         form = ("<form method=get action='/sso/start'><label for=email>Work email</label> <input id=email name=email"
                 " type=email maxlength=254 required autocomplete=email> <button>Continue</button></form>"
                 if any(p.domains for p in self.providers.values()) else "")
-        page = ("<!doctype html><meta charset=utf-8><title>FluxDesk sign-in</title><main><h1>FluxDesk</h1>"
+        page = ("<!doctype html><meta charset=utf-8><title>NovaDesk sign-in</title><main><h1>NovaDesk</h1>"
                 + (f"<p role=status>{html.escape(notice)}</p>" if notice else "") + form
                 + "<p>Choose how your organization signs in.</p><ul>"
                 + "".join(f"<li><a href='{href}'>{html.escape(name)}</a></li>" for href, name in links) + "</ul></main>")
@@ -379,7 +379,7 @@ class Identity:
             provider, = self.providers.values()
         else:
             return self.chooser()
-        cookie = "__Host-FluxLogin"
+        cookie = "__Host-NovaLogin"
         state, session, nonce, verifier = [secrets.token_urlsafe(32) for _ in range(4)]
         now, client = int(self.ws.clock()), env.get("REMOTE_ADDR") or "unknown"
         with self.ws.lock:
@@ -394,7 +394,7 @@ class Identity:
                      ("Set-Cookie", cookie + "=" + session + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=300")], b""
 
     def callback(self, provider, env):
-        cookie = "__Host-FluxLogin"
+        cookie = "__Host-NovaLogin"
         suffix = "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="
         now = int(self.ws.clock())
         try:
@@ -426,8 +426,8 @@ class Identity:
                 self.ws.log(member[0], "verified SSO", "browser" + ("" if provider.id == "default" else " · " + provider.id))
         if isinstance(member, Error):
             raise member
-        page = ("<!doctype html><meta charset=utf-8><title>FluxDesk sign-in</title>"
-                "<main><h1>FluxDesk</h1><p>Verified as <strong>" + html.escape(member[1]) +
+        page = ("<!doctype html><meta charset=utf-8><title>NovaDesk sign-in</title>"
+                "<main><h1>NovaDesk</h1><p>Verified as <strong>" + html.escape(member[1]) +
                 "</strong>. Paste this single-use key into the workspace key field within 90 seconds.</p>"
                 "<input readonly size=46 aria-label='Single-use key' value='" + key + "'>"
                 "<p>Never share this key. Close this tab after signing in.</p></main>")

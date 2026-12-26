@@ -58,8 +58,8 @@ class Saml(unittest.TestCase):
         folder = pathlib.Path(temp.name)
         self.db = folder / "test.sqlite"
         (folder / "idp.pem").write_bytes(self.cert)
-        self.config = dict(FLUX_PUBLIC_ORIGIN="https://desk.test", FLUX_SAML_IDP_ENTITY=IDP,
-                           FLUX_SAML_IDP_SSO_URL=SSO, FLUX_SAML_IDP_CERT=str(folder / "idp.pem"))
+        self.config = dict(NOVA_PUBLIC_ORIGIN="https://desk.test", NOVA_SAML_IDP_ENTITY=IDP,
+                           NOVA_SAML_IDP_SSO_URL=SSO, NOVA_SAML_IDP_CERT=str(folder / "idp.pem"))
         self.ws = self.workspace(self.config)
         self.master = self.ws.initialize("Studio", "Owner")
         self.owner = self.ws.call(self.master, "login", {})["session"]
@@ -137,7 +137,7 @@ class Saml(unittest.TestCase):
         self.assertEqual(metadata.get("entityID"), SP)
         self.assertEqual(metadata.find(".//{*}AssertionConsumerService").get("Location"), ACS)
         request, cookie = self.start()
-        self.assertTrue(cookie.startswith("__Host-FluxSAML="))
+        self.assertTrue(cookie.startswith("__Host-NovaSAML="))
         self.assertEqual((request.get("Destination"), request.get("AssertionConsumerServiceURL")), (SSO, ACS))
         self.assertEqual(request.find("{*}Issuer").text, SP)
         self.assertIn(request.get("ID"), self.ws.saml.pending)
@@ -202,7 +202,7 @@ class Saml(unittest.TestCase):
         # Cookie and request binding.
         document = self.sign(xml)
         self.assertEqual(self.post(document, "")[0], 401)
-        self.assertEqual(self.post(document, "__Host-FluxSAML=" + "x" * 43)[0], 401)
+        self.assertEqual(self.post(document, "__Host-NovaSAML=" + "x" * 43)[0], 401)
         other_request, other_cookie = self.start()
         self.assertEqual(self.post(document, other_cookie)[0], 401)
         self.assertEqual(self.post(document, cookie)[0], 200)
@@ -211,7 +211,7 @@ class Saml(unittest.TestCase):
         self.assertEqual(status, 415)
 
     def test_just_in_time_accounts(self):
-        self.ws = self.workspace(dict(self.config, FLUX_SAML_JIT="1", FLUX_SAML_DOMAINS="corp.test", FLUX_SEATS="3"))
+        self.ws = self.workspace(dict(self.config, NOVA_SAML_JIT="1", NOVA_SAML_DOMAINS="corp.test", NOVA_SEATS="3"))
         self.owner = self.ws.call(self.master, "login", {})["session"]
         self.ws.db.execute("INSERT INTO org_domains(name,token,verified,added) VALUES ('corp.test','t',1,0)")
         self.ws.db.commit()
@@ -231,13 +231,13 @@ class Saml(unittest.TestCase):
 
     def test_domain_ownership(self):
         # Each email domain belongs to one provider. SAML creates and signs in accounts only in the domains it lists.
-        listed = [dict(id="partner", issuer="https://partner.test/oidc", client="flux", secretEnv="PARTNER_SECRET",
+        listed = [dict(id="partner", issuer="https://partner.test/oidc", client="nova", secretEnv="PARTNER_SECRET",
                        authorize="https://partner.test/auth", token="https://partner.test/token",
                        jwks="https://partner.test/jwks", domains=["partner.test"], jit=True)]
         providers = self.db.parent / "providers.json"
         providers.write_text(json.dumps(listed))
-        config = dict(self.config, FLUX_SAML_JIT="1", FLUX_SAML_DOMAINS="corp.test,corp-mail.test",
-                      FLUX_OIDC_PROVIDERS=str(providers), PARTNER_SECRET="partner-secret")
+        config = dict(self.config, NOVA_SAML_JIT="1", NOVA_SAML_DOMAINS="corp.test,corp-mail.test",
+                      NOVA_OIDC_PROVIDERS=str(providers), PARTNER_SECRET="partner-secret")
         self.ws = self.workspace(config)
         self.ws.db.executemany("INSERT INTO org_domains(name,token,verified,added) VALUES (?,'t',1,0)",
                                [("corp.test",), ("partner.test",), ("other.test",)])
@@ -258,13 +258,13 @@ class Saml(unittest.TestCase):
         self.assertEqual(self.attempt(name_id="ann-1", assertion_id="_a4", email="ann@corp.test")[0], 200)
         listed[0]["domains"].append("corp.test")
         providers.write_text(json.dumps(listed))
-        self.ws = self.workspace(dict(config, FLUX_SAML_DOMAINS="corp-mail.test"))
+        self.ws = self.workspace(dict(config, NOVA_SAML_DOMAINS="corp-mail.test"))
         for n, email in enumerate(("ann@corp.test", "ann@partner.test")):
             self.assertEqual(self.attempt(name_id="ann-1", assertion_id=f"_a{n + 5}", email=email), (403, None), email)
         self.assertEqual(count(), members + 1)
         # A member that the owner linked does not depend on the email attribute.
         self.assertEqual(self.attempt(assertion_id="_a7", email="bob@partner.test")[0], 200)
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(config, FLUX_SAML_DOMAINS="corp.test,partner.test"))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(config, NOVA_SAML_DOMAINS="corp.test,partner.test"))
 
     def test_linking_rules(self):
         user = self.ws.call(self.owner, "issue", dict(name="Cy", role="member", team="Audio", days=0))
@@ -278,10 +278,10 @@ class Saml(unittest.TestCase):
         self.assertEqual(self.attempt()[0], 403)
 
     def test_configuration(self):
-        for bad in (dict(FLUX_PUBLIC_ORIGIN="http://desk.test"), dict(FLUX_SAML_IDP_SSO_URL="http://idp.test/sso"),
-                    dict(FLUX_SAML_IDP_CERT="/missing.pem"), dict(FLUX_SAML_IDP_SSO_URL="https://idp.test/sso#x"),
-                    dict(FLUX_SAML_JIT="1"), dict(FLUX_SAML_DOMAINS="Corp.test"),
-                    dict(FLUX_SAML_DOMAINS="corp.test,not a domain")):
+        for bad in (dict(NOVA_PUBLIC_ORIGIN="http://desk.test"), dict(NOVA_SAML_IDP_SSO_URL="http://idp.test/sso"),
+                    dict(NOVA_SAML_IDP_CERT="/missing.pem"), dict(NOVA_SAML_IDP_SSO_URL="https://idp.test/sso#x"),
+                    dict(NOVA_SAML_JIT="1"), dict(NOVA_SAML_DOMAINS="Corp.test"),
+                    dict(NOVA_SAML_DOMAINS="corp.test,not a domain")):
             self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, **bad))
         plain = Workspace(":memory:", config={})
         self.addCleanup(plain.db.close)

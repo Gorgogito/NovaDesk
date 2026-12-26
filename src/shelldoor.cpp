@@ -16,7 +16,7 @@ void *fx_door_open(quint16 port,const uint8_t *seed,const uint8_t *peers,size_t 
 void fx_door_allow(const void *,const uint8_t *peers,size_t size,quint16 server);
 void fx_door_close(void *);
 }
-namespace flux {
+namespace nova {
 namespace {
 const uint8_t *bytes(const QByteArray &data) {return reinterpret_cast<const uint8_t *>(data.constData());}
 }

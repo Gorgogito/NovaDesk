@@ -7,7 +7,7 @@
 #include <atomic>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // Which saved computers would accept a connection right now. Each check is a
 // short dial with the saved identity that the other side turns away before it
 // becomes a session, so nobody there is disturbed.

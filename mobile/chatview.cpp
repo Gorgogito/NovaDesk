@@ -13,7 +13,7 @@
 #include <QtMath>
 #include <memory>
 
-namespace flux {
+namespace nova {
 class ChatView::Bubble final : public QWidget {
 public:
     const QString text;

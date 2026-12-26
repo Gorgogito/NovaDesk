@@ -34,7 +34,7 @@ UNSPECIFIED = "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
 BEARER = "urn:oasis:names:tc:SAML:2.0:cm:bearer"
 SUCCESS = "urn:oasis:names:tc:SAML:2.0:status:Success"
 POST = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
-COOKIE = "__Host-FluxSAML"
+COOKIE = "__Host-NovaSAML"
 FAILED = "Identity verification failed. Start again."
 EXPIRED = "Invalid or expired browser sign-in. Start again."
 SKEW = 120
@@ -69,35 +69,35 @@ def text_of(element):
 
 class Settings:
     def __init__(self, config):
-        self.entity_id = config.get("FLUX_SAML_IDP_ENTITY", "")
+        self.entity_id = config.get("NOVA_SAML_IDP_ENTITY", "")
         self.enabled = bool(self.entity_id)
         self.pending, self.seen = {}, {}
         if not self.enabled:
             return
-        origin = config.get("FLUX_PUBLIC_ORIGIN", "").rstrip("/")
-        require(https(origin, True), "Set FLUX_PUBLIC_ORIGIN to the workspace's HTTPS origin for SAML.")
-        self.sso = config.get("FLUX_SAML_IDP_SSO_URL", "")
+        origin = config.get("NOVA_PUBLIC_ORIGIN", "").rstrip("/")
+        require(https(origin, True), "Set NOVA_PUBLIC_ORIGIN to the workspace's HTTPS origin for SAML.")
+        self.sso = config.get("NOVA_SAML_IDP_SSO_URL", "")
         u = urlsplit(self.sso)
         # Some providers identify the tenant in the query, so only the fragment and credentials are refused.
         require(u.scheme == "https" and u.hostname and not u.username and not u.password and not u.fragment
-                and all(32 < ord(c) < 127 for c in self.sso), "Set FLUX_SAML_IDP_SSO_URL to an HTTPS sign-in URL.")
+                and all(32 < ord(c) < 127 for c in self.sso), "Set NOVA_SAML_IDP_SSO_URL to an HTTPS sign-in URL.")
         require(len(self.entity_id) <= 1024 and all(32 < ord(c) < 127 for c in self.entity_id),
-                "Set FLUX_SAML_IDP_ENTITY to the provider's entity ID.")
+                "Set NOVA_SAML_IDP_ENTITY to the provider's entity ID.")
         try:
-            self.cert = Path(config.get("FLUX_SAML_IDP_CERT", "")).read_text(encoding="ascii")
+            self.cert = Path(config.get("NOVA_SAML_IDP_CERT", "")).read_text(encoding="ascii")
         except (OSError, UnicodeError) as exc:
-            raise Error("Set FLUX_SAML_IDP_CERT to the provider's PEM signing certificate.") from exc
+            raise Error("Set NOVA_SAML_IDP_CERT to the provider's PEM signing certificate.") from exc
         require(self.cert.count("-----BEGIN CERTIFICATE-----") == 1 and len(self.cert) < 65536,
-                "FLUX_SAML_IDP_CERT must contain exactly one PEM certificate.")
+                "NOVA_SAML_IDP_CERT must contain exactly one PEM certificate.")
         self.sp, self.acs = origin + "/saml/metadata", origin + "/saml/acs"
-        nameid = config.get("FLUX_SAML_NAMEID_FORMAT", "")
+        nameid = config.get("NOVA_SAML_NAMEID_FORMAT", "")
         self.formats = {PERSISTENT} | ({nameid} if nameid else set())
-        self.jit = config.get("FLUX_SAML_JIT", "0") == "1"
-        self.domains = frozenset(d.strip() for d in config.get("FLUX_SAML_DOMAINS", "").split(",") if d.strip())
+        self.jit = config.get("NOVA_SAML_JIT", "0") == "1"
+        self.domains = frozenset(d.strip() for d in config.get("NOVA_SAML_DOMAINS", "").split(",") if d.strip())
         require(len(self.domains) <= 50 and all(accounts.DOMAIN.fullmatch(d) for d in self.domains),
-                "Set FLUX_SAML_DOMAINS to up to 50 lowercase email domains, separated by commas.")
-        require(self.domains or not self.jit, "FLUX_SAML_JIT needs FLUX_SAML_DOMAINS.")
-        self.email = config.get("FLUX_SAML_EMAIL_ATTRIBUTE", "email")
+                "Set NOVA_SAML_DOMAINS to up to 50 lowercase email domains, separated by commas.")
+        require(self.domains or not self.jit, "NOVA_SAML_JIT needs NOVA_SAML_DOMAINS.")
+        self.email = config.get("NOVA_SAML_EMAIL_ATTRIBUTE", "email")
 
     def metadata(self):
         return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -265,8 +265,8 @@ def acs(ws, env):
         uid, name = account(ws, s, claims, now)
         key = accounts.issue_key(ws, uid, now)
         ws.log(uid, "verified SAML", "browser")
-    page = ("<!doctype html><meta charset=utf-8><title>FluxDesk sign-in</title>"
-            "<main><h1>FluxDesk</h1><p>Verified as <strong>" + html.escape(name) +
+    page = ("<!doctype html><meta charset=utf-8><title>NovaDesk sign-in</title>"
+            "<main><h1>NovaDesk</h1><p>Verified as <strong>" + html.escape(name) +
             "</strong>. Paste this single-use key into the workspace key field within 90 seconds.</p>"
             "<input readonly size=46 aria-label='Single-use key' value='" + key + "'>"
             "<p>Never share this key. Close this tab after signing in.</p></main>")

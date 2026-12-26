@@ -25,7 +25,7 @@ __pycache__/
 *.sqlite*
 *.db
 *.db-*
-*.fluxpart
+*.novapart
 .env
 .env.*
 !.env.example

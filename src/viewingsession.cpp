@@ -1,6 +1,6 @@
 #include "viewingsession.h"
 #include "saveddevices.h"
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
 #include "screenmap.h"
 #endif
 #include "language.h"
@@ -18,7 +18,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 
-namespace flux {
+namespace nova {
 ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
     : QObject(parent),transport(link),route(std::move(path)) {
     tools=std::make_unique<Collaboration>(link,false);
@@ -86,7 +86,7 @@ ViewingSession::ViewingSession(Link *link,QString path,QObject *parent)
             qCWarning(lcInput)<<(why==Link::Uncovered::Lost?"Privacy mode ended on the other computer. Its displays can be seen there again.":
                                  "Privacy mode did not start on the other computer. Its displays can be seen there.");
         if (why==Link::Uncovered::Unavailable) tell(config.keyboardHost==KeyboardHost::Apple
-            ? tr("Privacy mode did not start. People there can see the screen. That Mac must allow FluxDesk under Accessibility and Screen Recording.")
+            ? tr("Privacy mode did not start. People there can see the screen. That Mac must allow NovaDesk under Accessibility and Screen Recording.")
             : tr("Privacy mode did not start. People there can see the screen. Set it up again under Settings, Startup and sign-in on that computer."));
         else if (why==Link::Uncovered::Lost) tell(tr("Privacy mode has ended. People there can see the screen."));
         else if (was && why==Link::Uncovered::Asked) tell(tr("Privacy mode is off. People there can see the screen."));
@@ -257,7 +257,7 @@ void ViewingSession::placeNew(Viewer *w) {
         QTimer::singleShot(0,this,&ViewingSession::askOwed);
         if (!picked) return w->restore(place);
     }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // One display fills a phone, so the new one takes the place of the last.
     screenTarget=nullptr;screenOrigin=nullptr;
     const auto all=windows();
@@ -277,7 +277,7 @@ void ViewingSession::placeNew(Viewer *w) {
 }
 void ViewingSession::start(const Config &cfg,int id,QScreen *destination) {
     number=id;control=cfg.control;begun=micros();
-    tools->setWindowTitle(tr("FluxDesk · Session %1 tools").arg(number));
+    tools->setWindowTitle(tr("NovaDesk · Session %1 tools").arg(number));
     QList<Viewer *> windows;
     config=cfg;
     views.resize(cfg.screens.size());
@@ -285,7 +285,7 @@ void ViewingSession::start(const Config &cfg,int id,QScreen *destination) {
     if (windows.size()>1) Viewer::arrange(windows,windows.first(),destination?Viewer::Tile:Viewer::Spread,0,destination);
     else if (destination) windows.first()->moveToMonitor(destination);
     else windows.first()->show();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     ScreenMap::here().add(this);
 #endif
     focus();
@@ -330,7 +330,7 @@ Viewer *ViewingSession::addView(int i) {
     connect(tools.get(),&Collaboration::available,w,[w](bool on){if (!on) w->setInk(0);});
     connect(w,&Viewer::sessionsRequested,this,[this,w](QMenu *menu){
         if (tools->enabled()) {
-#ifndef FLUX_MOBILE // There the session menu itself has them.
+#ifndef NOVA_MOBILE // There the session menu itself has them.
             menu->addAction(tr("Session tools"),tools.get(),&Collaboration::present)->setObjectName("sessionTools");
 #endif
             if (tools->canBrowseFiles()) menu->addAction(tr("Browse shared files"),tools.get(),&Collaboration::browseFiles);
@@ -555,11 +555,11 @@ void ViewingSession::focus() {
         if (!target || target->isHidden()) target=v;
         if (v->isMinimized()) v->setWindowState(v->windowState() & ~Qt::WindowMinimized);
         v->raise();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         ScreenMap::here().raised(v);
 #endif
     }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // The one in front went away, and the others were hidden behind it.
     if (!target || target->isHidden()) {
         for (auto &v:views) if (v) {target=v;break;}

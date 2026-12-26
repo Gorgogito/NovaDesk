@@ -19,7 +19,7 @@ class QComboBox;
 class QCheckBox;
 class QVBoxLayout;
 
-namespace flux {
+namespace nova {
 class BoardCanvas;
 class CameraPane;
 class DragCatcher;

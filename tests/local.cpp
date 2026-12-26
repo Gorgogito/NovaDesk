@@ -57,7 +57,7 @@
 #include <windows.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 void settle() {
@@ -86,7 +86,7 @@ void encoding() {
     check(!attack.html.contains("<img") && attack.text=="<img src=bad>","foreign markup");
     for (const auto &bad:{QByteArray("\xff" "F[[100,\"run\"]]"),QByteArray("\xff" "Fbad"),QByteArray("a\0b",3),QByteArray(16385,'x')})
         check(ClipboardText::decode(bad).text.isEmpty(),"bad clipboard accepted");
-    for (auto text:{QString("flux://auto/abc"),QString(43,'x'),QString("/watch#secret")}) {
+    for (auto text:{QString("nova://auto/abc"),QString(43,'x'),QString("/watch#secret")}) {
         source.setText(text);
         check(ClipboardText::encode(&source,false,true).isEmpty(),"secret auto-sent");
     }
@@ -95,7 +95,7 @@ void encoding() {
 }
 void inputOwnership() {
     QList<Input> output;
-    auto group=std::make_shared<SharedInput>([&](const flux::Display &,Input e){output.append(e);});
+    auto group=std::make_shared<SharedInput>([&](const nova::Display &,Input e){output.append(e);});
     auto a=group->participant(),b=group->participant();
     // The last one to act on a display uses it. What the one before held is let go.
     a({},{Action::Down,7,8,1});b({},{Action::Down,9,12,1});
@@ -126,9 +126,9 @@ void inputOwnership() {
 // acted there last. There is one pointer and one keyboard focus for them all.
 void displayUsers() {
     QList<std::pair<QString,Input>> output;
-    auto group=std::make_shared<SharedInput>([&](const flux::Display &d,Input e){output.append({d.id,e});});
+    auto group=std::make_shared<SharedInput>([&](const nova::Display &d,Input e){output.append({d.id,e});});
     auto a=group->participant(),b=group->participant();
-    const flux::Display one{"one","One"},two{"two","Two"};
+    const nova::Display one{"one","One"},two{"two","Two"};
     const auto sent=[&](Action action,const QString &on){
         return !output.isEmpty() && output.last().first==on && output.last().second.action==action;
     };
@@ -173,9 +173,9 @@ void displayUsers() {
 // nothing over. What the host cannot press takes nothing over either.
 void displayFocus() {
     QList<std::pair<QString,Input>> output;
-    auto group=std::make_shared<SharedInput>([&](const flux::Display &d,Input e){output.append({d.id,e});});
+    auto group=std::make_shared<SharedInput>([&](const nova::Display &d,Input e){output.append({d.id,e});});
     auto a=group->participant(),b=group->participant();
-    const flux::Display one{"one","One"},two{"two","Two"};
+    const nova::Display one{"one","One"},two{"two","Two"};
     const auto typed=[&](char c,const QString &on){
         return std::any_of(output.begin(),output.end(),[&](const auto &o){
             return o.first==on && o.second.action==Action::Text && o.second.code==c;
@@ -255,7 +255,7 @@ void viewerScaling() {
 }
 // Sharing builds the Viewers panel. Reading the empty team directory there
 // once added a key to it, so the host looked signed in to a team and stopped
-// listening for allowed devices until FluxDesk was restarted.
+// listening for allowed devices until NovaDesk was restarted.
 void personalStaysPersonal() {
     Team team(nullptr,QString());
     check(!team.signedIn() && !team.managed(),"Personal mode expected");
@@ -264,7 +264,7 @@ void personalStaysPersonal() {
     check(!team.signedIn() && team.directory().isEmpty(),"sharing turned a Personal session into a team");
     // Opening Viewers remotely pauses input. It must come back by itself.
     int inputs=0;
-    auto controls=std::make_shared<SharedInput>([&](const flux::Display &,Input e){inputs+=e.action==Action::Move;});
+    auto controls=std::make_shared<SharedInput>([&](const nova::Display &,Input e){inputs+=e.action==Action::Move;});
     auto remote=controls->participant();
     Participants room(&team,cfg,QHostAddress::LocalHost,0,nullptr,&capture,controls);
     room.findChild<QTimer *>("unattended")->setInterval(300);
@@ -375,7 +375,7 @@ void savedAccess() {
 // One side is an earlier version, which knows a single extra screen. See
 // tests/abilities.cpp for several at once.
 void virtualScreens(bool quic,bool oldHost) {
-    flux::Display a{"a","Primary",{0,0,640,480},{640,480}},b{"b","Second",{640,0,640,480},{640,480}};
+    nova::Display a{"a","Primary",{0,0,640,480},{640,480}},b{"b","Second",{640,0,640,480},{640,480}};
     a.hardwareId="panel1";
     auto replacement=a;replacement.hardwareId="panel2";
     check(displaysIntact({a},{a,b}) && displaysIntact({a},{a}) && !displaysIntact({a},{replacement,b}) &&
@@ -385,7 +385,7 @@ void virtualScreens(bool quic,bool oldHost) {
         struct Pattern final : Capture {
             QImage image{320,180,QImage::Format_RGB32};
             bool bad;
-            explicit Pattern(const flux::Display &d):bad(d.id=="bad") {
+            explicit Pattern(const nova::Display &d):bad(d.id=="bad") {
                 image.fill(d.virtualScreen ? Qt::green : Qt::red);
             }
             bool acquire(int) override {
@@ -398,8 +398,8 @@ void virtualScreens(bool quic,bool oldHost) {
         int prompts=0,original=0,extra=0,removed=0,inputs=0;
         bool done=false,warned=false,hostAdd=false,hostRemove=false;
         std::atomic_int created=0,released=0;
-        Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>(d);},
-            {},[&](const flux::Display &d,Input e){if (e.action==Action::Move && d.virtualScreen) ++inputs;});
+        Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>(d);},
+            {},[&](const nova::Display &d,Input e){if (e.action==Action::Move && d.virtualScreen) ++inputs;});
         Link viewer;
         (oldHost?host:viewer).limitAbilities(0);
         ViewingSession session(&viewer,"Local",nullptr);
@@ -419,7 +419,7 @@ void virtualScreens(bool quic,bool oldHost) {
                 for (int i=0;i<500 && !cancelled->load();++i) QThread::msleep(2);
             }
             if (scenario==Unavailable) return VirtualScreen::failed("No adapter");
-            flux::Display screen{scenario==BadCapture?"bad":"new","Virtual screen",
+            nova::Display screen{scenario==BadCapture?"bad":"new","Virtual screen",
                            {scenario==Overlap?0:320,0,320,180},{320,180}};
             return VirtualScreen{screen,lease,{}};
         });
@@ -638,10 +638,10 @@ void recentPresence() {
 }
 // Opt-in, over a relay with direct UDP off. Fresh identities and no session.
 void presenceOverRelay() {
-    check(qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") || qgetenv("FLUXDESK_PUBLIC_RELAYS")=="1",
-          "supply a private relay or set FLUXDESK_PUBLIC_RELAYS=1");
-    qputenv("FLUXDESK_RELAY_ONLY","1");
-    const auto relays=qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")?RelayAccess::Configured:RelayAccess::Automatic;
+    check(qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") || qgetenv("NOVADESK_PUBLIC_RELAYS")=="1",
+          "supply a private relay or set NOVADESK_PUBLIC_RELAYS=1");
+    qputenv("NOVADESK_RELAY_ONLY","1");
+    const auto relays=qEnvironmentVariableIsSet("NOVADESK_RELAY_URL")?RelayAccess::Configured:RelayAccess::Automatic;
     const auto random=[]{
         QByteArray value(32,0);
         for (auto &c:value) c=char(QRandomGenerator::system()->generate());
@@ -666,7 +666,7 @@ void presenceOverRelay() {
     check(ask(Link::Answer::None,"Closed"),"a closed computer answered over a relay");
 }
 void savedPath() {
-    qunsetenv("FLUXDESK_RELAY_URL");qunsetenv("FLUXDESK_RELAY_ONLY");qunsetenv("FLUXDESK_PUBLIC_RELAYS");
+    qunsetenv("NOVADESK_RELAY_URL");qunsetenv("NOVADESK_RELAY_ONLY");qunsetenv("NOVADESK_PUBLIC_RELAYS");
     const auto secret=[]{
         QByteArray value(32,0);
         for (auto &c:value) c=char(QRandomGenerator::system()->generate());
@@ -693,8 +693,8 @@ void savedPath() {
     } pattern;
     initial.mode=Mode::Weave;
     const auto original=Encoder(pattern.frame.size(),initial).encode(pattern).data.size();
-    Link host([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
-              {},[](const flux::Display &,Input){}),client;
+    Link host([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
+              {},[](const nova::Display &,Input){}),client;
     Collaboration sender(&client,false),receiver(&host,true);
     auto *upload=sender.findChild<FileTransfer *>("files"),*download=receiver.findChild<FileTransfer *>("files");
     QEventLoop loop;
@@ -920,7 +920,7 @@ void put(const QString &path,const QByteArray &data) {
 // with no window, prompt or click on either computer.
 void automaticSave() {
     QTemporaryDir dir;
-    const QDir from(dir.filePath("from")),to(dir.filePath("Downloads/FluxDesk"));
+    const QDir from(dir.filePath("from")),to(dir.filePath("Downloads/NovaDesk"));
     const auto large=sampleFile(3*1024*1024+17);
     put(from.filePath("report.txt"),"first");
     put(from.filePath("large.bin"),large);
@@ -1057,7 +1057,7 @@ void dropPlaces() {
     arrives("saved/note (2).txt","note","view-only drop");
     check(asked.isNull() && !QFile::exists(dir.filePath("Desktop/note (1).txt")),"view-only viewer chose a folder");
     for (auto name:{"Desktop","Projects","saved"})
-        check(QDir(dir.filePath(name)).entryList({".fluxdesk*"},QDir::AllEntries|QDir::Hidden).isEmpty(),"temporary file left behind");
+        check(QDir(dir.filePath(name)).entryList({".novadesk*"},QDir::AllEntries|QDir::Hidden).isEmpty(),"temporary file left behind");
 #ifdef Q_OS_WIN
     check(!(GetFileAttributesW(QDir::toNativeSeparators(dir.filePath("Desktop/note.txt")).toStdWString().c_str())&FILE_ATTRIBUTE_HIDDEN) &&
           !(GetFileAttributesW(QDir::toNativeSeparators(dir.filePath("Desktop/Album")).toStdWString().c_str())&FILE_ATTRIBUTE_HIDDEN),"saved file is hidden");
@@ -1083,7 +1083,7 @@ HWND openExplorer(const QString &path) {
 // Opt-in. Opens an Explorer window and asks what is under many points of it.
 void realFolders() {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    QTemporaryDir dir(QDir::temp().filePath("FluxDrop-XXXXXX"));
+    QTemporaryDir dir(QDir::temp().filePath("NovaDrop-XXXXXX"));
     const auto home=QFileInfo(dir.path()).canonicalFilePath();
     for (auto name:{"Inner","Other"}) QDir(home).mkdir(name);
     put(home+"/file.txt","x");
@@ -1883,7 +1883,7 @@ int main(int argc,char **argv) {
 #endif
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("LocalTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("LocalTest");
     try {
         const auto args=app.arguments();
         if (const auto i=args.indexOf("--reconnect-host");i>0) return reconnectHost(args.value(i+1),args.value(i+2));

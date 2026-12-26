@@ -4,7 +4,7 @@
 #include "presence.h"
 #include <QTimer>
 
-namespace flux {
+namespace nova {
 // The screen of a computer as it was last seen, or the mark until then.
 class ScreenView final : public QWidget {
     Q_OBJECT

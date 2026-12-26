@@ -3,7 +3,7 @@
 #include <QDataStream>
 #include <QtEndian>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int largest=1024*1024;
 QDataStream &operator<<(QDataStream &out,const Display &d) {

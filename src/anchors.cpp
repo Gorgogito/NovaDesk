@@ -3,7 +3,7 @@
 #include <array>
 #include <cmath>
 
-namespace flux {
+namespace nova {
 namespace {
 using State=AnchorTracker::State;
 constexpr int levels=4;             // 480 × 270 down to 60 × 34

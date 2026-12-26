@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace flux {
+namespace nova {
 namespace {
 const QRgb *row(const QImage &image,int y) {return reinterpret_cast<const QRgb *>(image.constScanLine(y));}
 bool close(QRgb a,QRgb b,int limit) {

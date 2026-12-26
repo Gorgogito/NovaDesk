@@ -6,8 +6,8 @@ class QWidget;
 // Opening at sign-in, on by default. Each launch adds or repairs the entry
 // that starts this copy when the person signs in, unless they turned it off
 // here or in the system's own startup settings. That start carries
-// `background`, so FluxDesk waits in the tray for allowed devices.
-namespace flux::Startup {
+// `background`, so NovaDesk waits in the tray for allowed devices.
+namespace nova::Startup {
 inline constexpr char background[]="--background";
 // Whether the entry starts this copy, and the system lets it.
 bool enabled();

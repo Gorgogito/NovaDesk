@@ -1,9 +1,9 @@
-// Administrator access for one session: FluxScreen <pid> <token> input.
+// Administrator access for one session: NovaScreen <pid> <token> input.
 // Windows starts this at high integrity after its own prompt, so that what it
 // injects also reaches programs that run as administrator. It serves one pipe
-// that only the account of that FluxDesk process may open, takes input only
+// that only the account of that NovaDesk process may open, takes input only
 // from exactly that process once it proved the token, and ends with it, with
-// the pipe, or at the first message FluxDesk would never send. Windows
+// the pipe, or at the first message NovaDesk would never send. Windows
 // prompts on the secure desktop stay out of reach.
 #include <windows.h>
 #include <sddl.h>
@@ -50,7 +50,7 @@ std::wstring folder(HANDLE process) {
     const auto slash=file.rfind(L'\\');
     return slash==std::wstring::npos?std::wstring():file.substr(0,slash);
 }
-// One read or write that gives up after `ms`, or once that FluxDesk ends.
+// One read or write that gives up after `ms`, or once that NovaDesk ends.
 bool transfer(HANDLE pipe,HANDLE event,HANDLE parent,bool reading,void *data,DWORD size,DWORD &done,DWORD ms) {
     OVERLAPPED o{};o.hEvent=event;
     done=0;
@@ -107,7 +107,7 @@ void play(const S::Record *records,size_t count,Pen &pen) {
     if (n) SendInput(n,batch,sizeof(INPUT));
 }
 int serve(HANDLE pipe,HANDLE event,HANDLE parent,DWORD pid,const std::wstring &token) {
-    // FluxDesk connects moments after Windows started this.
+    // NovaDesk connects moments after Windows started this.
     OVERLAPPED o{};o.hEvent=event;
     DWORD done=0;
     bool connected=ConnectNamedPipe(pipe,&o)!=FALSE;
@@ -118,7 +118,7 @@ int serve(HANDLE pipe,HANDLE event,HANDLE parent,DWORD pid,const std::wstring &t
         if (!connected) {CancelIoEx(pipe,&o);GetOverlappedResult(pipe,&o,&done,TRUE);}
     }
     // Exactly the process that asked, which also knows the token. Anyone else
-    // ends this, and FluxDesk would have to ask again.
+    // ends this, and NovaDesk would have to ask again.
     ULONG client=0;
     char hello[S::tokenChars+1]{};
     if (!connected || !GetNamedPipeClientProcessId(pipe,&client) || client!=pid ||
@@ -144,14 +144,14 @@ int serve(HANDLE pipe,HANDLE event,HANDLE parent,DWORD pid,const std::wstring &t
 }
 
 int injectInput(unsigned long pid,const std::wstring &token) {
-    // Pens arrive in the pixels FluxDesk sees, which knows each display's scale.
+    // Pens arrive in the pixels NovaDesk sees, which knows each display's scale.
     using Aware=BOOL(WINAPI *)(DPI_AWARENESS_CONTEXT);
     if (const auto user=GetModuleHandleW(L"user32.dll"))
         if (const auto aware=reinterpret_cast<Aware>(GetProcAddress(user,"SetProcessDpiAwarenessContext")))
             aware(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     const Handle parent(OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid));
     if (!parent || token.size()!=S::tokenChars) return 1;
-    // Only FluxDesk from this folder, and the pipe only for the account it runs as.
+    // Only NovaDesk from this folder, and the pipe only for the account it runs as.
     const auto user=account(parent),here=folder(GetCurrentProcess());
     if (user.empty() || here.empty() || _wcsicmp(folder(parent).c_str(),here.c_str())) return 1;
     PSECURITY_DESCRIPTOR acl=nullptr;

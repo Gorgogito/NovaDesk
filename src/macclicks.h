@@ -6,7 +6,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace flux {
+namespace nova {
 class ClickCounter {
 public:
     // Milliseconds and points. The next click comes `within` this time of the

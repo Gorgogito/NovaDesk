@@ -6,7 +6,7 @@
 // next to each other. Each pixel is the average of what it covers, so no stroke
 // of a letter gets lost. Only what changed is worked out anew: the pixels do not
 // depend on how much of the picture was done at once.
-namespace flux {
+namespace nova {
 // The pixels of the small picture that `changed` of the large one touches.
 inline QRect touched(QSize large,QSize small,QRect changed) {
     changed=changed.intersected(QRect(QPoint(),large));

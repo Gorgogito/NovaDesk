@@ -9,7 +9,7 @@
 #include <atomic>
 #include <mutex>
 
-namespace flux {
+namespace nova {
 bool capsLockOn(); // mac.mm
 namespace {
 std::mutex lock;

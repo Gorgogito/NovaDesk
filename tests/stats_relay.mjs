@@ -41,7 +41,7 @@ for (const event of passed) {
   assert.deepEqual(Object.keys(event).sort(),["eventName","props","sessionId","systemProps","timestamp"]);
   assert.match(event.sessionId,/^\d{18}$/);
   assert(Math.abs(Number(event.sessionId.slice(0,10))-Date.now()/1000)<5);
-  assert.deepEqual(event.systemProps,{isDebug:false,osName:"macOS",osVersion:"26.1",appVersion:"1.0.0",sdkVersion:"fluxdesk-relay@1"});
+  assert.deepEqual(event.systemProps,{isDebug:false,osName:"macOS",osVersion:"26.1",appVersion:"1.0.0",sdkVersion:"novadesk-relay@1"});
   assert.deepEqual(event.props,{processor:"arm64",edition:"Lite",country:"NL"});
 }
 assert(!JSON.stringify(sent[0]).includes("203.0.113.7"));

@@ -32,7 +32,7 @@
 #include <dwmapi.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 static void check(bool value,const char *reason) {
     if (!value) throw std::runtime_error(reason);
 }
@@ -102,10 +102,10 @@ void checkContrast() {
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
     QTemporaryDir scratch; if (!scratch.isValid()) return 2;
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxDesk");
-    app.setApplicationVersion(FLUX_VERSION);
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaDesk");
+    app.setApplicationVersion(NOVA_VERSION);
     QSettings::setDefaultFormat(QSettings::IniFormat);
-    qunsetenv("FLUXDESK_RELAY_URL");qunsetenv("FLUXDESK_PUBLIC_RELAYS");
+    qunsetenv("NOVADESK_RELAY_URL");qunsetenv("NOVADESK_PUBLIC_RELAYS");
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,scratch.path());
     const bool preview=app.arguments().contains("--preview");
     QSettings().setValue("darkMode",false);
@@ -292,7 +292,7 @@ int main(int argc,char **argv) {
         capture(ws,"team-login");
         button(*ws,"","Done")->click();settle();
         button(window,"nav","Home")->click();settle();
-        for (auto wrong:{"123456","4821 0937 5515","192.168.1.20","flux://auto/AAAA","something"}) {
+        for (auto wrong:{"123456","4821 0937 5515","192.168.1.20","nova://auto/AAAA","something"}) {
             entry->setText(wrong);button(window,"primary","Connect")->click();settle();
             check(pages->currentIndex()==0 && window.findChild<QLabel *>("error")->isVisible(),"An unusable code or link is not explained");
         }
@@ -330,7 +330,7 @@ int main(int argc,char **argv) {
         auto *mode=button(window,"choice","Exact colors");mode->click();settle();
         auto *rate=window.findChild<QSpinBox *>();
         check(mode->isChecked() && !rate->isVisible(),"Lossless incorrectly shows a bitrate limit");
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
         check(!button(window,"choice","Smooth")->isEnabled() && !button(window,"choice","Fine detail")->isEnabled(),
               "Lite hardware modes should be disabled");
 #else
@@ -383,17 +383,17 @@ int main(int argc,char **argv) {
         check(query && results && !results->isVisible(),"Missing offline guide search");
         query->setText("How do I sync clipboard text?");
         check(results->isVisible() && results->toPlainText().contains("Sync new text both ways"),"Desktop guide");
-        query->setText("FLUX_WAKE_TARGETS");
-        check(results->toPlainText().contains("FLUX_WAKE_TARGETS"),"Teams guide");
+        query->setText("NOVA_WAKE_TARGETS");
+        check(results->toPlainText().contains("NOVA_WAKE_TARGETS"),"Teams guide");
         query->setText("qzxqzx");
         check(results->toPlainText().startsWith("No matches"),"Unrelated help");
         query->clear();
         check(!results->isVisible(),"Shortcuts not restored");
         button(*dialog,"primary","Done")->click();settle();
         check(!window.findChild<QDialog *>(),"Help remained open");
-        find("FLUX_WAKE_TARGETS");
+        find("NOVA_WAKE_TARGETS");
         dialog=window.findChild<QDialog *>();
-        check(dialog && dialog->findChild<QPlainTextEdit *>()->toPlainText().contains("FLUX_WAKE_TARGETS"),
+        check(dialog && dialog->findChild<QPlainTextEdit *>()->toPlainText().contains("NOVA_WAKE_TARGETS"),
               "Quick find guide fallback failed");
         dialog->reject();settle();
         // Synthetic outgoing contact only. Exercise the reconnect layout
@@ -436,30 +436,30 @@ int main(int argc,char **argv) {
         // Links, --connect and shortcuts only fill in the Connect page. Nothing connects by itself.
         Invite sample;sample.internet=QByteArray(48,'\7')+'\1';sample.key=sample.internet.left(16); // Relay 1.
         const auto invitation=sample.text();
-        const auto given=Launch::parse({"FluxDesk",invitation});
+        const auto given=Launch::parse({"NovaDesk",invitation});
         check(Invite::parse(invitation).valid() && given.invitation==invitation && !given.rejected &&
-              Launch::parse({"FluxDesk","--connect",invitation}).invitation==invitation &&
-              Launch::parse(QStringList{"FluxDesk"}+given.arguments()).invitation==invitation,"Invitation argument refused");
-        for (const QString &bad:{QString("flux://internet/AAAA"),QString("flux://10.0.0.1:1234/short"),
+              Launch::parse({"NovaDesk","--connect",invitation}).invitation==invitation &&
+              Launch::parse(QStringList{"NovaDesk"}+given.arguments()).invitation==invitation,"Invitation argument refused");
+        for (const QString &bad:{QString("nova://internet/AAAA"),QString("nova://10.0.0.1:1234/short"),
                                  QString("https://example.com/"),invitation+"#forged",invitation.left(40)}) {
-            const auto refused=Launch::parse({"FluxDesk","--connect",bad});
-            check(refused.empty() && refused.rejected && Launch::parse({"FluxDesk",bad}).empty(),"Invalid invitation accepted");
+            const auto refused=Launch::parse({"NovaDesk","--connect",bad});
+            check(refused.empty() && refused.rejected && Launch::parse({"NovaDesk",bad}).empty(),"Invalid invitation accepted");
         }
-        check(Launch::parse({"FluxDesk","--connect","4821-0937-5514"}).invitation=="4821 0937 5514" &&
-              Launch::parse({"FluxDesk","--connect","482109375515"}).rejected,"Code argument");
-        check(Launch::parse({"FluxDesk","--saved","../STUDIO"}).empty(),"Malformed saved computer accepted");
+        check(Launch::parse({"NovaDesk","--connect","4821-0937-5514"}).invitation=="4821 0937 5514" &&
+              Launch::parse({"NovaDesk","--connect","482109375515"}).rejected,"Code argument");
+        check(Launch::parse({"NovaDesk","--saved","../STUDIO"}).empty(),"Malformed saved computer accepted");
         auto *recentPages=recent.findChild<QStackedWidget *>();
         auto *recentField=recentPages->widget(0)->findChild<QLineEdit *>();
         check(recent.open(given) && recentPages->currentIndex()==0 && recentField->text()==invitation &&
               recent.focusWidget()==recentField,"Invitation not filled in for review");
         for (int i=0;i<20;++i) {QThread::msleep(5);settle();}
         check(recentPages->currentIndex()==0 && recentField->text()==invitation,"An opened link connected by itself");
-        check(!recent.open(Launch::parse({"FluxDesk","flux://internet/AAAA"})) && recentField->text()==invitation &&
+        check(!recent.open(Launch::parse({"NovaDesk","nova://internet/AAAA"})) && recentField->text()==invitation &&
               recent.findChild<QLabel *>("noticeText")->isVisible(),"Rejected link not reported");
         recentField->clear();
         // A shortcut names a saved computer by an id, not its key, and asks before connecting.
         const auto id=Launch::savedId(contact.key);
-        check(recent.open(Launch::parse({"FluxDesk","--saved",id})),"Saved computer not found");
+        check(recent.open(Launch::parse({"NovaDesk","--saved",id})),"Saved computer not found");
         auto *ask=recent.findChild<QMessageBox *>("savedShortcut");
         check(ask && ask->isVisible() && ask->text().contains(contact.name) && recentPages->currentIndex()==0,
               "Saved computer opened without asking");
@@ -477,10 +477,10 @@ int main(int argc,char **argv) {
 #endif
         {
             // Another language makes main() open the app again, with the choice kept.
-            check(Language::chosen().isEmpty() && Language::current()=="en","A language was chosen by itself");
+            check(Language::chosen()=="es" && Language::current()=="en","A language was chosen by itself");
             Home speaking;
             auto *language=speaking.findChild<QComboBox *>("language");
-            check(language && language->count()==Language::all().size()+1 && !language->currentIndex(),"The languages are not all there");
+            check(language && language->count()==Language::all().size()+1 && language->currentData().toString()=="es","The languages are not all there");
             QTimer::singleShot(0,language,[language]{
                 language->setCurrentIndex(language->findData("de"));
                 emit language->activated(language->currentIndex());

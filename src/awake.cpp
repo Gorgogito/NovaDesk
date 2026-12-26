@@ -14,7 +14,7 @@
 #elif defined(Q_OS_LINUX)
 #include <QDir>
 #include <QFile>
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusMessage>
@@ -22,7 +22,7 @@
 #endif
 #endif
 
-namespace flux::Awake {
+namespace nova::Awake {
 namespace {
 bool asked=false,held=false;
 #ifdef Q_OS_MACOS
@@ -48,7 +48,7 @@ bool hold(bool on) {
     CloseHandle(request);request=INVALID_HANDLE_VALUE;
     return false;
 }
-#elif defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
+#elif defined(Q_OS_LINUX) && !defined(NOVA_X11_ONLY)
 QString ticket;
 // GNOME, KDE and others ask the same portal. It ends with this program.
 bool hold(bool on) {

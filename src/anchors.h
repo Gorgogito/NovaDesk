@@ -10,7 +10,7 @@
 #include <memory>
 #include <vector>
 
-namespace flux {
+namespace nova {
 class AnchorTracker {
 public:
     static constexpr int maxAnchors=8;

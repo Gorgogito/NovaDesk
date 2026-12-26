@@ -1,10 +1,10 @@
 """Credential vault with encrypted storage, rotation and audited checkout.
 
-Secrets are sealed with AES-256-GCM under FLUX_VAULT_KEY, which stays outside
+Secrets are sealed with AES-256-GCM under NOVA_VAULT_KEY, which stays outside
 the database. A manual rotation stores the new value and waits until an
 administrator confirms that it was applied on the target system. Passwords of
-LDAP and Active Directory accounts below the base DNs that FLUX_VAULT_LDAP_BASES
-lists for a directory in FLUX_VAULT_LDAP can also be changed there by the
+LDAP and Active Directory accounts below the base DNs that NOVA_VAULT_LDAP_BASES
+lists for a directory in NOVA_VAULT_LDAP can also be changed there by the
 service, which seals the new value first and keeps the old one current until
 the directory accepts the change.
 """
@@ -77,7 +77,7 @@ def decode(value):
 
 
 def key_id(key):
-    return hashlib.sha256(b"fluxdesk vault key\0" + key).hexdigest()[:8]
+    return hashlib.sha256(b"novadesk vault key\0" + key).hexdigest()[:8]
 
 
 def cipher(key):
@@ -92,8 +92,8 @@ def associated(scope, entry, version, kid):
     # Binds a ciphertext to its workspace, entry, version and key, so rows can neither be swapped nor copied to
     # another workspace that shares the key, such as a tenant of the same provider. Format 1 lacks the workspace.
     if scope is None:
-        return f"fluxdesk-vault-v1|{entry}|{version}|{kid}".encode()
-    return f"fluxdesk-vault-v2|{scope}|{entry}|{version}|{kid}".encode()
+        return f"novadesk-vault-v1|{entry}|{version}|{kid}".encode()
+    return f"novadesk-vault-v2|{scope}|{entry}|{version}|{kid}".encode()
 
 
 class Keys:
@@ -195,7 +195,7 @@ class Target:
     """A directory where the vault changes account passwords. Every connection is encrypted and verified."""
 
     def __init__(self, name, spec, config):
-        message = f"Set FLUX_VAULT_LDAP[{name}] to url, kind and optional bindDn, passwordEnv, ca and starttls."
+        message = f"Set NOVA_VAULT_LDAP[{name}] to url, kind and optional bindDn, passwordEnv, ca and starttls."
         require(isinstance(spec, dict) and set(spec) <= {"url", "kind", "bindDn", "passwordEnv", "ca", "starttls"}
                 and isinstance(spec.get("url"), str) and spec.get("kind") in ("ad", "ldap")
                 and type(spec.get("starttls", False)) is bool, message)
@@ -203,21 +203,21 @@ class Target:
         u = urlsplit(spec["url"])
         require(u.scheme in ("ldaps", "ldap") and u.hostname and not u.username and not u.password
                 and u.path in ("", "/") and not u.query and not u.fragment and (u.scheme == "ldaps") != self.starttls,
-                f"Use ldaps://host, or ldap://host with starttls, for FLUX_VAULT_LDAP[{name}].")
+                f"Use ldaps://host, or ldap://host with starttls, for NOVA_VAULT_LDAP[{name}].")
         self.host, self.port = u.hostname, u.port or (636 if u.scheme == "ldaps" else 389)
         self.ca = spec.get("ca") or None
         require(self.ca is None or (isinstance(self.ca, str) and os.path.isfile(self.ca)),
-                f"The ca of FLUX_VAULT_LDAP[{name}] must name a CA certificate file.")
+                f"The ca of NOVA_VAULT_LDAP[{name}] must name a CA certificate file.")
         self.bind_dn, self.bind_password = spec.get("bindDn", ""), ""
         require(isinstance(self.bind_dn, str) and len(self.bind_dn) <= 1024 and self.bind_dn.isprintable(), message)
         if self.bind_dn:
             variable = spec.get("passwordEnv")
             require(isinstance(variable, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", variable) and config.get(variable),
-                    f"Put the password of FLUX_VAULT_LDAP[{name}] in the variable named by its passwordEnv.")
+                    f"Put the password of NOVA_VAULT_LDAP[{name}] in the variable named by its passwordEnv.")
             self.bind_password = config[variable]
         else:
             require("passwordEnv" not in spec, message)
-        self.bases = []  # From FLUX_VAULT_LDAP_BASES. Without them no account of this directory changes.
+        self.bases = []  # From NOVA_VAULT_LDAP_BASES. Without them no account of this directory changes.
         self.connect = self.open  # Tests substitute an offline directory.
 
     def permits(self, dn):
@@ -289,32 +289,32 @@ def close(conn, failures):
 
 def configure(ws, config):
     ws.vault = None
-    current = config.get("FLUX_VAULT_KEY", "").strip()
-    old = [v.strip() for v in config.get("FLUX_VAULT_OLD_KEYS", "").split(",") if v.strip()]
-    directories = config.get("FLUX_VAULT_LDAP", "").strip()
-    bases = config.get("FLUX_VAULT_LDAP_BASES", "").strip()
+    current = config.get("NOVA_VAULT_KEY", "").strip()
+    old = [v.strip() for v in config.get("NOVA_VAULT_OLD_KEYS", "").split(",") if v.strip()]
+    directories = config.get("NOVA_VAULT_LDAP", "").strip()
+    bases = config.get("NOVA_VAULT_LDAP_BASES", "").strip()
     if not current:
-        require(not old, "Set FLUX_VAULT_KEY before listing old vault keys.")
-        require(not directories and not bases, "Set FLUX_VAULT_KEY before FLUX_VAULT_LDAP.")
+        require(not old, "Set NOVA_VAULT_KEY before listing old vault keys.")
+        require(not directories and not bases, "Set NOVA_VAULT_KEY before NOVA_VAULT_LDAP.")
         return
-    require(directories or not bases, "Set FLUX_VAULT_LDAP before FLUX_VAULT_LDAP_BASES.")
-    # provider.py sets FLUX_PROVIDER_TENANT. Administrators of hosted workspaces are customers, not directory operators.
-    require(not directories or not config.get("FLUX_PROVIDER_TENANT"),
-            "Hosted workspaces cannot change directory passwords. Remove FLUX_VAULT_LDAP.")
+    require(directories or not bases, "Set NOVA_VAULT_LDAP before NOVA_VAULT_LDAP_BASES.")
+    # provider.py sets NOVA_PROVIDER_TENANT. Administrators of hosted workspaces are customers, not directory operators.
+    require(not directories or not config.get("NOVA_PROVIDER_TENANT"),
+            "Hosted workspaces cannot change directory passwords. Remove NOVA_VAULT_LDAP.")
     keys = Keys(decode(current), [decode(v) for v in old])
     used = {k for row in ws.db.execute("SELECT key_id,previous_key,staged_key FROM vault_entries") for k in row if k}
-    require(used <= set(keys.known), "Vault entries use a key that is not configured. Add it to FLUX_VAULT_OLD_KEYS.")
+    require(used <= set(keys.known), "Vault entries use a key that is not configured. Add it to NOVA_VAULT_OLD_KEYS.")
     keys.targets = {}
     if directories:
         try:
             spec = json.loads(directories)
         except ValueError as exc:
-            raise Error("Set FLUX_VAULT_LDAP to a JSON object of directories.") from exc
+            raise Error("Set NOVA_VAULT_LDAP to a JSON object of directories.") from exc
         require(isinstance(spec, dict) and 0 < len(spec) <= 20 and all(isinstance(n, str) and DIRECTORY.fullmatch(n)
                                                                          for n in spec),
-                "Name up to 20 directories in FLUX_VAULT_LDAP with letters, digits, dots, dashes or underscores.")
+                "Name up to 20 directories in NOVA_VAULT_LDAP with letters, digits, dots, dashes or underscores.")
         keys.targets = {name: Target(name, item, config) for name, item in spec.items()}
-        message = "Set FLUX_VAULT_LDAP_BASES to a JSON object from directory names to lists of 1 to 20 base DNs."
+        message = "Set NOVA_VAULT_LDAP_BASES to a JSON object from directory names to lists of 1 to 20 base DNs."
         try:
             allowed = json.loads(bases or "{}")
         except ValueError as exc:
@@ -323,7 +323,7 @@ def configure(ws, config):
                 and all(isinstance(v, list) and 0 < len(v) <= 20 for v in allowed.values()), message)
         for name, items in allowed.items():
             found = [rdns(b) if isinstance(b, str) and len(b) <= 1024 and b.isprintable() else None for b in items]
-            require(all(found), f"Check the base DNs of {name} in FLUX_VAULT_LDAP_BASES.")
+            require(all(found), f"Check the base DNs of {name} in NOVA_VAULT_LDAP_BASES.")
             keys.targets[name].bases = found
     # Destroyed versions, closed records and values resealed by bind() are overwritten, not left in free pages.
     ws.db.execute("PRAGMA secure_delete=ON")
@@ -385,12 +385,12 @@ def fields(ctx, body):
     if account is not None:
         require(kind == "password", "Only passwords can be changed on a directory account.", 400)
         require(isinstance(account, dict) and set(account) == {"directory", "dn"}
-                and account["directory"] in ctx.ws.vault.targets, "Choose a directory from FLUX_VAULT_LDAP.", 400)
+                and account["directory"] in ctx.ws.vault.targets, "Choose a directory from NOVA_VAULT_LDAP.", 400)
         dn = account["dn"]
         require(isinstance(dn, str) and 3 <= len(dn) <= 1024 and dn.isprintable() and "=" in dn and dn.strip() == dn,
                 "Enter the distinguished name of the account.", 400)
         require(ctx.ws.vault.targets[account["directory"]].permits(dn),
-                "Choose an account at or below a base DN that FLUX_VAULT_LDAP_BASES lists for this directory.", 400)
+                "Choose an account at or below a base DN that NOVA_VAULT_LDAP_BASES lists for this directory.", 400)
     return dict(account=json.dumps(account) if account else "",
                 name=text(body.get("name"), 80), kind=kind, username=optional(body, "username", 128),
                 target=optional(body, "target", 200), notes=optional(body, "notes", 500),
@@ -639,7 +639,7 @@ def rotate_target(ctx):
     target = keys.targets.get(account["directory"])
     require(target, "The directory of this entry is no longer configured.", 409)
     # Again here, because the bases may have changed since the entry was saved.
-    require(target.permits(account["dn"]), "The account is outside the base DNs in FLUX_VAULT_LDAP_BASES.", 409)
+    require(target.permits(account["dn"]), "The account is outside the base DNs in NOVA_VAULT_LDAP_BASES.", 409)
     require(not row["pending"], "Confirm the pending rotation first.", 409)
     require(not staging(row, now), "A directory rotation of this entry is in progress.", 409)
     ldap3_module()

@@ -1,9 +1,9 @@
 """Central recording archive on operator-chosen storage with search and legal hold.
 
 Desktops upload finished recordings in sequential chunks. The service stores
-them under random names in FLUX_ARCHIVE_DIR. Names, notes and peers are labels
+them under random names in NOVA_ARCHIVE_DIR. Names, notes and peers are labels
 only and never become paths. Retention counts from the time of archiving.
-With FLUX_ARCHIVE_COLLECT=1, workspace administrators can ask the desktops of
+With NOVA_ARCHIVE_COLLECT=1, workspace administrators can ask the desktops of
 chosen groups to upload every finished recording, which those desktops announce
 to the person recording.
 """
@@ -86,19 +86,19 @@ def setting(config, name, default, low, high):
 
 def configure(ws, config):
     ws.archive = None
-    folder = config.get("FLUX_ARCHIVE_DIR", "")
+    folder = config.get("NOVA_ARCHIVE_DIR", "")
     if not folder:
         return
     root = Path(folder)
     require(root.is_absolute() and root.is_dir() and os.access(root, os.W_OK),
-            "Set FLUX_ARCHIVE_DIR to an existing, writable absolute directory.")
+            "Set NOVA_ARCHIVE_DIR to an existing, writable absolute directory.")
     root, code = root.resolve(), Path(__file__).resolve().parent
     require(not root.is_relative_to(code) and not code.is_relative_to(root),
-            "Keep the recording archive apart from the FluxDesk team folder.")
-    days = setting(config, "FLUX_ARCHIVE_DAYS", 0, 0, 3650)
-    quota = setting(config, "FLUX_ARCHIVE_QUOTA_GB", 100, 1, 1048576) * 1024 ** 3
+            "Keep the recording archive apart from the NovaDesk team folder.")
+    days = setting(config, "NOVA_ARCHIVE_DAYS", 0, 0, 3650)
+    quota = setting(config, "NOVA_ARCHIVE_QUOTA_GB", 100, 1, 1048576) * 1024 ** 3
     (root / "staging").mkdir(mode=0o700, exist_ok=True)
-    ws.archive = Store(root, days, quota, config.get("FLUX_ARCHIVE_COLLECT", "0") == "1")
+    ws.archive = Store(root, days, quota, config.get("NOVA_ARCHIVE_COLLECT", "0") == "1")
 
 
 def enabled(ws):
@@ -356,7 +356,7 @@ def resume(ctx):
 def collect(ctx):
     store = enabled(ctx.ws)
     ctx.require_admin(workspace=True)
-    require(store.collect, "Set FLUX_ARCHIVE_COLLECT=1 on the server to allow automatic collection.", 409)
+    require(store.collect, "Set NOVA_ARCHIVE_COLLECT=1 on the server to allow automatic collection.", 409)
     group, on = ctx.body.get("group"), ctx.body.get("collect")
     require(isinstance(group, str) and GROUP.fullmatch(group) and group.strip() == group, "Invalid group.", 400)
     require(type(on) is bool, "Invalid collection setting.", 400)

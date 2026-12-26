@@ -10,7 +10,7 @@
 struct _XDisplay; // Xlib's Display.
 #endif
 
-namespace flux {
+namespace nova {
 // The X keysym for one Unicode character. Latin-1 keeps its number, and X11
 // reserves a range for everything else.
 constexpr quint32 keysymFor(char32_t c) {

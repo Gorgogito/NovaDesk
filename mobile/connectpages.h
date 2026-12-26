@@ -3,7 +3,7 @@
 
 class QPlainTextEdit;
 
-namespace flux {
+namespace nova {
 class ScreenView;
 // Where an invitation goes in, with what to do on the other computer first.
 class JoinPage final : public QWidget {

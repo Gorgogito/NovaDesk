@@ -9,7 +9,7 @@
 #include <cmath>
 #include <vector>
 
-namespace flux {
+namespace nova {
 namespace {
 using Clock=std::chrono::steady_clock;
 // A stream that has not changed over by then will not.

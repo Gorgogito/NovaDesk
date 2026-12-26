@@ -6,7 +6,7 @@
 #include <deque>
 class QWidget;
 
-namespace flux {
+namespace nova {
 // A display profile says what the pixels of a display mean. With the host's,
 // a viewer can show its colors the way they look there. Ordinary profiles have
 // a few kilobytes, calibrated ones with tables some hundred.

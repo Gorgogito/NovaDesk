@@ -1,9 +1,9 @@
 """Device credentials, approved background diagnostics and signed maintenance jobs.
 
-Off unless FLUX_JOBS=1. The owner of an enrolled device opts it in from that
+Off unless NOVA_JOBS=1. The owner of an enrolled device opts it in from that
 device and chooses a ceiling: diagnostics or maintenance. A device key then
 lets the desktop app or service poll without a workspace sign-in. Built-in
-collectors run code that ships with FluxDesk. Maintenance scripts, software
+collectors run code that ships with NovaDesk. Maintenance scripts, software
 packages and multi-step workflows come from an operator library whose manifest
 is signed offline with Ed25519. Devices verify that signature and each payload
 digest before running anything; this service only validates requests against
@@ -306,21 +306,21 @@ class Library:
 
 class Settings:
     def __init__(self, config):
-        self.enabled = config.get("FLUX_JOBS", "0") == "1"
-        self.approval = config.get("FLUX_JOB_APPROVAL", "0") == "1"
+        self.enabled = config.get("NOVA_JOBS", "0") == "1"
+        self.approval = config.get("NOVA_JOB_APPROVAL", "0") == "1"
         self.public_key = None
-        key = config.get("FLUX_JOB_PUBLIC_KEY", "")
+        key = config.get("NOVA_JOB_PUBLIC_KEY", "")
         if key:
             try:
                 data = Path(key).read_bytes()
             except OSError as exc:
-                raise Error("Cannot read FLUX_JOB_PUBLIC_KEY.", 400) from exc
+                raise Error("Cannot read NOVA_JOB_PUBLIC_KEY.", 400) from exc
             require(len(data) <= 8192 and data.isascii() and b"-----BEGIN PUBLIC KEY-----" in data
-                    and b"-----END PUBLIC KEY-----" in data, "FLUX_JOB_PUBLIC_KEY must be a PEM public key.", 400)
+                    and b"-----END PUBLIC KEY-----" in data, "NOVA_JOB_PUBLIC_KEY must be a PEM public key.", 400)
             self.public_key = data.decode("ascii")
-        folder = config.get("FLUX_JOB_LIBRARY", "")
-        require(not folder or os.path.isdir(folder), "FLUX_JOB_LIBRARY must be a directory.", 400)
-        require(not folder or self.public_key, "Set FLUX_JOB_PUBLIC_KEY so that devices can verify the library.", 400)
+        folder = config.get("NOVA_JOB_LIBRARY", "")
+        require(not folder or os.path.isdir(folder), "NOVA_JOB_LIBRARY must be a directory.", 400)
+        require(not folder or self.public_key, "Set NOVA_JOB_PUBLIC_KEY so that devices can verify the library.", 400)
         self.library = Library(folder) if folder else None
         if self.library:
             self.library.refresh()

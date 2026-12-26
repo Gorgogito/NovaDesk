@@ -1,4 +1,4 @@
-# FluxDesk 1.0.1 packages
+# NovaDesk 1.0.1 packages
 
 Choose a package for the computer that will run it. The host and viewer can use different editions. Keep the version the same on both ends. The [desktop guide](desktop.md#start-a-session) covers pairing.
 
@@ -13,13 +13,13 @@ Choose a package for the computer that will run it. The host and viewer can use 
 
 The Windows results come from development versions. The newest Windows code was only compiled in a cross-check, which neither links nor runs it. The project's packages are unsigned. The Windows MSIX minimum is build 19041, subject to the selected Qt kit and runtime. Target Windows 11 on ARM64. ScreenCaptureKit audio requires macOS 13 or newer. Check the packaged app's minimum OS as some dependencies require newer versions. Native Linux tarballs depend on the distribution's Qt, OpenSSL, C++ runtime, libc and, for Full, FFmpeg ABI. Use Flatpak where native library versions differ.
 
-Build separately for each CPU with matching Qt, compiler, Rust, OpenSSL and FFmpeg libraries. CMake checks CPU, OS, pointer width and byte order against the Rust target. Set `-DFLUX_RUST_TARGET=<triple>` when the compiler target differs from the Rust host. Other little-endian Linux targets require compatible dependencies and their own builds and tests. There are no qualified 32-bit, big-endian or legacy OS packages.
+Build separately for each CPU with matching Qt, compiler, Rust, OpenSSL and FFmpeg libraries. CMake checks CPU, OS, pointer width and byte order against the Rust target. Set `-DNOVA_RUST_TARGET=<triple>` when the compiler target differs from the Rust host. Other little-endian Linux targets require compatible dependencies and their own builds and tests. There are no qualified 32-bit, big-endian or legacy OS packages.
 
 ## Drivers and host permissions
 
-FluxDesk uses the OS display, keyboard, mouse, sound and camera interfaces. Install supported drivers from the operating system or hardware vendor. The Windows packages include two signed drivers, one for virtual screens and one for gamepads. Each is installed the first time someone uses that feature. The macOS app carries a microphone driver that an administrator installs by hand, described [below](#macos-microphone-driver-and-login-window). Windows packages include no virtual audio driver. Use an active, unlocked desktop, or [access before sign-in](desktop.md#access-before-sign-in) on Windows. Grant only the permissions needed for your session.
+NovaDesk uses the OS display, keyboard, mouse, sound and camera interfaces. Install supported drivers from the operating system or hardware vendor. The Windows packages include two signed drivers, one for virtual screens and one for gamepads. Each is installed the first time someone uses that feature. The macOS app carries a microphone driver that an administrator installs by hand, described [below](#macos-microphone-driver-and-login-window). Windows packages include no virtual audio driver. Use an active, unlocked desktop, or [access before sign-in](desktop.md#access-before-sign-in) on Windows. Grant only the permissions needed for your session.
 
-- **Windows** uses Desktop Duplication where available and can fall back to GDI. Keep **FluxScreen.exe** and **FluxService.exe** beside **FluxDesk.exe**. The first adds virtual screens and gamepads and runs [administrator access](desktop.md#administrator-access-on-a-windows-host) for one session, and the second provides access before sign-in and privacy mode. Both start only with an administrator’s approval, and only as the exact files this build came with. Adding a signature changes a file, so sign the finished MSIX instead, or sign these two before **FluxDesk.exe** is linked. Check Windows microphone and camera privacy settings. Personal invitation signing uses Windows DPAPI.
+- **Windows** uses Desktop Duplication where available and can fall back to GDI. Keep **NovaScreen.exe** and **NovaService.exe** beside **NovaDesk.exe**. The first adds virtual screens and gamepads and runs [administrator access](desktop.md#administrator-access-on-a-windows-host) for one session, and the second provides access before sign-in and privacy mode. Both start only with an administrator’s approval, and only as the exact files this build came with. Adding a signature changes a file, so sign the finished MSIX instead, or sign these two before **NovaDesk.exe** is linked. Check Windows microphone and camera privacy settings. Personal invitation signing uses Windows DPAPI.
 - **macOS** needs Screen Recording permission to host, Accessibility for remote input and separate microphone and camera permission when used. A viewer's restart or shutdown request needs Automation permission for the system. Restart after changing privacy settings if macOS requests it. [Access at the login window](desktop.md#access-at-the-login-window-on-a-mac) runs a copy of the app as root while the login window shows.
 - **Linux X11** needs RandR 1.5, 8-bit RGB channels and XTEST for control. Gamepads and pens need access to `/dev/uinput`, which a Flatpak doesn’t have. Browser guest sharing on Linux requires X11.
 - **Linux Wayland** supports joining as a viewer. Experimental hosting requires the native Qt Wayland plugin, PipeWire and a working [desktop screen capture portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html). After accepting the viewer, choose one screen in the system dialog. The image fits a 1920 × 1080 canvas. Hosting is view only. XWayland cannot capture the entire desktop.
@@ -29,7 +29,7 @@ Weave and Lossless use the CPU. Full can try hardware H.264 when supported by th
 
 ## Build and check
 
-Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.1`. Run `FluxDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
+Start at the repository root with CMake 3.24+, a C++20 compiler, Qt 6.6+, OpenSSL 3 and stable Rust 1.91+ with Cargo. Install Python 3.11+, Node.js and the OpenSSL CLI for the full test suite. Each packaging script runs local checks and writes to `dist/1.0.1`. Run `NovaDesk --check-runtime` from the package on a clean machine to verify Qt startup, TLS 1.3 and image codecs. Exit code zero is success. This check opens no session and does not test capture or devices.
 
 ### Windows
 
@@ -44,7 +44,7 @@ python -B packaging/source-archives.py
 python -B packaging/verify-release.py
 ```
 
-**Signing and antivirus software.** Antivirus software for companies often blocks files that nobody has signed and few people have, whatever they do. Every FluxDesk file names its maker, product and version and is built with control flow guard, but only a signature removes that reason. Set the environment variable `FLUX_SIGN_COMMAND` before the build to a command that signs the file given as its last argument, with `;` between the parts, for example `signtool;sign;/fd;SHA256;/tr;http://timestamp.digicert.com;/td;SHA256;/n;Your Name`. Azure Artifact Signing works the same way with its library for `signtool`. The files are signed as they are linked, because FluxDesk.exe holds the SHA-256 of its two helpers and refuses changed ones, so never sign them afterwards. If software still reports a file, its administrator can allow it by its SHA-256 from `SHA256SUMS.txt`, and the vendor can correct a false detection. Do not switch the protection off for it.
+**Signing and antivirus software.** Antivirus software for companies often blocks files that nobody has signed and few people have, whatever they do. Every NovaDesk file names its maker, product and version and is built with control flow guard, but only a signature removes that reason. Set the environment variable `NOVA_SIGN_COMMAND` before the build to a command that signs the file given as its last argument, with `;` between the parts, for example `signtool;sign;/fd;SHA256;/tr;http://timestamp.digicert.com;/td;SHA256;/n;Your Name`. Azure Artifact Signing works the same way with its library for `signtool`. The files are signed as they are linked, because NovaDesk.exe holds the SHA-256 of its two helpers and refuses changed ones, so never sign them afterwards. If software still reports a file, its administrator can allow it by its SHA-256 from `SHA256SUMS.txt`, and the vendor can correct a false detection. Do not switch the protection off for it.
 
 The verifier covers the Windows packages, source and Teams server archives for the active architecture. ARM64 output goes in the `arm64` subfolder. The unsigned MSIX is for validation. Use the extracted ZIP for development.
 
@@ -58,28 +58,28 @@ bash packaging/mac.sh
 bash packaging/mac.sh --lite
 ```
 
-The script checks Mach-O architecture and dependencies, bundles libraries, signs ad hoc and verifies the app. The project's own packages stay unsigned and are not notarized for now. A distributor with an authorized Developer ID Application identity can supply it in `FLUX_MAC_IDENTITY`. Setting `FLUX_NOTARY_PROFILE` to a configured keychain profile explicitly submits the app to Apple, staples the ticket and checks Gatekeeper. Only a successful notarization produces a `-notarized.zip`. macOS blocks an ad hoc signed app that came from a download until someone removes the quarantine attribute, for example with `xattr -dr com.apple.quarantine FluxDesk.app`.
+The script checks Mach-O architecture and dependencies, bundles libraries, signs ad hoc and verifies the app. The project's own packages stay unsigned and are not notarized for now. A distributor with an authorized Developer ID Application identity can supply it in `NOVA_MAC_IDENTITY`. Setting `NOVA_NOTARY_PROFILE` to a configured keychain profile explicitly submits the app to Apple, staples the ticket and checks Gatekeeper. Only a successful notarization produces a `-notarized.zip`. macOS blocks an ad hoc signed app that came from a download until someone removes the quarantine attribute, for example with `xattr -dr com.apple.quarantine NovaDesk.app`.
 
 #### macOS microphone driver and login window
 
-The app bundle contains `Contents/PlugIns/FluxDeskMicrophone.driver`, a Core Audio driver that adds the [FluxDesk Microphone](desktop.md#share-a-microphone) input. Its source is `packaging/microphone/driver.c`. Core Audio loads it only from a folder administrators control:
+The app bundle contains `Contents/PlugIns/NovaDeskMicrophone.driver`, a Core Audio driver that adds the [NovaDesk Microphone](desktop.md#share-a-microphone) input. Its source is `packaging/microphone/driver.c`. Core Audio loads it only from a folder administrators control:
 
 ```sh
-sudo ditto /Applications/FluxDesk.app/Contents/PlugIns/FluxDeskMicrophone.driver /Library/Audio/Plug-Ins/HAL/FluxDeskMicrophone.driver
+sudo ditto /Applications/NovaDesk.app/Contents/PlugIns/NovaDeskMicrophone.driver /Library/Audio/Plug-Ins/HAL/NovaDeskMicrophone.driver
 sudo killall -9 coreaudiod   # macOS starts Core Audio again with the driver
 ```
 
-Remove it with `sudo rm -rf /Library/Audio/Plug-Ins/HAL/FluxDeskMicrophone.driver` and the same restart of Core Audio. `FLUX_MIC_DRIVER=1 build-mac-arm64-lite/FluxMicDriverCheck --installed io.github.fluxdeskk.FluxDesk.microphone` plays a tone into the installed feed and checks that the microphone records it. Terminal may ask for microphone permission. A branded build names the driver and its devices after the brand.
+Remove it with `sudo rm -rf /Library/Audio/Plug-Ins/HAL/NovaDeskMicrophone.driver` and the same restart of Core Audio. `NOVA_MIC_DRIVER=1 build-mac-arm64-lite/NovaMicDriverCheck --installed io.github.gorgogito.NovaDesk.microphone` plays a tone into the installed feed and checks that the microphone records it. Terminal may ask for microphone permission. A branded build names the driver and its devices after the brand.
 
 [Access at the login window](desktop.md#access-at-the-login-window-on-a-mac) is set up from the app, which asks for an administrator. The same steps work from Terminal, with the app in `/Applications`:
 
 ```sh
-/Applications/FluxDesk.app/Contents/MacOS/FluxDesk --login-window-request        # as yourself: writes the request
-sudo /Applications/FluxDesk.app/Contents/MacOS/FluxDesk --login-window-setup "$HOME/Library/Application Support/io.github.fluxdeskk.FluxDesk/LoginWindow/request.json"
-sudo /Applications/FluxDesk.app/Contents/MacOS/FluxDesk --login-window-remove     # turns it off
+/Applications/NovaDesk.app/Contents/MacOS/NovaDesk --login-window-request        # as yourself: writes the request
+sudo /Applications/NovaDesk.app/Contents/MacOS/NovaDesk --login-window-setup "$HOME/Library/Application Support/io.github.gorgogito.NovaDesk/LoginWindow/request.json"
+sudo /Applications/NovaDesk.app/Contents/MacOS/NovaDesk --login-window-remove     # turns it off
 ```
 
-`--login-window-request` prints the path of the request it wrote and uses the default picture settings, where the app uses those of its Share page. The Lite edition keeps its files in folders named `io.github.fluxdeskk.FluxDeskLite`. The setup refuses an app that loads libraries from outside its bundle, such as one from a build folder, because root runs the copy.
+`--login-window-request` prints the path of the request it wrote and uses the default picture settings, where the app uses those of its Share page. The Lite edition keeps its files in folders named `io.github.gorgogito.NovaDeskLite`. The setup refuses an app that loads libraries from outside its bundle, such as one from a build folder, because root runs the copy.
 
 Full links the FFmpeg in `FFMPEG_ROOT`, by default Homebrew's, and the script bundles it with every library it needs. Homebrew's FFmpeg is a GPL build with x264, x265 and other codecs. Its bottles target the macOS that installed them, and the app's minimum macOS rises to match. On the macOS 26 test Mac that was macOS 26. For older systems or an LGPL package, build FFmpeg for the target and set `FFMPEG_ROOT`. Qt Multimedia brings its own FFmpeg as well.
 
@@ -87,8 +87,8 @@ The script packages the architecture it runs on. To build for Intel on Apple sil
 
 ```sh
 rustup target add x86_64-apple-darwin
-cmake -S . -B build-mac-x64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DFLUX_LITE=ON \
-  -DCMAKE_OSX_ARCHITECTURES=x86_64 -DFLUX_RUST_TARGET=x86_64-apple-darwin \
+cmake -S . -B build-mac-x64 -G Ninja -DCMAKE_BUILD_TYPE=Release -DNOVA_LITE=ON \
+  -DCMAKE_OSX_ARCHITECTURES=x86_64 -DNOVA_RUST_TARGET=x86_64-apple-darwin \
   -DCMAKE_PREFIX_PATH="$QT_DIR" -DOPENSSL_ROOT_DIR=/path/to/openssl-x86_64
 cmake --build build-mac-x64
 ```
@@ -105,7 +105,7 @@ bash packaging/linux.sh
 bash packaging/linux.sh --lite
 ```
 
-Unpack the matching tarball and run `./FluxDesk` from its directory. To install the desktop entry and icon into a system prefix, use `cmake --install build-linux-full --prefix /usr/local` with appropriate permissions. Pick one edition per prefix. On headless builders install `xvfb` and `xauth` and prefix each build command with `xvfb-run -a`. For systems without PipeWire 0.3.49+, configure CMake with `-DFLUX_WAYLAND=OFF` to restrict hosting to X11.
+Unpack the matching tarball and run `./NovaDesk` from its directory. To install the desktop entry and icon into a system prefix, use `cmake --install build-linux-full --prefix /usr/local` with appropriate permissions. Pick one edition per prefix. On headless builders install `xvfb` and `xauth` and prefix each build command with `xvfb-run -a`. For systems without PipeWire 0.3.49+, configure CMake with `-DNOVA_WAYLAND=OFF` to restrict hosting to X11.
 
 ### Flatpak for direct distribution
 
@@ -117,21 +117,21 @@ flatpak install --user flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 \
   org.freedesktop.Sdk.Extension.rust-stable//25.08 io.qt.qtwebengine.BaseApp//6.11
 bash packaging/flatpak.sh
 cd dist/1.0.1
-sha256sum -c "FluxDesk-1.0.1-linux-$(flatpak --default-arch).flatpak.sha256"
-flatpak install --user "./FluxDesk-1.0.1-linux-$(flatpak --default-arch).flatpak"
-flatpak run io.github.fluxdeskk.FluxDesk --check-runtime
-flatpak run io.github.fluxdeskk.FluxDesk
+sha256sum -c "NovaDesk-1.0.1-linux-$(flatpak --default-arch).flatpak.sha256"
+flatpak install --user "./NovaDesk-1.0.1-linux-$(flatpak --default-arch).flatpak"
+flatpak run io.github.gorgogito.NovaDesk --check-runtime
+flatpak run io.github.gorgogito.NovaDesk
 ```
 
-Recipients need Flatpak and access to the runtime. A single-file bundle does not provide an update service. The build also creates `flatpak-repo`. Set `FLUX_FLATPAK_KEY` to an authorized GPG signing key ID for a signed repository. Verify signatures using independently distributed public keys before advertising a repository. Building locally does not upload anything.
+Recipients need Flatpak and access to the runtime. A single-file bundle does not provide an update service. The build also creates `flatpak-repo`. Set `NOVA_FLATPAK_KEY` to an authorized GPG signing key ID for a signed repository. Verify signatures using independently distributed public keys before advertising a repository. Building locally does not upload anything.
 
 ### iOS and Android viewer
 
 The APK is shared through GitHub, not the Play Store. An iOS release is deferred, and the steps below keep that app building.
 
-The phone app joins invitations, opens saved computers with one tap and signs in to Teams to visit the computers and invitations there. A lost session comes back by itself. In a session it has the [touch controls](desktop.md#touch-screens), the clipboard both ways, files, messages and the microphone. It never shares the screen of the phone. Not in it: hosting, SSH, VNC and RDP, marks and the whiteboard, recording, camera, printing, USB devices, shared folders and running a team. CMake builds only this app for iOS and Android, from `mobile/` and the shared sources. On a Mac, `-DFLUX_MOBILE=ON` builds the same app for testing. CTest then runs `mobile-session`, `mobile-home`, `mobile-return` and `mobile-video` against a host in the same process, and `FluxMobileCheck -platform offscreen --shots <folder>` saves a picture of every screen.
+The phone app joins invitations, opens saved computers with one tap and signs in to Teams to visit the computers and invitations there. A lost session comes back by itself. In a session it has the [touch controls](desktop.md#touch-screens), the clipboard both ways, files, messages and the microphone. It never shares the screen of the phone. Not in it: hosting, SSH, VNC and RDP, marks and the whiteboard, recording, camera, printing, USB devices, shared folders and running a team. CMake builds only this app for iOS and Android, from `mobile/` and the shared sources. On a Mac, `-DNOVA_MOBILE=ON` builds the same app for testing. CTest then runs `mobile-session`, `mobile-home`, `mobile-return` and `mobile-video` against a host in the same process, and `NovaMobileCheck -platform offscreen --shots <folder>` saves a picture of every screen.
 
-Phone SDKs have no OpenSSL, so build OpenSSL 3 for each target and pass its prefix as `FLUX_OPENSSL_ROOT`. It needs `include/` and `lib/libcrypto.a`. The transport becomes a static library. Qt's prebuilt iOS kit has arm64 for devices and x86_64 for the simulator, so the simulator app is x86_64. On Apple silicon it needs Rosetta. Qt for iOS has no TLS 1.3, so the app cannot open an invitation for one network address. Automatic and Same network only invitations use the transport's own encryption and work.
+Phone SDKs have no OpenSSL, so build OpenSSL 3 for each target and pass its prefix as `NOVA_OPENSSL_ROOT`. It needs `include/` and `lib/libcrypto.a`. The transport becomes a static library. Qt's prebuilt iOS kit has arm64 for devices and x86_64 for the simulator, so the simulator app is x86_64. On Apple silicon it needs Rosetta. Qt for iOS has no TLS 1.3, so the app cannot open an invitation for one network address. Automatic and Same network only invitations use the transport's own encryption and work.
 
 ```sh
 rustup target add aarch64-apple-ios x86_64-apple-ios
@@ -139,16 +139,16 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 # OpenSSL 3 sources: Configure ios64-xcrun (device) or iossimulator-x86_64-xcrun (simulator),
 # with no-shared no-tests no-apps -mios-version-min=16.0 --prefix=<prefix>, then make build_libs install_dev.
 "$QT_IOS/bin/qt-cmake" -S . -B build-ios-device -G Xcode -DQT_HOST_PATH="$QT_DIR" \
-  -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DFLUX_OPENSSL_ROOT=/path/to/openssl-ios-device \
+  -DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DNOVA_OPENSSL_ROOT=/path/to/openssl-ios-device \
   -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
-cmake --build build-ios-device --config Release --target FluxDeskMobile
+cmake --build build-ios-device --config Release --target NovaDeskMobile
 "$QT_IOS/bin/qt-cmake" -S . -B build-ios-sim -G Xcode -DQT_HOST_PATH="$QT_DIR" \
-  -DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=x86_64 -DFLUX_OPENSSL_ROOT=/path/to/openssl-ios-simulator \
+  -DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=x86_64 -DNOVA_OPENSSL_ROOT=/path/to/openssl-ios-simulator \
   -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
-cmake --build build-ios-sim --config Release --target FluxDeskMobile
+cmake --build build-ios-sim --config Release --target NovaDeskMobile
 ```
 
-`QT_IOS` is the Qt 6.8 kit for iOS and `QT_DIR` the matching macOS kit. The apps land in `Release-iphoneos` and `Release-iphonesimulator` in each build directory, unsigned. To install on a device, leave out the signing option and set your team with `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=<id>`. `mobile/Info.plist` explains the use of the local network, microphone and camera, and registers `flux://` links. The app asks for the microphone the first time you send it.
+`QT_IOS` is the Qt 6.8 kit for iOS and `QT_DIR` the matching macOS kit. The apps land in `Release-iphoneos` and `Release-iphonesimulator` in each build directory, unsigned. To install on a device, leave out the signing option and set your team with `-DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=<id>`. `mobile/Info.plist` explains the use of the local network, microphone and camera, and registers `nova://` links. The app asks for the microphone the first time you send it.
 
 For Android, install the Android SDK, an NDK (tested with r29), JDK 17, the Qt 6.8 kit for the Android ABI and the matching Qt for your computer. One script does the rest: OpenSSL from its checked source, the app, the APK, its signature and a check of what is inside.
 
@@ -158,11 +158,11 @@ export QT_ANDROID=/path/to/Qt/6.8.3/android_arm64_v8a QT_DIR=/path/to/Qt/6.8.3/m
 bash packaging/android.sh arm64-v8a
 ```
 
-The APK lands in `dist/<version>`. Android installs only signed apps and updates only with the same key. Without a key of yours the script uses the debug key of the computer, and the name ends in `-debugkey`. For a key of yours set `FLUX_ANDROID_KEYSTORE`, `FLUX_ANDROID_KEY_ALIAS` and `FLUX_ANDROID_KEYSTORE_PASSWORD`. Keep that key: without it nobody can update an installed app.
+The APK lands in `dist/<version>`. Android installs only signed apps and updates only with the same key. Without a key of yours the script uses the debug key of the computer, and the name ends in `-debugkey`. For a key of yours set `NOVA_ANDROID_KEYSTORE`, `NOVA_ANDROID_KEY_ALIAS` and `NOVA_ANDROID_KEYSTORE_PASSWORD`. Keep that key: without it nobody can update an installed app.
 
 On GitHub, run the workflow **Android app**. The APK is under Artifacts of the run, or on an existing release if you enter its tag. It signs with the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS` and `ANDROID_KEYSTORE_PASSWORD`, or with a new key each time without them. The workflow has not run yet. To install, open the APK on the phone and allow the browser or file app to install apps.
 
-Video uses the phone's H.264 decoder (MediaCodec) and OpenGL ES 3, and sound its Opus decoder. Phones cannot decode the full color of Studio, so a current host sends Motion instead. An earlier host in Studio mode needs Motion or Weave chosen there. Lite hosts send Weave, which the phone decodes on its processor. `mobile/android/AndroidManifest.xml` asks for network access, the microphone, and to keep Wi-Fi awake during a session, and opens `flux://` links. Use one build directory per ABI.
+Video uses the phone's H.264 decoder (MediaCodec) and OpenGL ES 3, and sound its Opus decoder. Phones cannot decode the full color of Studio, so a current host sends Motion instead. An earlier host in Studio mode needs Motion or Weave chosen there. Lite hosts send Weave, which the phone decodes on its processor. `mobile/android/AndroidManifest.xml` asks for network access, the microphone, and to keep Wi-Fi awake during a session, and opens `nova://` links. Use one build directory per ABI.
 
 ### Branded clients
 
@@ -185,27 +185,27 @@ A brand file builds a renamed client with its own name, application ID, settings
 }
 ```
 
-Check the file with `python3 -I packaging/brand.py brand.json`. Then pass `-DFLUX_BRAND_FILE=/absolute/path/brand.json` to CMake in a new build directory, or set the `FLUX_BRAND_FILE` environment variable before a packaging script configures one. Only `name`, `id` and `organization` are required.
+Check the file with `python3 -I packaging/brand.py brand.json`. Then pass `-DNOVA_BRAND_FILE=/absolute/path/brand.json` to CMake in a new build directory, or set the `NOVA_BRAND_FILE` environment variable before a packaging script configures one. Only `name`, `id` and `organization` are required.
 
 | Platform | What the brand file sets |
 | --- | --- |
 | All | The window and settings names, the accent color, the icon inside the app, and the Teams server and relays if given. |
-| macOS | `ExampleRemote.app` with `Contents/MacOS/ExampleRemote` from `fileName`, `CFBundleIdentifier` from `id`, `CFBundleName` and `CFBundleDisplayName` from `name`, the `flux://` handler name and `AppIcon.icns`. FluxDesk's own builds keep `local.fluxdesk.desktop`. |
+| macOS | `ExampleRemote.app` with `Contents/MacOS/ExampleRemote` from `fileName`, `CFBundleIdentifier` from `id`, `CFBundleName` and `CFBundleDisplayName` from `name`, the `nova://` handler name and `AppIcon.icns`. NovaDesk's own builds keep `local.novadesk.desktop`. |
 | Windows | `ExampleRemote.exe` with the brand's product, description and company names and icon. The unattended access service starts that program. `packaging/msix.ps1` reads the package name, publisher and display names from the build directory and packs the brand's tiles. `-Publisher`, `-DisplayName` and `-PublisherName` still override them. The MSIX application ID is `fileName` without dashes. |
-| Linux | `cmake --install` puts the program in `bin/ExampleRemote` and its files in `lib/exampleremote`, `share/doc/exampleremote` and `share/exampleremote`. It adds `<id>.desktop`, `<id>.metainfo.xml` and PNG icons in `share/icons/hicolor`. The metainfo is FluxDesk's under the brand's names, says the client is based on FluxDesk and leaves out FluxDesk's links, screenshots and logo. |
+| Linux | `cmake --install` puts the program in `bin/ExampleRemote` and its files in `lib/exampleremote`, `share/doc/exampleremote` and `share/exampleremote`. It adds `<id>.desktop`, `<id>.metainfo.xml` and PNG icons in `share/icons/hicolor`. The metainfo is NovaDesk's under the brand's names, says the client is based on FluxDesk and leaves out NovaDesk's links, screenshots and logo. |
 
-- `id` is reverse DNS with at least three parts of letters and digits, such as `com.example.Remote`. Flatpak allows dashes only in the last part. It must differ from FluxDesk's IDs.
-- `fileName` names the program, the macOS bundle, the Linux folders and the release archives. It defaults to `name` without spaces and symbols and takes 1 to 40 letters, digits and dashes, starting with a letter. It may not start with `Flux`, the prefix of FluxDesk's helper programs.
+- `id` is reverse DNS with at least three parts of letters and digits, such as `com.example.Remote`. Flatpak allows dashes only in the last part. It must differ from NovaDesk's IDs.
+- `fileName` names the program, the macOS bundle, the Linux folders and the release archives. It defaults to `name` without spaces and symbols and takes 1 to 40 letters, digits and dashes, starting with a letter. It may not start with `Nova`, the prefix of NovaDesk's helper programs.
 - `msixName` defaults to `id`. It takes 3 to 46 letters, digits, dots and dashes, so the Lite package can add `Lite`. Set it when `id` is longer.
 - `publisher` must equal the subject of the certificate that signs the MSIX, for example `CN=Example Ltd, O=Example Ltd, C=CH`. It defaults to `CN=` and the organization. Quotes, escapes and the characters `,+="<>#;\$@` inside a value are refused.
 - `icon` is a square PNG of 64 to 1024 pixels and at most 1 MiB, without interlacing. Use 1024 pixels. A smaller icon is scaled up for the large sizes and looks soft. The build writes every size with the Python standard library, and `.icns` with `iconutil` where it exists.
-- Without an icon, the app shows its initial on the accent color and the system shows a generic icon. No FluxDesk logo is used.
+- Without an icon, the app shows its initial on the accent color and the system shows a generic icon. No NovaDesk logo is used.
 
-Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.1-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `FLUX_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and FluxDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say FluxDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
+Use a new build directory for each brand. `packaging/mac.sh`, `linux.sh`, `windows.ps1` and `msix.ps1` read `brand/program` in the build directory and name the bundle, folders and archives after it, such as `ExampleRemote-1.0.1-mac-arm64-local.zip` and `ExampleRemote-Lite-win64.zip`. With `NOVA_BRAND_FILE` set, `packaging/flatpak.sh` builds the brand's ID and command into `ExampleRemote-<version>-linux-<arch>.flatpak`. It needs an icon next to the brand file, and `--dry-run` prints the names without building. The license, NOTICE and TRADEMARKS.md files and NovaDesk's copyright line stay in every package. The Windows service title, firewall rule group and virtual device names still say NovaDesk. Sign with your own certificates. A branded macOS app was built and run. The Windows and Linux packaging of a branded client was checked only as generated files and has not run on Windows or Linux yet. The resource script was checked with a compatible resource compiler only.
 
 ### Optional built-in RDP client
 
-The release packages leave out the [built-in RDP client](desktop.md#built-in-rdp-client). To include it, install FreeRDP 3.14 or newer and configure with `-DFLUX_FREERDP=ON`, with the FreeRDP prefix in `CMAKE_PREFIX_PATH`. CMake also looks in `build-tools/freerdp`. FreeRDP is Apache 2.0 licensed and needs OpenSSL 3. Only `packaging/mac.sh --rdp` sets the option. A package that contains the client must include `licenses/FreeRDP.txt`.
+The release packages leave out the [built-in RDP client](desktop.md#built-in-rdp-client). To include it, install FreeRDP 3.14 or newer and configure with `-DNOVA_FREERDP=ON`, with the FreeRDP prefix in `CMAKE_PREFIX_PATH`. CMake also looks in `build-tools/freerdp`. FreeRDP is Apache 2.0 licensed and needs OpenSSL 3. Only `packaging/mac.sh --rdp` sets the option. A package that contains the client must include `licenses/FreeRDP.txt`.
 
 This minimal FreeRDP build was used for testing. The server and sample settings only build the test server.
 
@@ -227,11 +227,11 @@ cmake -S freerdp-3.35.0 -B freerdp-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build freerdp-build && cmake --install freerdp-build
 ```
 
-The client uses the display control, graphics pipeline and dynamic channels. Like other FreeRDP clients it also loads the device channel without devices and a sound channel that plays nothing, and it tells the computer not to send sound. It turns every other kind of redirection off at run time, so a full FreeRDP from a Linux distribution also works. Network Level Authentication needs MD4 and RC4. OpenSSL 3 keeps them in its legacy provider, which packages do not ship, so build FreeRDP with its own copies as above. The macOS build copies the three FreeRDP libraries into the app's `Frameworks` and the Windows build puts them beside **FluxDesk.exe**. On Linux the libraries come from the system or from the library path.
+The client uses the display control, graphics pipeline and dynamic channels. Like other FreeRDP clients it also loads the device channel without devices and a sound channel that plays nothing, and it tells the computer not to send sound. It turns every other kind of redirection off at run time, so a full FreeRDP from a Linux distribution also works. Network Level Authentication needs MD4 and RC4. OpenSSL 3 keeps them in its legacy provider, which packages do not ship, so build FreeRDP with its own copies as above. The macOS build copies the three FreeRDP libraries into the app's `Frameworks` and the Windows build puts them beside **NovaDesk.exe**. On Linux the libraries come from the system or from the library path.
 
 With the option, CTest adds `rdp-session`. It starts FreeRDP's `sfreerdp-server` with a generated certificate on a free port and connects over loopback. That server has no option to bind one address, so it listens on all network interfaces while the test runs. `rdp-client` runs in every build and checks key positions and certificate pins.
 
-**macOS.** `bash packaging/mac.sh --rdp`, with or without `--lite`, builds with the option and adds `-rdp` to the archive name. `packaging/mac-bundle.py` gives the three FreeRDP libraries `@rpath` install names, points them at the bundled OpenSSL, removes rpaths that lead outside the app and stops if `licenses/FreeRDP.txt` is missing. After `--check-runtime` the script runs `rdp-session` again with `DYLD_LIBRARY_PATH` set to the app's `Frameworks`, so FreeRDP, OpenSSL and the transport load from the bundle. It needs `sfreerdp-server`, so build FreeRDP as above. CMake finds it in `build-tools/freerdp` or through the `CMAKE_PREFIX_PATH` environment variable, and `FLUX_BUILD_DIR` reuses an existing build folder. A full FreeRDP, such as Homebrew's, links more libraries, for example FFmpeg, and the bundle step copies each of them into the app. Check their licenses first.
+**macOS.** `bash packaging/mac.sh --rdp`, with or without `--lite`, builds with the option and adds `-rdp` to the archive name. `packaging/mac-bundle.py` gives the three FreeRDP libraries `@rpath` install names, points them at the bundled OpenSSL, removes rpaths that lead outside the app and stops if `licenses/FreeRDP.txt` is missing. After `--check-runtime` the script runs `rdp-session` again with `DYLD_LIBRARY_PATH` set to the app's `Frameworks`, so FreeRDP, OpenSSL and the transport load from the bundle. It needs `sfreerdp-server`, so build FreeRDP as above. CMake finds it in `build-tools/freerdp` or through the `CMAKE_PREFIX_PATH` environment variable, and `NOVA_BUILD_DIR` reuses an existing build folder. A full FreeRDP, such as Homebrew's, links more libraries, for example FFmpeg, and the bundle step copies each of them into the app. Check their licenses first.
 
 **Windows.** vcpkg's `freerdp` port builds against OpenSSL with FreeRDP's own MD4 and RC4 turned off, so Network Level Authentication would need OpenSSL's legacy provider. Turn them on with an overlay triplet, and use `arm64-windows` on Arm:
 
@@ -243,9 +243,9 @@ Add-Content triplets\x64-windows.cmake 'if(PORT STREQUAL "freerdp")', `
 vcpkg install freerdp:x64-windows --overlay-triplets=triplets
 ```
 
-Then configure FluxDesk with `-DFLUX_FREERDP=ON` and `$env:VCPKG_ROOT\installed\x64-windows` in `CMAKE_PREFIX_PATH`. The build copies only the three FreeRDP DLLs beside **FluxDesk.exe**. List the other DLLs they need with `dumpbin /dependents`, such as vcpkg's zlib and cJSON, and copy those as well. `packaging/windows.ps1` does not set the option. This has not been built on Windows.
+Then configure NovaDesk with `-DNOVA_FREERDP=ON` and `$env:VCPKG_ROOT\installed\x64-windows` in `CMAKE_PREFIX_PATH`. The build copies only the three FreeRDP DLLs beside **NovaDesk.exe**. List the other DLLs they need with `dumpbin /dependents`, such as vcpkg's zlib and cJSON, and copy those as well. `packaging/windows.ps1` does not set the option. This has not been built on Windows.
 
-**Linux.** Install the distribution's FreeRDP 3 development files and check that `pkg-config --modversion freerdp3` reports 3.14 or newer: `freerdp3-dev` and `libwinpr3-dev` on Debian 13, Ubuntu 25.04 and newer, or `freerdp-devel` on Fedora. Debian 12 has only FreeRDP 2. Elsewhere build FreeRDP as above. Then configure with `-DFLUX_FREERDP=ON`. The distributions do not package the sample server, so CTest adds `rdp-session` only when `sfreerdp-server` is found. `packaging/linux.sh` does not set the option. The **Desktop packages** workflow has an `rdp` input for manual runs. It starts the separate `rdp-linux` job, which builds the lite edition on Ubuntu 26.04 with the distribution's FreeRDP and runs `rdp-client`. That job cannot fail the package jobs and has not run yet.
+**Linux.** Install the distribution's FreeRDP 3 development files and check that `pkg-config --modversion freerdp3` reports 3.14 or newer: `freerdp3-dev` and `libwinpr3-dev` on Debian 13, Ubuntu 25.04 and newer, or `freerdp-devel` on Fedora. Debian 12 has only FreeRDP 2. Elsewhere build FreeRDP as above. Then configure with `-DNOVA_FREERDP=ON`. The distributions do not package the sample server, so CTest adds `rdp-session` only when `sfreerdp-server` is found. `packaging/linux.sh` does not set the option. The **Desktop packages** workflow has an `rdp` input for manual runs. It starts the separate `rdp-linux` job, which builds the lite edition on Ubuntu 26.04 with the distribution's FreeRDP and runs `rdp-client`. That job cannot fail the package jobs and has not run yet.
 
 The release packages stay without the client for now. FreeRDP is a large C library that parses everything the remote computer sends, and its security fixes would have to reach every package quickly. The Windows build needs the triplet and extra DLLs above and has not been built, older Linux distributions lack FreeRDP 3.14, and a real session has been tested only on macOS.
 
@@ -269,7 +269,7 @@ npx wrangler deploy
 npx wrangler secret put APTABASE_KEY   # paste the key when asked
 ```
 
-`deploy` prints the address. Add `/report` to it and save it on GitHub under **Settings → Secrets and variables → Actions → Variables** as `FLUX_STATS_URL`, such as `https://fluxdesk-stats.example.workers.dev/report`. The **Desktop packages** workflow passes it only when it runs on a version tag, so test builds and forks don't report. Other builds have statistics only with `-DFLUX_STATS_URL=...` or the environment variable of that name. A build folder keeps the value from its first configuration. Renamed clients ignore it. `build-info.json` records it, as rebuilding the same Windows binaries needs it.
+`deploy` prints the address. Add `/report` to it and save it on GitHub under **Settings → Secrets and variables → Actions → Variables** as `NOVA_STATS_URL`, such as `https://novadesk-stats.example.workers.dev/report`. The **Desktop packages** workflow passes it only when it runs on a version tag, so test builds and forks don't report. Other builds have statistics only with `-DNOVA_STATS_URL=...` or the environment variable of that name. A build folder keeps the value from its first configuration. Renamed clients ignore it. `build-info.json` records it, as rebuilding the same Windows binaries needs it.
 
 The address is public, so someone can still send made-up reports to it. The relay takes only the exact values the app sends and at most 20 reports a minute from one IP address, which limits this but can't prevent it. To change the key, run `npx wrangler secret put APTABASE_KEY` again. No new app release is needed.
 
@@ -278,18 +278,18 @@ Read the numbers from the events in Aptabase, not from its user count, which sta
 | Question | Event to count |
 | --- | --- |
 | New computers | `first_run` |
-| Computers with FluxDesk running in a month | `active_month` |
+| Computers with NovaDesk running in a month | `active_month` |
 | People using it on a day | `active_day` |
 
 Filter by system, version, or the properties `country`, `processor` and `edition`. Aptabase's own map shows the relay, not the users. The numbers only include people who agreed, and Full and Lite on one computer count separately. Debug builds appear under Aptabase's debug mode.
 
-**Downloads.** `python3 packaging/downloads.py` shows how often each release was downloaded, by system. GitHub keeps only running totals, so the **Download counts** workflow adds them to `packaging/downloads.csv` once a week. Downloads aren't people: bots, repeated downloads and app updates are included.
+**Downloads.** `python3 packaging/downloads.py` shows how often each release was downloaded, by system. GitHub keeps only running totals, so the **Download counts** workflow adds them to `packaging/downloads.csv` each time you run it. Downloads aren't people: bots, repeated downloads and app updates are included.
 
 ## Updates from releases
 
 The app offers the newest published GitHub release that is not a draft or prerelease. To give everyone an update:
 
-1. Raise the version in `project(FluxDesk VERSION …)` in `CMakeLists.txt`. The app compares only versions, so a release with the same number reaches nobody.
+1. Raise the version in `project(NovaDesk VERSION …)` in `CMakeLists.txt`. The app compares only versions, so a release with the same number reaches nobody.
 2. Push the tag `v<version>` and run the **Desktop packages** workflow on it with **all**. It makes a draft release.
 3. Check the draft, then publish it. Its text appears in the app under what is new.
 4. In the website's repository, run `python src/build.py --release` and publish the pages. The Download page offers a new release by itself, but visitors without JavaScript and the guides need the build.
@@ -298,11 +298,11 @@ The app offers the newest published GitHub release that is not a draft or prerel
 
 The updater also needs the `SHA256SUMS.txt` that the workflow adds. It refuses a package without a matching checksum. The checksum comes from the same release, so it protects against damaged downloads, not against someone who can publish releases in the repository. Protect those accounts with two-factor authentication.
 
-**macOS permissions.**  macOS ties Screen Recording and Accessibility to an app's signature. An ordinary ad hoc signature changes with every build. `packaging/mac.sh` therefore signs with the requirement that the bundle has FluxDesk's identifier, so later versions count as the same app. Another program on the same Mac could claim that identifier. A Developer ID signature closes that gap, and apps signed with one keep the permissions given to earlier ones. The app refuses an update that doesn't meet its own requirement. Keychain items stay tied to the exact build without a Developer ID, so each version hands the key of a managed computer to the next one during an update.
+**macOS permissions.**  macOS ties Screen Recording and Accessibility to an app's signature. An ordinary ad hoc signature changes with every build. `packaging/mac.sh` therefore signs with the requirement that the bundle has NovaDesk's identifier, so later versions count as the same app. Another program on the same Mac could claim that identifier. A Developer ID signature closes that gap, and apps signed with one keep the permissions given to earlier ones. The app refuses an update that doesn't meet its own requirement. Keychain items stay tied to the exact build without a Developer ID, so each version hands the key of a managed computer to the next one during an update.
 
-**Renamed clients** have no updates, because FluxDesk's releases would replace them. Pass `-DFLUX_UPDATE_REPO=owner/name` for your own repository with packages named after your `fileName`. An empty value builds any client without updates.
+**Renamed clients** have no updates, because NovaDesk's releases would replace them. Pass `-DNOVA_UPDATE_REPO=owner/name` for your own repository with packages named after your `fileName`. An empty value builds any client without updates.
 
-`-DFLUX_UPDATE_HOST=http://127.0.0.1:<port>` takes updates from a server of yours instead of GitHub, with GitHub's paths below `/api/<owner/name>` and `/web/<owner/name>`. Use it to try a whole update with real packages. Never publish such a build.
+`-DNOVA_UPDATE_HOST=http://127.0.0.1:<port>` takes updates from a server of yours instead of GitHub, with GitHub's paths below `/api/<owner/name>` and `/web/<owner/name>`. Use it to try a whole update with real packages. Never publish such a build.
 
 ## Before public distribution
 

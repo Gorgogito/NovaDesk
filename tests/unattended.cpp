@@ -21,7 +21,7 @@
 #include <QThread>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 template<class Pred> bool until(Pred pred,int timeout=8000) {
@@ -40,7 +40,7 @@ struct Pattern final : Capture {
     void release() override {}
     QImage pixels() override {return img;}
 };
-std::unique_ptr<Capture> source(const flux::Display &,int,Sound) {return std::make_unique<Pattern>();}
+std::unique_ptr<Capture> source(const nova::Display &,int,Sound) {return std::make_unique<Pattern>();}
 struct Server {
     QProcess process;
     QByteArray key;
@@ -137,7 +137,7 @@ void parsing() {
 }
 void run(const QString &root) {
     auto environment=QProcessEnvironment::systemEnvironment();
-    environment.insert("FLUX_GROUP_ROUTES",R"([["Desk","IT"],["Desk","Sales"]])");
+    environment.insert("NOVA_GROUP_ROUTES",R"([["Desk","IT"],["Desk","Sales"]])");
     Server server(root,environment);
     Team owner(nullptr);
     login(owner,server.url,server.key);
@@ -163,7 +163,7 @@ void run(const QString &root) {
     QString result="pending";
     computer->allow(consent,[&](QString error){result=error;});
     check(until([&]{return result!="pending";}) && result.isEmpty() && computer->consent() && computer->consent()->groups==QStringList{"IT"},"opt in");
-    // A list changed outside FluxDesk counts as off.
+    // A list changed outside NovaDesk counts as off.
     {
         QSettings prefs;QString key;
         for (const auto &k:prefs.allKeys()) if (k.startsWith("teamUnattended/")) key=k;
@@ -280,7 +280,7 @@ void run(const QString &root) {
     log=actions(owner);
     check(log.contains("unattended opt-in") && log.contains("unattended opt-out"),"opt-in and opt-out audit");
     for (const auto &event:request(owner,"audit")["events"].toArray())
-        check(!event.toObject()["detail"].toString().contains("flux://"),"invitation in the audit log");
+        check(!event.toObject()["detail"].toString().contains("nova://"),"invitation in the audit log");
 }
 }
 int main(int argc,char **argv) {
@@ -292,7 +292,7 @@ int main(int argc,char **argv) {
 #ifdef Q_OS_LINUX
     qputenv("XDG_DATA_HOME",temp.path().toUtf8());
 #endif
-    app.setOrganizationName("FluxDesk");app.setApplicationName("UnattendedTests");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("UnattendedTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     QSslSocket::setActiveBackend("openssl");
     try {

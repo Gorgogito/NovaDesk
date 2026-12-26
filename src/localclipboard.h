@@ -6,7 +6,7 @@
 #include <functional>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // The clipboard of this computer, one for all sessions. It knows who put the
 // contents there, so that nothing goes back to where it came from and no
 // session passes on by itself what another one brought.

@@ -26,7 +26,7 @@
 #include <QScreen>
 #include <cstring>
 #include <memory>
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -35,7 +35,7 @@
 #include <X11/Xlib.h>
 #endif
 
-namespace flux {
+namespace nova {
 #ifdef Q_OS_WIN
 using Microsoft::WRL::ComPtr;
 namespace {
@@ -363,7 +363,7 @@ bool holds(Display *x,const QByteArray &atoms,const char *name) {
 // The folders open in each window of the file manager, as Files (Nautilus)
 // tells anyone who asks. Others tell nothing.
 QStringList openFolders(const QString &window) {
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
     auto ask=QDBusMessage::createMethodCall("org.freedesktop.FileManager1","/org/freedesktop/FileManager1","org.freedesktop.DBus.Properties","Get");
     ask.setAutoStartService(false);
     ask<<QString("org.freedesktop.FileManager1")<<QString("OpenWindowsWithLocations");

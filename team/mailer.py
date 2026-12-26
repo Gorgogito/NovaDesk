@@ -35,7 +35,7 @@ HOST = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 LARGEST = 262144
 TEMPLATES = {
     "verify-address": ("Confirm your email address for $workspace",
-                       "Your confirmation code is $code.\n\nEnter it in FluxDesk within 15 minutes. "
+                       "Your confirmation code is $code.\n\nEnter it in NovaDesk within 15 minutes. "
                        "If you did not ask for this, ignore this message."),
     "public-verify": ("Confirm your request to $workspace",
                       "Your confirmation code is $code.\n\nEnter it on the support page within 15 minutes to send "
@@ -53,7 +53,7 @@ TEMPLATES = {
     "test": ("Test message from $workspace", "Email delivery from $workspace works."),
 }
 SAMPLE = dict(workspace="Studio", ticket=42, subject="Printer offline", priority="Normal", author="Sam Example",
-              message="The printer on the second floor shows an error.", code="123456", token="[FluxDesk #42-0a1b2c3d]",
+              message="The printer on the second floor shows an error.", code="123456", token="[NovaDesk #42-0a1b2c3d]",
               when="2026-12-21 10:00", link="https://team.example.org/support", respond="Reply to this email to answer.")
 # Cut imported mail at the first line that starts quoted history or a signature.
 QUOTED = re.compile(r"(On .{1,200} wrote:|-{2,} ?Original Message ?-{2,}|_{10,}|From: .+|Sent from my .+|--)",
@@ -93,9 +93,9 @@ def stamp(seconds):
 def calendar(origin, brand, ticket, times, now):
     # The same UIDs as the desktop export, so its review and import still match.
     host = hashlib.sha256(origin.encode()).hexdigest()[:16]
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FluxDesk//Support//EN"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NovaDesk//Support//EN"]
     for start in times:
-        lines += ["BEGIN:VEVENT", f"UID:{host}-{ticket}-{stamp(start)}@fluxdesk", f"DTSTAMP:{stamp(now)}",
+        lines += ["BEGIN:VEVENT", f"UID:{host}-{ticket}-{stamp(start)}@novadesk", f"DTSTAMP:{stamp(now)}",
                   f"DTSTART:{stamp(start)}", f"DTEND:{stamp(start + 1800)}", f"SUMMARY:{brand} support #{ticket}",
                   "END:VEVENT"]
     return "\r\n".join(lines + ["END:VCALENDAR", ""])
@@ -103,25 +103,25 @@ def calendar(origin, brand, ticket, times, now):
 
 class Mailer:
     def __init__(self, config):
-        self.host = hostname(config.get("FLUX_SMTP_HOST", ""), "FLUX_SMTP_HOST")
-        self.security = config.get("FLUX_SMTP_SECURITY", "starttls")
-        require(self.security in ("starttls", "tls"), "Set FLUX_SMTP_SECURITY to starttls or tls.")
-        self.port = port(config, "FLUX_SMTP_PORT", 465 if self.security == "tls" else 587)
-        self.user, self.password = config.get("FLUX_SMTP_USER", ""), config.get("FLUX_SMTP_PASSWORD", "")
-        require(bool(self.user) == bool(self.password), "Set both FLUX_SMTP_USER and FLUX_SMTP_PASSWORD, or neither.")
-        self.sender = intake.email_address(config.get("FLUX_SMTP_FROM", ""))
+        self.host = hostname(config.get("NOVA_SMTP_HOST", ""), "NOVA_SMTP_HOST")
+        self.security = config.get("NOVA_SMTP_SECURITY", "starttls")
+        require(self.security in ("starttls", "tls"), "Set NOVA_SMTP_SECURITY to starttls or tls.")
+        self.port = port(config, "NOVA_SMTP_PORT", 465 if self.security == "tls" else 587)
+        self.user, self.password = config.get("NOVA_SMTP_USER", ""), config.get("NOVA_SMTP_PASSWORD", "")
+        require(bool(self.user) == bool(self.password), "Set both NOVA_SMTP_USER and NOVA_SMTP_PASSWORD, or neither.")
+        self.sender = intake.email_address(config.get("NOVA_SMTP_FROM", ""))
         self.domain = self.sender.rsplit("@", 1)[1]
-        self.brand = config.get("FLUX_MAIL_BRAND", "FluxDesk").strip()
+        self.brand = config.get("NOVA_MAIL_BRAND", "NovaDesk").strip()
         require(0 < len(self.brand) <= 48 and self.brand.isprintable() and not set("[]#<>\"") & set(self.brand),
-                "Use a short single-line FLUX_MAIL_BRAND without brackets or quotes.")
-        secret = config.get("FLUX_MAIL_SECRET", "")
-        require(not secret or len(secret) >= 32, "FLUX_MAIL_SECRET needs at least 32 characters.")
-        self.key = hmac.digest(secret.encode(), b"fluxdesk-mail-v1", "sha256") if secret else None
+                "Use a short single-line NOVA_MAIL_BRAND without brackets or quotes.")
+        secret = config.get("NOVA_MAIL_SECRET", "")
+        require(not secret or len(secret) >= 32, "NOVA_MAIL_SECRET needs at least 32 characters.")
+        self.key = hmac.digest(secret.encode(), b"novadesk-mail-v1", "sha256") if secret else None
         self.codes_key = self.key or secrets.token_bytes(32)
-        origin = config.get("FLUX_PUBLIC_ORIGIN", "").rstrip("/")
+        origin = config.get("NOVA_PUBLIC_ORIGIN", "").rstrip("/")
         self.origin = origin if https(origin, True) else ""
         self.templates = {}
-        folder = config.get("FLUX_MAIL_TEMPLATES", "")
+        folder = config.get("NOVA_MAIL_TEMPLATES", "")
         if folder:
             for name in TEMPLATES:
                 path = Path(folder) / (name + ".txt")
@@ -131,18 +131,18 @@ class Mailer:
                     subject, _, body = content.decode("utf-8").replace("\r\n", "\n").partition("\n")
                     self.templates[name] = (subject, body.removeprefix("\n"))
         self.imap = None
-        if config.get("FLUX_IMAP_HOST"):
-            require(self.key, "Mail intake needs FLUX_MAIL_SECRET.")
-            self.imap = dict(host=hostname(config["FLUX_IMAP_HOST"], "FLUX_IMAP_HOST"),
-                             port=port(config, "FLUX_IMAP_PORT", 993), user=config.get("FLUX_IMAP_USER", ""),
-                             password=config.get("FLUX_IMAP_PASSWORD", ""),
-                             folder=config.get("FLUX_IMAP_FOLDER", "INBOX"))
-            require(self.imap["user"] and self.imap["password"], "Set FLUX_IMAP_USER and FLUX_IMAP_PASSWORD.")
+        if config.get("NOVA_IMAP_HOST"):
+            require(self.key, "Mail intake needs NOVA_MAIL_SECRET.")
+            self.imap = dict(host=hostname(config["NOVA_IMAP_HOST"], "NOVA_IMAP_HOST"),
+                             port=port(config, "NOVA_IMAP_PORT", 993), user=config.get("NOVA_IMAP_USER", ""),
+                             password=config.get("NOVA_IMAP_PASSWORD", ""),
+                             folder=config.get("NOVA_IMAP_FOLDER", "INBOX"))
+            require(self.imap["user"] and self.imap["password"], "Set NOVA_IMAP_USER and NOVA_IMAP_PASSWORD.")
             # imaplib sends commands in ASCII. Other names would need modified UTF-7 (RFC 3501 section 5.1.3).
-            require(re.fullmatch(r"[\w ./-]{1,64}", self.imap["folder"], re.ASCII), "Check FLUX_IMAP_FOLDER.")
+            require(re.fullmatch(r"[\w ./-]{1,64}", self.imap["folder"], re.ASCII), "Check NOVA_IMAP_FOLDER.")
         self.dmarc = None
-        if config.get("FLUX_IMAP_REQUIRE_DMARC", "0") == "1":
-            self.dmarc = hostname(config.get("FLUX_IMAP_AUTHSERV", ""), "FLUX_IMAP_AUTHSERV").lower()
+        if config.get("NOVA_IMAP_REQUIRE_DMARC", "0") == "1":
+            self.dmarc = hostname(config.get("NOVA_IMAP_AUTHSERV", ""), "NOVA_IMAP_AUTHSERV").lower()
         self.deliver = self.smtp      # Tests replace these two transports.
         self.connect = lambda: Imap(self.imap)
         self.transient = []
@@ -298,7 +298,7 @@ def describe(exc):
 
 
 def configure(ws, config):
-    ws.mailer = Mailer(config) if config.get("FLUX_SMTP_HOST") else None
+    ws.mailer = Mailer(config) if config.get("NOVA_SMTP_HOST") else None
 
 
 def enabled(ws):

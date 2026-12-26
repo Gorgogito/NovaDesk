@@ -1,6 +1,6 @@
 #include "touch.h"
 #include "language.h"
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "phone.h"
 #include "phonewidgets.h"
 #endif
@@ -17,7 +17,7 @@
 #include <cmath>
 #include <tuple>
 
-namespace flux {
+namespace nova {
 namespace {
 // Fingers that land within this time make one gesture. Until then a direct
 // touch presses no button over there, because that could not be taken back.
@@ -47,14 +47,14 @@ public:
         setFocusPolicy(Qt::NoFocus);setCursor(Qt::PointingHandCursor);
     }
     QSize sizeHint() const override {
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
         return {40,42}; // TouchBar::place() gives the width.
 #else
         auto f=font();f.setPixelSize(13);
         return {icon().isNull()?qMax(42,QFontMetrics(f).horizontalAdvance(text())+20):46,38};
 #endif
     }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     Drawing draw;
     // A key that stays down is filled, so that nobody forgets about it.
     void paintEvent(QPaintEvent *) override {
@@ -281,7 +281,7 @@ void TouchControl::expired() {
     if (view->touchUse()!=TouchView::Use::Control) return;
     phase=Phase::Holding;
     ring(trackpad()?spotPoint():start);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     if (QSettings().value("vibrate",true).toBool()) Phone::buzz(); // A finger covers the ring.
 #endif
 }
@@ -372,7 +372,7 @@ TouchBar::TouchBar(QWidget *viewer,KeyboardHost host,bool securityKeys,bool text
     moreKey=addKey("touchMore","Fn",tr("More keys, such as F1 and Delete"));
     moreKey->setCheckable(true);
     connect(moreKey,&QAbstractButton::toggled,this,[this](bool on){
-#ifndef FLUX_MOBILE // There place() knows which ones have a spot.
+#ifndef NOVA_MOBILE // There place() knows which ones have a spot.
         for (auto *k:std::as_const(usual)) k->setVisible(!on);
         for (auto *k:std::as_const(rare)) k->setVisible(on);
 #else
@@ -400,7 +400,7 @@ TouchBar::TouchBar(QWidget *viewer,KeyboardHost host,bool securityKeys,bool text
     connect(modeKey,&QAbstractButton::clicked,this,[this]{
         emit modeToggled(modeKey->property("mode").toInt()==TouchControl::Trackpad?TouchControl::Direct:TouchControl::Trackpad);
     });
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     auto *enter=addKey("touchEnter",{},"Enter");
     enter->setAutoRepeat(true);enter->setAutoRepeatDelay(400);enter->setAutoRepeatInterval(70);
     connect(enter,&QAbstractButton::clicked,this,[this]{press(Qt::Key_Return);});
@@ -450,7 +450,7 @@ void TouchBar::latch(int key,bool on) {
 void TouchBar::releaseLatched() {
     while (!latched.isEmpty()) latch(latched.last(),false);
 }
-void TouchBar::sent(const flux::Input &e) {
+void TouchBar::sent(const nova::Input &e) {
     // Over there everything was let go, or someone let go of a modifier.
     if (e.action==Action::Release || (e.action==Action::KeyUp && latched.contains(e.code))) {
         for (int key:e.action==Action::Release?std::exchange(latched,{}):QList<int>{e.code}) {
@@ -495,7 +495,7 @@ void TouchBar::place() {
     auto *viewer=parentWidget();
     QList<QRect> spots;
     QList<QAbstractButton *> shown;
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     const auto area=viewer->contentsRect(); // From edge to edge, like the keyboard below it.
     constexpr int gap=6,pad=8,apart=0,height=42;
     const bool wide=area.width()>=600,more=moreKey->isChecked();
@@ -562,7 +562,7 @@ bool TouchBar::eventFilter(QObject *object,QEvent *event) {
 }
 void TouchBar::paintEvent(QPaintEvent *) {
     QPainter p(this);p.setRenderHint(QPainter::Antialiasing);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     p.fillRect(rect(),ui::nightColors().field);
 #else
     auto fill=ui::colors().field;fill.setAlpha(236);

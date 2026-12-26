@@ -4,7 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
-using namespace flux;
+using namespace nova;
 using us=std::int64_t;
 struct Pending { Delivery frame; us ack; };
 struct Summary {int p95;int rate;int delivered;};

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>@app_id@</id>
-  <name>FluxDesk</name>
+  <name>NovaDesk</name>
   <summary>Share a screen or connect to another desktop by invitation</summary>
-  <developer id="io.github.fluxdeskk">
-    <name>TLK Industries</name>
+  <developer id="io.github.gorgogito">
+    <name>NovaDesk</name>
   </developer>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
@@ -15,20 +15,20 @@
       keyboard and mouse control. On Wayland, choose a screen in the system picker.</p>
   </description>
   <launchable type="desktop-id">@app_id@.desktop</launchable>
-  <url type="homepage">https://fluxdeskk.github.io/</url>
-  <url type="bugtracker">https://github.com/Fluxdeskk/FluxDesk/issues</url>
-  <url type="vcs-browser">https://github.com/Fluxdeskk/FluxDesk</url>
+  <url type="homepage">https://github.com/Gorgogito/NovaDesk</url>
+  <url type="bugtracker">https://github.com/Gorgogito/NovaDesk/issues</url>
+  <url type="vcs-browser">https://github.com/Gorgogito/NovaDesk</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://fluxdeskk.github.io/assets/docs/connect-to-remote-computer-1600.jpg</image>
+      <image>https://github.com/Gorgogito/NovaDesk-1600.jpg</image>
       <caption>Your computers, and a code to connect or share</caption>
     </screenshot>
     <screenshot>
-      <image>https://fluxdeskk.github.io/assets/docs/share-screen-remote-control-settings-1600.jpg</image>
+      <image>https://github.com/Gorgogito/NovaDesk-1600.jpg</image>
       <caption>Choose the screens and what the other person can do</caption>
     </screenshot>
   </screenshots>
   <releases>
-    <release version="@PROJECT_VERSION@" type="stable" date="@FLUX_BUILD_DATE@"/>
+    <release version="@PROJECT_VERSION@" type="stable" date="@NOVA_BUILD_DATE@"/>
   </releases>
 </component>

@@ -5,7 +5,7 @@ namespace {
 struct Still final : Capture {
     QImage image;
     int n=0;
-    explicit Still(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(0x336699);}
+    explicit Still(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(0x336699);}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
@@ -29,7 +29,7 @@ void put(const QByteArray &order) {
     else if (word[0]=="image") qApp->clipboard()->setImage(photo(word[1].toInt(),word[2].toInt(),false));
 }
 int pairHost() {
-    auto sink=[](const flux::Display &,Input e){
+    auto sink=[](const nova::Display &,Input e){
         // What a program there would paste at the moment the key arrives. The
         // main thread owns the clipboard, as in the app.
         if (e.action==Action::KeyDown || e.action==Action::KeyUp || e.action==Action::Text)
@@ -38,7 +38,7 @@ int pairHost() {
     // Never into a real folder of this computer.
     static QTemporaryDir folder;
     QThread net;net.start();
-    auto *link=new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},sink);
+    auto *link=new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Still>(d);},{},sink);
     Collaboration tools(link,true);
     tools.setSaveFolder(folder.path());tools.setFolderLookup([](QPoint){return folder.path();});
     link->moveToThread(&net);

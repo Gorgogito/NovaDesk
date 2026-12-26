@@ -12,7 +12,7 @@
 // Virtual controllers use ViGEmBus. Its requests are small, so they are stated
 // here. Names and numbers follow BusShared.h of that project.
 // Copyright (c) 2016-2023 Nefarius Software Solutions e.U. and Contributors, MIT.
-namespace flux {
+namespace nova {
 namespace {
 constexpr GUID busClass{0x96E42B22,0xF5E9,0x42F8,{0xB0,0x43,0xED,0x0F,0x93,0x2F,0x01,0x4F}};
 constexpr DWORD request(DWORD number,DWORD access) {
@@ -352,7 +352,7 @@ PadBus openPadBus(bool ask,const CancelScreen &cancelled) {
         return {false,{},
             error==ERROR_CANCELLED ? "Administrator approval was cancelled. Gamepads are off." :
             error==ERROR_ELEVATION_REQUIRED ? "Gamepads need an administrator once. Choose Settings > Startup and sign-in on this computer." :
-            "Cannot start the gamepad helper. Extract the complete FluxDesk package and try again."};
+            "Cannot start the gamepad helper. Extract the complete NovaDesk package and try again."};
     }
     // The first use installs the driver.
     for (const auto until=micros()+60000000;micros()<until && !cancelled->load();Sleep(100)) {

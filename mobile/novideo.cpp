@@ -3,7 +3,7 @@
 
 // The test build on a Mac draws video like a phone, but has no phone's
 // decoder. It tells hosts that it takes no video.
-namespace flux {
+namespace nova {
 struct PhoneVideo::Impl {};
 bool PhoneVideo::available() {return false;}
 PhoneVideo::PhoneVideo(QSize) {throw std::runtime_error("This build cannot decode video.");}

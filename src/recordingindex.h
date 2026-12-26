@@ -2,7 +2,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 
-namespace flux {
+namespace nova {
 // Local metadata only. The caller must review and confirm expired files.
 namespace RecordingIndex {
 QJsonArray entries();

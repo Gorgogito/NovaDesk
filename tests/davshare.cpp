@@ -36,7 +36,7 @@
 #include <unistd.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const QString &what) {if (!ok) throw std::runtime_error(what.toStdString());}
 // The sign-in of each drive by its port. Requests built here use it.
@@ -213,7 +213,7 @@ QByteArray reply(quint32 id,quint16 status,const QJsonObject &o) {
 
 #ifdef Q_OS_MACOS
 // The system's own WebDAV client, the one Finder uses, against the drive. Opt-in with
-// FLUX_DRIVE_MOUNT=1 because it mounts a volume, in a temporary folder, for a minute.
+// NOVA_DRIVE_MOUNT=1 because it mounts a volume, in a temporary folder, for a minute.
 // Every file operation runs in another process so this one can keep serving.
 struct Run {int code=-1;QByteArray out;};
 Run run(const QString &program,const QStringList &args,int ms=30000,const QString &input={}) {
@@ -253,7 +253,7 @@ int mountCheck() {
     }
     const auto keyFile=work.filePath("signin");
     check(save(keyFile,secret) && QFile::setPermissions(keyFile,QFile::ReadOwner|QFile::WriteOwner),"Sign-in file");
-    auto r=run("/sbin/mount_webdav",{"-S","-a","0","-v","FluxDesk test",url,mount},60000,keyFile);
+    auto r=run("/sbin/mount_webdav",{"-S","-a","0","-v","NovaDesk test",url,mount},60000,keyFile);
     QFile::remove(keyFile);
     check(r.code==0,"mount_webdav failed: "+QString::fromUtf8(r.out));
     mounted=true;
@@ -285,7 +285,7 @@ int mountCheck() {
     check(r.code==0 && !QFile::exists(root+"/made"),"Removing a folder: "+QString::fromUtf8(r.out));++checks;
     // Finder copies extended attributes as ._ files. Whatever the drive does with them,
     // the copy itself must arrive intact.
-    check(save(work.filePath("tagged.txt"),"tagged") && run("/usr/bin/xattr",{"-w","org.fluxdesk.test","1",work.filePath("tagged.txt")}).code==0,"Tagged file");
+    check(save(work.filePath("tagged.txt"),"tagged") && run("/usr/bin/xattr",{"-w","org.novadesk.test","1",work.filePath("tagged.txt")}).code==0,"Tagged file");
     r=run("/bin/cp",{work.filePath("tagged.txt"),mount+"/tagged.txt"});
     check(load(root+"/tagged.txt")=="tagged","Copying a file with extended attributes ("+QString::number(r.code)+"): "+QString::fromUtf8(r.out));++checks;
     const auto leftovers=QDir(root).entryList(QDir::AllEntries|QDir::Hidden|QDir::System|QDir::NoDotAndDotDot);
@@ -300,7 +300,7 @@ int mountCheck() {
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
 #ifdef Q_OS_MACOS
-    if (qEnvironmentVariableIntValue("FLUX_DRIVE_MOUNT")==1) {
+    if (qEnvironmentVariableIntValue("NOVA_DRIVE_MOUNT")==1) {
         try {return mountCheck();} catch (const std::exception &e) {std::fprintf(stderr,"FAIL: %s\n",e.what());return 1;}
     }
 #endif

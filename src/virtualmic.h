@@ -6,16 +6,16 @@
 #include <memory>
 #include <optional>
 
-namespace flux {
+namespace nova {
 // Lets programs on this computer use a microphone that arrives from the other
 // computer as an input device. Made only when someone chooses it as the output
 // of a received microphone, and only while that microphone plays.
 //
-// Linux with PulseAudio or PipeWire: pactl loads a null sink that FluxDesk
+// Linux with PulseAudio or PipeWire: pactl loads a null sink that NovaDesk
 // plays into and a source that remaps its monitor, called "<app> microphone".
-// macOS: the FluxDesk microphone driver (packaging/microphone), once an
-// administrator installed it, has a feed device that FluxDesk plays into and
-// a "FluxDesk Microphone" input. Windows has no such interface without a
+// macOS: the NovaDesk microphone driver (packaging/microphone), once an
+// administrator installed it, has a feed device that NovaDesk plays into and
+// a "NovaDesk Microphone" input. Windows has no such interface without a
 // driver, so an installed virtual audio cable serves instead, as on macOS
 // without the driver.
 class VirtualMicrophone {
@@ -32,7 +32,7 @@ public:
     // Removes a source that an earlier run left behind when it crashed. Runs
     // pactl only if a source may be left.
     static void cleanUp();
-    // What other programs show, such as "FluxDesk microphone".
+    // What other programs show, such as "NovaDesk microphone".
     static QString label();
     // For a virtual cable among the outputs on Windows or macOS, the name of
     // its recording side, which other programs choose as their microphone.

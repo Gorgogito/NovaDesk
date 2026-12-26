@@ -2,7 +2,7 @@
 #include <IOKit/hidsystem/IOLLEvent.h>
 #include <algorithm>
 
-namespace flux {
+namespace nova {
 namespace {
 // Programs match the points to the proximity event by this number. Real
 // tablets get small numbers from the system.
@@ -20,7 +20,7 @@ TabletStep TabletPen::step(TabletStep::Kind kind,const PenState &s) const {
     const bool touching=(s.flags&PenState::Near) && (s.flags&PenState::Touching);
     t.pressure=touching?s.pressure/65535.:0;
     // Qt and Chromium read these back with 60 and 90 degrees for 1, and
-    // count y up the screen. FluxDesk viewers measure with Qt.
+    // count y up the screen. NovaDesk viewers measure with Qt.
     t.tiltX=std::clamp(s.tiltX/60.,-1.,1.);
     t.tiltY=std::clamp(-s.tiltY/60.,-1.,1.);
     t.rotation=s.rotation%360?360-s.rotation%360:0;

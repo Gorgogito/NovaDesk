@@ -20,7 +20,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 const QString origin="https://studio.example.org";
@@ -85,13 +85,13 @@ void values() {
 void relays() {
     seed({{"relays",QJsonArray{"https://relay1.example.org","https://relay2.example.org:8443"}}},{});
     // A relay list of the computer itself wins over the profile.
-    qputenv("FLUXDESK_RELAY_URL","https://machine.example.org");
+    qputenv("NOVADESK_RELAY_URL","https://machine.example.org");
     Managed::startRelays();
-    check(!Managed::profileRelays() && qgetenv("FLUXDESK_RELAY_URL")=="https://machine.example.org","machine relays");
-    qunsetenv("FLUXDESK_RELAY_URL");
+    check(!Managed::profileRelays() && qgetenv("NOVADESK_RELAY_URL")=="https://machine.example.org","machine relays");
+    qunsetenv("NOVADESK_RELAY_URL");
     Managed::startRelays();
-    check(Managed::profileRelays() && qgetenv("FLUXDESK_RELAY_URL")=="https://relay1.example.org,https://relay2.example.org:8443","profile relays");
-    qunsetenv("FLUXDESK_RELAY_URL");
+    check(Managed::profileRelays() && qgetenv("NOVADESK_RELAY_URL")=="https://relay1.example.org,https://relay2.example.org:8443","profile relays");
+    qunsetenv("NOVADESK_RELAY_URL");
 }
 // What a person sees: locked choices are disabled with one explanation.
 void windows() {
@@ -156,9 +156,9 @@ int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
     QTemporaryDir temp;
     if (!temp.isValid()) return 2;
-    app.setOrganizationName("FluxDesk");app.setApplicationName("ProfileTests");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("ProfileTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    qunsetenv("FLUXDESK_RELAY_URL");qunsetenv("FLUXDESK_PUBLIC_RELAYS");
+    qunsetenv("NOVADESK_RELAY_URL");qunsetenv("NOVADESK_PUBLIC_RELAYS");
     styleApp();
     try {
         received();values();relays();windows();

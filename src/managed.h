@@ -12,7 +12,7 @@
 #include <memory>
 
 class QTemporaryDir;
-namespace flux {
+namespace nova {
 class Team;
 // One upload to the workspace archive. Progress and the result arrive as signals.
 class ArchiveUpload final : public QObject {

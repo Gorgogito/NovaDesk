@@ -28,9 +28,9 @@ class Checkpoints(unittest.TestCase):
         self.key = b"k" * 40
         self.log = self.folder / "witness" / "audit.jsonl"
         self.log.parent.mkdir()
-        self.config = {"FLUX_AUDIT_KEY_FILE": str(self.keyfile), "FLUX_AUDIT_WITNESS_FILE": str(self.log),
-                       "FLUX_AUDIT_WITNESS_URL": "https://witness.test/checkpoints", "FLUX_AUDIT_WITNESS_TOKEN": "w" * 32,
-                       "FLUX_AUDIT_CHECKPOINT_MINUTES": "10"}
+        self.config = {"NOVA_AUDIT_KEY_FILE": str(self.keyfile), "NOVA_AUDIT_WITNESS_FILE": str(self.log),
+                       "NOVA_AUDIT_WITNESS_URL": "https://witness.test/checkpoints", "NOVA_AUDIT_WITNESS_TOKEN": "w" * 32,
+                       "NOVA_AUDIT_CHECKPOINT_MINUTES": "10"}
         self.path = self.folder / "desk.sqlite"
         self.posted = []
         self.ws = self.workspace()
@@ -57,14 +57,14 @@ class Checkpoints(unittest.TestCase):
         for content in ("k" * 40, "k" * 40 + "\r\n"):
             self.keyfile.write_bytes(content.encode("utf-8"))
             self.workspace()
-        self.workspace(FLUX_AUDIT_KEY_FILE="", FLUX_AUDIT_SECRET="k" * 40)
+        self.workspace(NOVA_AUDIT_KEY_FILE="", NOVA_AUDIT_SECRET="k" * 40)
         self.assertNotIn(b"k" * 32, self.path.read_bytes())
         for content in ("", "k" * 40 + "\nmore", "k" * 20, "k" * 5000):
             self.keyfile.write_bytes(content.encode("utf-8"))
             self.assertRaises(ValueError, Workspace, self.path, config=self.config)
         self.keyfile.write_text("k" * 40)
-        self.assertRaises(ValueError, Workspace, self.path, config=dict(self.config, FLUX_AUDIT_SECRET="k" * 40))
-        self.assertRaises(ValueError, Workspace, self.path, config=dict(self.config, FLUX_AUDIT_KEY_FILE=str(self.folder / "none")))
+        self.assertRaises(ValueError, Workspace, self.path, config=dict(self.config, NOVA_AUDIT_SECRET="k" * 40))
+        self.assertRaises(ValueError, Workspace, self.path, config=dict(self.config, NOVA_AUDIT_KEY_FILE=str(self.folder / "none")))
         if os.name == "posix":
             self.keyfile.chmod(0o640)
             self.assertRaises(ValueError, Workspace, self.path, config=self.config)
@@ -149,7 +149,7 @@ class Checkpoints(unittest.TestCase):
         self.assertIn("no checkpoint", audit.compare(self.ws.db, self.key, self.lines(), "beta")["problems"][-1])
 
     def test_retention_and_command(self):
-        ws = self.workspace(self.folder / "kept.sqlite", FLUX_AUDIT_DAYS="1", FLUX_AUDIT_WITNESS_NAME="kept")
+        ws = self.workspace(self.folder / "kept.sqlite", NOVA_AUDIT_DAYS="1", NOVA_AUDIT_WITNESS_NAME="kept")
         master = ws.initialize("Kept", "Owner")
         witness.tick(ws)
         ws.call(master, "login", {})
@@ -167,7 +167,7 @@ class Checkpoints(unittest.TestCase):
         self.event()
         self.now += 600
         witness.tick(self.ws)
-        env = {k: v for k, v in os.environ.items() if not k.startswith("FLUX_")}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("NOVA_")}
         command = [sys.executable, "-B", "-m", "team.audit", "--key-file", str(self.keyfile), "--witness", str(self.log)]
         good = subprocess.run(command + ["--db", str(self.path)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
@@ -176,7 +176,7 @@ class Checkpoints(unittest.TestCase):
         self.assertEqual(bad.returncode, 1, bad.stderr)
         self.assertIn("PROBLEM: Rollback or truncation", bad.stdout)
         plain = subprocess.run([sys.executable, "-B", str(ROOT / "team" / "audit.py"), "--db", str(self.path)],
-                               env=dict(env, FLUX_AUDIT_SECRET="k" * 40), capture_output=True, text=True, timeout=60)
+                               env=dict(env, NOVA_AUDIT_SECRET="k" * 40), capture_output=True, text=True, timeout=60)
         self.assertEqual((plain.returncode, plain.stdout.count(":")), (0, 2))
 
     def test_audit_view_checks_new_events(self):
@@ -206,7 +206,7 @@ class Checkpoints(unittest.TestCase):
         with self.ws.db:
             self.ws.db.execute("UPDATE events SET detail='edited' WHERE id=5")
         self.assertRaises(audit.IntegrityError, audit.verify, self.ws.db, self.key, full=True)
-        env = {k: v for k, v in os.environ.items() if not k.startswith("FLUX_")}
+        env = {k: v for k, v in os.environ.items() if not k.startswith("NOVA_")}
         check = subprocess.run([sys.executable, "-B", str(ROOT / "team" / "audit.py"), "--db", str(self.path),
                                 "--key-file", str(self.keyfile)], env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(check.returncode, 1)
@@ -234,11 +234,11 @@ class Checkpoints(unittest.TestCase):
         self.assertEqual((done.exception.code, len(kinds)), (0, 11))
 
     def test_configuration(self):
-        for change in (dict(FLUX_AUDIT_WITNESS_FILE="relative.jsonl"), dict(FLUX_AUDIT_WITNESS_FILE=str(self.folder / "no" / "w.jsonl")),
-                       dict(FLUX_AUDIT_WITNESS_URL="http://witness.test/c"), dict(FLUX_AUDIT_WITNESS_URL="https://witness.test/c?k=1"),
-                       dict(FLUX_AUDIT_WITNESS_TOKEN="short"), dict(FLUX_AUDIT_CHECKPOINT_MINUTES="0"),
-                       dict(FLUX_AUDIT_CHECKPOINT_MINUTES="1441"), dict(FLUX_AUDIT_CHECKPOINT_MINUTES="x"),
-                       dict(FLUX_AUDIT_WITNESS_NAME="a b"), dict(FLUX_AUDIT_KEY_FILE="")):
+        for change in (dict(NOVA_AUDIT_WITNESS_FILE="relative.jsonl"), dict(NOVA_AUDIT_WITNESS_FILE=str(self.folder / "no" / "w.jsonl")),
+                       dict(NOVA_AUDIT_WITNESS_URL="http://witness.test/c"), dict(NOVA_AUDIT_WITNESS_URL="https://witness.test/c?k=1"),
+                       dict(NOVA_AUDIT_WITNESS_TOKEN="short"), dict(NOVA_AUDIT_CHECKPOINT_MINUTES="0"),
+                       dict(NOVA_AUDIT_CHECKPOINT_MINUTES="1441"), dict(NOVA_AUDIT_CHECKPOINT_MINUTES="x"),
+                       dict(NOVA_AUDIT_WITNESS_NAME="a b"), dict(NOVA_AUDIT_KEY_FILE="")):
             self.assertRaises((Error, ValueError), Workspace, ":memory:", config=dict(self.config, **change))
         plain = Workspace(":memory:", config={})
         self.addCleanup(plain.db.close)

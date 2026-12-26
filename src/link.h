@@ -15,7 +15,7 @@
 #include <QTimer>
 #include <array>
 
-namespace flux {
+namespace nova {
 struct Net;
 struct Invite {
     QHostAddress address;
@@ -120,7 +120,7 @@ public:
     // Why the displays of the host are visible again.
     enum class Uncovered : quint8 { Asked, Unavailable, Lost, EndedThere };
     // Viewer: what a controller here does.
-    void pad(int index,bool connected,flux::PadState state);
+    void pad(int index,bool connected,nova::PadState state);
     // Host: the viewer may ask for another display mode, or for a restart or
     // shutdown. The person here answers each with answerRequest() unless the
     // device was allowed that in advance. See hostlink.cpp.
@@ -151,7 +151,7 @@ public:
     void awaitResume(Resume ticket);
     void resume(Resume ticket);
     // Viewer: ask the host.
-    void requestDisplayMode(int id,flux::DisplayMode mode);
+    void requestDisplayMode(int id,nova::DisplayMode mode);
     void restoreDisplayMode(int id);
     // A position for each display of the layout with that serial, in its order.
     // The one at 0,0 becomes the main display.
@@ -174,7 +174,7 @@ signals:
     void virtualScreenSetupFinished();
     void virtualScreenAction(QString text,bool enabled);
     void virtualScreenRefused(bool person); // By someone there, or it did not work.
-    void displayAdded(int id,flux::Display display);
+    void displayAdded(int id,nova::Display display);
     void displayRemoved(int id);
     void invitation(QString text);
     // Another viewer came with this invitation. adopt() or turnAway() them.
@@ -186,9 +186,9 @@ signals:
     void hostSaved(QByteArray info);
     void returning(QByteArray publicKey);
     void waiting();
-    void started(flux::Config cfg,bool hosting);
+    void started(nova::Config cfg,bool hosting);
     void finished(QString message);
-    void frame(int id,flux::Picture data);
+    void frame(int id,nova::Picture data);
     void cursor(int id,QPoint pos);
     void pointerShape(int system,QImage image,QPoint hot);
     // A program on the host turns its view with the mouse, or stopped doing so.
@@ -197,7 +197,7 @@ signals:
     void padRumble(int index,int strong,int weak);
     // Host: a controller of the viewer arrived or left.
     void padsChanged(int count);
-    void privacyChanged(bool on,flux::Link::Uncovered why);
+    void privacyChanged(bool on,nova::Link::Uncovered why);
     // Viewer: the profile of a display there, checked. Empty if unknown there.
     void colorProfile(int id,QByteArray icc);
     void ping(double ms);
@@ -216,21 +216,21 @@ signals:
     void toolReceived(QByteArray message);
     void systemSound(quint64 recording,QByteArray pcm);
     // Host: ask the person here. requestSettled() takes the question away.
-    void displayModeRequested(int id,flux::DisplayMode mode);
+    void displayModeRequested(int id,nova::DisplayMode mode);
     void powerRequested(int action);
     void requestSettled();
     // Host: which displays show another mode now, empty once none does.
     void displayModesChanged(QString summary);
-    void displayChanged(int id,flux::Display display);
+    void displayChanged(int id,nova::Display display);
     // Host: it is somewhere else on the desktop now.
-    void displayMoved(int id,flux::Display display);
+    void displayMoved(int id,nova::Display display);
     void resumed();
     // Viewer: what the host offers, and what changed there.
-    void displayModes(int id,QVector<flux::DisplayMode> modes,int current,bool changed);
-    void displayResized(int id,flux::Display display);
+    void displayModes(int id,QVector<nova::DisplayMode> modes,int current,bool changed);
+    void displayResized(int id,nova::Display display);
     // Viewer: where the displays are there, also when someone moved them. None
     // once the host no longer says.
-    void displayLayout(int serial,QVector<flux::Arrange::Spot> spots);
+    void displayLayout(int serial,QVector<nova::Arrange::Spot> spots);
     // Viewer: what became of requestArrangement(), as a HostWire::Answer.
     void arrangementAnswered(int answer);
     void powerOffered(int actions);

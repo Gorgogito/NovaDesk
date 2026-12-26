@@ -32,27 +32,27 @@
 
 // CoreGraphics exposes these classes at runtime on some macOS releases,
 // without a public SDK contract. Bind dynamically and fail closed.
-@interface FluxDisplayDescriptor : NSObject
+@interface NovaDisplayDescriptor : NSObject
 @property(nonatomic,strong) id queue;
 @property(nonatomic,copy) NSString *name;
 @property(nonatomic) unsigned int maxPixelsWide,maxPixelsHigh,vendorID,productID,serialNum,serialNumber;
 @property(nonatomic) CGSize sizeInMillimeters;
 @end
-@interface FluxDisplaySettings : NSObject
+@interface NovaDisplaySettings : NSObject
 @property(nonatomic,strong) NSArray *modes;
 @property(nonatomic) unsigned int hiDPI;
 @end
-@interface FluxDisplayMode : NSObject
+@interface NovaDisplayMode : NSObject
 -(instancetype)initWithWidth:(unsigned int)width height:(unsigned int)height refreshRate:(double)hz;
 @end
-@interface FluxVirtualDisplay : NSObject
--(instancetype)initWithDescriptor:(FluxDisplayDescriptor *)descriptor;
--(BOOL)applySettings:(FluxDisplaySettings *)settings;
+@interface NovaVirtualDisplay : NSObject
+-(instancetype)initWithDescriptor:(NovaDisplayDescriptor *)descriptor;
+-(BOOL)applySettings:(NovaDisplaySettings *)settings;
 @property(nonatomic,readonly) CGDirectDisplayID displayID;
 @end
 
 // Opening at sign-in is in macstart.mm.
-namespace flux::Startup {
+namespace nova::Startup {
 bool openWindows(const QString &target) {
     // Only validated host[:port] values from Computers are passed here.
     NSString *url=[@"rdp://full%20address=s:" stringByAppendingString:target.toNSString()];
@@ -67,9 +67,9 @@ struct Mailbox {
     std::condition_variable ready;
     CVPixelBufferRef latest = nullptr;
     bool failed = false;
-    std::atomic<qint64> heard = flux::micros(); // When macOS last reported, with a picture or without.
+    std::atomic<qint64> heard = nova::micros(); // When macOS last reported, with a picture or without.
     CGDirectDisplayID display = 0; // For the log.
-    flux::Sound sound;
+    nova::Sound sound;
     ~Mailbox() { if (latest) CVPixelBufferRelease(latest); }
 };
 // An NSError for the log.
@@ -77,7 +77,7 @@ QString nsError(NSError *error) {
     if (!error) return "no reason given";
     return QString("%1 (%2 %3)").arg(QString::fromNSString(error.localizedDescription),QString::fromNSString(error.domain)).arg(qint64(error.code));
 }
-void audioSample(CMSampleBufferRef sample,const flux::Sound &send) {
+void audioSample(CMSampleBufferRef sample,const nova::Sound &send) {
     auto fmt=CMSampleBufferGetFormatDescription(sample);
     auto asbd=fmt ? CMAudioFormatDescriptionGetStreamBasicDescription(fmt) : nullptr;
     if (!asbd || asbd->mChannelsPerFrame!=2 || asbd->mSampleRate!=48000 ||
@@ -102,20 +102,20 @@ void audioSample(CMSampleBufferRef sample,const flux::Sound &send) {
     if (retained) CFRelease(retained);
 }
 }
-@interface FluxOutput : NSObject<SCStreamOutput,SCStreamDelegate> {
+@interface NovaOutput : NSObject<SCStreamOutput,SCStreamDelegate> {
 @public
     std::shared_ptr<Mailbox> box;
 }
 @end
-@implementation FluxOutput
+@implementation NovaOutput
 - (void)stream:(SCStream *)stream didStopWithError:(NSError *)error {
-    qCWarning(flux::lcCapture).noquote()<<QString("macOS stopped the capture of display %1: %2.").arg(box->display).arg(nsError(error));
+    qCWarning(nova::lcCapture).noquote()<<QString("macOS stopped the capture of display %1: %2.").arg(box->display).arg(nsError(error));
     std::lock_guard guard(box->lock);
     box->failed=true; box->ready.notify_one();
 }
 - (void)stream:(SCStream *)stream didOutputSampleBuffer:(CMSampleBufferRef)sample ofType:(SCStreamOutputType)type {
     if (!CMSampleBufferIsValid(sample)) return;
-    if (type==SCStreamOutputTypeScreen) box->heard=flux::micros();
+    if (type==SCStreamOutputTypeScreen) box->heard=nova::micros();
     if (type==SCStreamOutputTypeAudio) {
         std::lock_guard guard(box->lock);
         if (box->sound) audioSample(sample,box->sound);
@@ -130,13 +130,13 @@ void audioSample(CMSampleBufferRef sample,const flux::Sound &send) {
 }
 @end
 
-namespace flux {
+namespace nova {
 int layoutKey(int code,bool idle); // macfocus.mm
 namespace {
 // A Mac without a monitor shows a placeholder display, whose vendor and model
 // spell "unkn" and "virt". macOS removes it as soon as any other display
 // arrives, a virtual one too, and brings it back under a new number when the
-// last one goes. FluxDesk puts a display of the same size in its place before
+// last one goes. NovaDesk puts a display of the same size in its place before
 // it adds a virtual screen, so that what is shared stays where it was.
 bool placeholder(CGDirectDisplayID id) {
     return CGDisplayVendorNumber(id)==0x756E6B6Eu && CGDisplayModelNumber(id)==0x76697274u;
@@ -157,7 +157,7 @@ void calm(int ms) {
     while (now<until && !calmAfter.compare_exchange_weak(now,until)) {}
 }
 struct StandIn {
-    FluxVirtualDisplay *__strong monitor=nil;
+    NovaVirtualDisplay *__strong monitor=nil;
     CGDirectDisplayID id=kCGNullDirectDisplay;
     ~StandIn() {
         if (!id) return;
@@ -169,7 +169,7 @@ struct StandIn {
 };
 struct Headless {
     std::mutex lock;
-    QString id,hardwareId; // The placeholder as FluxDesk first saw it.
+    QString id,hardwareId; // The placeholder as NovaDesk first saw it.
     std::weak_ptr<StandIn> standIn;
 };
 Headless &headless() {static Headless state;return state;}
@@ -192,7 +192,7 @@ NSArray<SCWindow *> *among(NSArray<SCWindow *> *windows,const std::vector<uint32
 class Desktop final : public Capture, public DeepSwitch {
     std::shared_ptr<Mailbox> box=std::make_shared<Mailbox>();
     SCStream *__strong stream=nil;
-    FluxOutput *__strong output=nil;
+    NovaOutput *__strong output=nil;
     dispatch_queue_t queue;
     CVPixelBufferRef current=nullptr;
     std::unique_ptr<MacDeep> hdr;
@@ -201,7 +201,7 @@ class Desktop final : public Capture, public DeepSwitch {
     // come later. It goes dark only once every capture has them out.
     void follow(CGDirectDisplayID identifier,quint64 version) {
         hiding->applied=version;
-        auto filters=dispatch_queue_create("fluxdesk.hidden",DISPATCH_QUEUE_SERIAL);
+        auto filters=dispatch_queue_create("novadesk.hidden",DISPATCH_QUEUE_SERIAL);
         std::weak_ptr<HiddenWindows::Capture> weak=hiding;
         SCStream *target=stream;
         hiding->refresh=[filters,weak,target,identifier]{
@@ -286,9 +286,9 @@ class Desktop final : public Capture, public DeepSwitch {
             config.showsCursor=pointer; config.queueDepth=3;
             config.capturesAudio=bool(box->sound); config.sampleRate=48000; config.channelCount=2;
             config.excludesCurrentProcessAudio=YES;
-            output=[FluxOutput new]; output->box=box;
+            output=[NovaOutput new]; output->box=box;
             stream=[[SCStream alloc] initWithFilter:filter configuration:config delegate:output];
-            queue=dispatch_queue_create("fluxdesk.frame",DISPATCH_QUEUE_SERIAL);
+            queue=dispatch_queue_create("novadesk.frame",DISPATCH_QUEUE_SERIAL);
             SCStream *running=stream;
             hdr=std::make_unique<MacDeep>(config,[running,identifier](SCStreamConfiguration *next,std::function<void(bool)> done){
                 [running updateConfiguration:next completionHandler:^(NSError *error){
@@ -605,7 +605,7 @@ CGError extendOnto(CGDirectDisplayID screen,const QVector<Display> &before) {
 // shows and can be sent. At 60 Hz that is 17.
 constexpr double virtualHz=120;
 // A display of macOS with one mode, or nil and why not.
-FluxVirtualDisplay *virtualDisplay(NSString *name,QSize pixels,CGSize millimeters,unsigned product,unsigned serial,
+NovaVirtualDisplay *virtualDisplay(NSString *name,QSize pixels,CGSize millimeters,unsigned product,unsigned serial,
                                    double hz,QString &error) {
     Class descriptorClass=NSClassFromString(@"CGVirtualDisplayDescriptor");
     Class displayClass=NSClassFromString(@"CGVirtualDisplay");
@@ -615,7 +615,7 @@ FluxVirtualDisplay *virtualDisplay(NSString *name,QSize pixels,CGSize millimeter
         error="This version of macOS does not support virtual displays.";
         return nil;
     }
-    FluxDisplayDescriptor *desc=[[descriptorClass alloc] init];
+    NovaDisplayDescriptor *desc=[[descriptorClass alloc] init];
     desc.queue=dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0);
     desc.name=name;
     desc.maxPixelsWide=unsigned(pixels.width());desc.maxPixelsHigh=unsigned(pixels.height());
@@ -623,12 +623,12 @@ FluxVirtualDisplay *virtualDisplay(NSString *name,QSize pixels,CGSize millimeter
     desc.vendorID=0x4644;desc.productID=product;
     desc.serialNum=serial;
     if ([desc respondsToSelector:@selector(setSerialNumber:)]) desc.serialNumber=serial;
-    FluxVirtualDisplay *monitor=[(FluxVirtualDisplay *)[displayClass alloc] initWithDescriptor:desc];
+    NovaVirtualDisplay *monitor=[(NovaVirtualDisplay *)[displayClass alloc] initWithDescriptor:desc];
     const auto modeAt=[&](double rate){
-        return [(FluxDisplayMode *)[modeClass alloc] initWithWidth:unsigned(pixels.width()) height:unsigned(pixels.height()) refreshRate:rate];
+        return [(NovaDisplayMode *)[modeClass alloc] initWithWidth:unsigned(pixels.width()) height:unsigned(pixels.height()) refreshRate:rate];
     };
-    FluxDisplayMode *mode=modeAt(hz);
-    FluxDisplaySettings *settings=[[settingsClass alloc] init];
+    NovaDisplayMode *mode=modeAt(hz);
+    NovaDisplaySettings *settings=[[settingsClass alloc] init];
     if (!mode || !monitor || !settings) {
         qCWarning(lcCapture).noquote()<<"macOS made no virtual"<<(!monitor?"display.":!mode?"display mode.":"display settings.");
         error="macOS could not create a virtual display.";
@@ -687,7 +687,7 @@ QString layout() {
         const auto r=CGDisplayBounds(id);
         QStringList traits;
         if (placeholder(id)) traits<<"placeholder";
-        else if (CGDisplayVendorNumber(id)==0x4644) traits<<"FluxDesk";
+        else if (CGDisplayVendorNumber(id)==0x4644) traits<<"NovaDesk";
         if (!CGDisplayIsActive(id)) traits<<"inactive";
         if (CGDisplayIsAsleep(id)) traits<<"asleep";
         if (CGDisplayIsMain(id)) traits<<"main";
@@ -714,7 +714,7 @@ std::shared_ptr<void> takePlaceholder(const CancelScreen &cancelled,QString &err
     const auto shown=displays().value(0); // Also gives the placeholder its lasting id.
     if (shown.pixels!=shown.bounds.size() || !shown.bounds.isValid()) {
         qCWarning(lcCapture).noquote()<<QString("The placeholder display %1 of this Mac is %2x%3 pixels for %4x%5 points. "
-            "FluxDesk can stand in only for one with a pixel per point.").arg(old).arg(shown.pixels.width()).arg(shown.pixels.height())
+            "NovaDesk can stand in only for one with a pixel per point.").arg(old).arg(shown.pixels.width()).arg(shown.pixels.height())
             .arg(shown.bounds.width()).arg(shown.bounds.height());
         error="Connect a monitor or a display adapter to this Mac to add virtual screens.";
         return {};
@@ -731,7 +731,7 @@ std::shared_ptr<void> takePlaceholder(const CancelScreen &cancelled,QString &err
     qCInfo(lcCapture).noquote()<<QString("This Mac has no monitor. macOS removes its placeholder display %1 when another display comes, "
         "so a display of %2x%3 at %4 Hz takes its place first.").arg(old).arg(shown.pixels.width()).arg(shown.pixels.height()).arg(hz);
     auto standIn=std::make_shared<StandIn>();
-    standIn->monitor=virtualDisplay(@"FluxDesk Display",shown.pixels,millimeters,2,0x464C5853,hz,error);
+    standIn->monitor=virtualDisplay(@"NovaDesk Display",shown.pixels,millimeters,2,0x464C5853,hz,error);
     if (!standIn->monitor) return {};
     standIn->id=standIn->monitor.displayID;
     const auto id=standIn->id;
@@ -800,7 +800,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
             const auto before=displays();
             const auto serial=freeSerial();
             struct Lease {
-                FluxVirtualDisplay * __strong monitor=nil;
+                NovaVirtualDisplay * __strong monitor=nil;
                 std::shared_ptr<void> standIn; // Goes after this one.
                 unsigned serial=0;
                 ~Lease() {
@@ -809,7 +809,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
                     // full screen keeps a space of its own that few find.
                     const auto b=CGDisplayBounds(monitor.displayID);
                     const QRect area(int(b.origin.x),int(b.origin.y),int(b.size.width),int(b.size.height));
-                    auto held=std::make_shared<std::pair<FluxVirtualDisplay * __strong,std::shared_ptr<void>>>(monitor,std::move(standIn));
+                    auto held=std::make_shared<std::pair<NovaVirtualDisplay * __strong,std::shared_ptr<void>>>(monitor,std::move(standIn));
                     const auto id=monitor.displayID;
                     monitor=nil;
                     ++leavingScreens;
@@ -833,14 +833,14 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
             CGSize millimeters{};
             for (const QSize size:virtualSizes()) {
                 wanted=size;millimeters=CGSizeMake(wanted.width()*25.4/96,wanted.height()*25.4/96);
-                lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",wanted,millimeters,1,serial,virtualHz,error);
+                lease->monitor=virtualDisplay(@"NovaDesk Virtual Screen",wanted,millimeters,1,serial,virtualHz,error);
                 if (lease->monitor) break;
             }
             if (!lease->monitor) return VirtualScreen::failed(error);
             {
                 // One with a number of its own comes while the first one is
                 // still there. Then the first one goes.
-                std::vector<FluxVirtualDisplay *> taken;
+                std::vector<NovaVirtualDisplay *> taken;
                 for (int attempt=0;attempt<=maxVirtualScreens && !cancelled->load();++attempt) {
                     const auto made=lease->monitor.displayID;
                     const auto other=sameUnit(made,cancelled);
@@ -853,7 +853,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
                         return VirtualScreen::failed("macOS could not add a virtual screen of its own. Remove the virtual screens and try again.");
                     }
                     taken.push_back(lease->monitor);
-                    lease->monitor=virtualDisplay(@"FluxDesk Virtual Screen",wanted,millimeters,1,freeSerial(),virtualHz,error);
+                    lease->monitor=virtualDisplay(@"NovaDesk Virtual Screen",wanted,millimeters,1,freeSerial(),virtualHz,error);
                     if (!lease->monitor) return VirtualScreen::failed(error);
                 }
                 if (cancelled->load()) return {};
@@ -918,7 +918,7 @@ bool requestPermissions(bool control,QString &why) {
     static std::atomic<bool> noRecording{false},noAccessibility{false};
     if (!CGPreflightScreenCaptureAccess() && !CGRequestScreenCaptureAccess()) {
         if (!noRecording.exchange(true)) qCWarning(lcCapture)<<"Screen Recording permission is missing, so this Mac cannot be shared.";
-        why="Allow FluxDesk in Privacy & Security → Screen Recording, then reopen the app.";return false;
+        why="Allow NovaDesk in Privacy & Security → Screen Recording, then reopen the app.";return false;
     }
     if (control && !AXIsProcessTrusted()) {
         if (!noAccessibility.exchange(true)) qCWarning(lcInput)<<"Accessibility permission is missing, so remote input is off.";

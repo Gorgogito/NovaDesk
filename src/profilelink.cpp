@@ -6,7 +6,7 @@
 // them. The viewer asks with a Profile message of one byte, on or off. The host
 // answers with session messages that hold one piece each, one at a time, so
 // that input and pictures keep going.
-namespace flux {
+namespace nova {
 void Link::setColorMatching(bool on) {
     colorMatching=on;
     askProfiles();

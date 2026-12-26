@@ -13,7 +13,7 @@
 #include <QPushButton>
 #include <algorithm>
 
-namespace flux {
+namespace nova {
 namespace SecretTyping {
 QList<qint32> scalars(const QString &text) {
     if (text.isEmpty() || text.size()>2*maxLength || !text.isValidUtf16()) return {};

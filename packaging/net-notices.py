@@ -6,7 +6,7 @@ import tomllib
 root = Path(__file__).resolve().parents[1]
 registry = Path(os.getenv('CARGO_HOME', Path.home()/'.cargo'))/'registry/src'
 lock = tomllib.loads((root/'net/Cargo.lock').read_text(encoding='utf8'))
-lines = ['FluxDesk internet transport dependencies', '',
+lines = ['NovaDesk internet transport dependencies', '',
          'This inventory covers the Rust lockfile for all target platforms.',
          'Some platform-specific and build-only dependencies are absent from a given binary.',
          'Sources and upstream license information follow. Identical notices are grouped.', '']

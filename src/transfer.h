@@ -10,7 +10,7 @@
 #include <QTimer>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // The sender and receiver share only the lifetime of this private directory.
 // User-provided filenames never become paths in the staging area.
 struct ForwardFile {
@@ -81,7 +81,7 @@ signals:
     // came in between is over.
     void yielded();
     void receivedBytes(QByteArray bytes);
-    void verifiedCopy(quint64 ticket,flux::ForwardCopy copy);
+    void verifiedCopy(quint64 ticket,nova::ForwardCopy copy);
     void consumed();
     void snapshot(QString message,int percent,bool active,bool offeredFile,bool pauseEnabled,
                   bool held,quint64 number,QString label,qint64 length,int items);
@@ -182,7 +182,7 @@ signals:
     // came in between is over.
     void yielded();
     void receivedBytes(QByteArray bytes);
-    void verifiedCopy(quint64 ticket,flux::ForwardCopy copy);
+    void verifiedCopy(quint64 ticket,nova::ForwardCopy copy);
     void consumed();
 private:
     Transfer *start();

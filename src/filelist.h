@@ -7,7 +7,7 @@ class QListWidget;
 class QLabel;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 // A peer may request an index in a published list. All filesystem paths
 // originate in the local file picker and stay on this endpoint.
 class FileList final : public QDialog {

@@ -6,7 +6,7 @@
 // is gone, or once an ElevationBar ends it, and the caller then injects the
 // input the ordinary way.
 // Any thread. See winadmin.cpp.
-namespace flux {
+namespace nova {
 bool elevatedInput(const INPUT *events,UINT count);
 bool elevatedPen(const POINTER_TYPE_INFO &info);
 }

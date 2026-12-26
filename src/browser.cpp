@@ -36,7 +36,7 @@
 #include <openssl/evp.h>
 #include <openssl/rand.h>
 
-namespace flux {
+namespace nova {
 namespace web {
 using Cipher=std::unique_ptr<EVP_CIPHER_CTX,decltype(&EVP_CIPHER_CTX_free)>;
 QByteArray seal(QByteArrayView plain,const QByteArray &key,const QByteArray &aad,Sender from) {
@@ -250,7 +250,7 @@ QString GuestFile::begin(const QString &into,const QString &label,qint64 size,co
     name=portable(label);
     if (name.isEmpty() || size<1 || size>web::maxFile || sha256.size()!=32) return tr("The guest offered an invalid file.");
     if (into.isEmpty() || !QFileInfo(into).isDir()) return tr("Choose a folder for files from the guest.");
-    auto next=std::make_unique<QTemporaryFile>(QDir(into).filePath(".fluxdesk-XXXXXX.part"));
+    auto next=std::make_unique<QTemporaryFile>(QDir(into).filePath(".novadesk-XXXXXX.part"));
     if (!next->open() || next->fileName().isEmpty()) {
         qCWarning(lcFiles).noquote()<<"Could not receive a file from the browser guest in"<<QDir::toNativeSeparators(into)+":"<<next->errorString();
         return tr("Cannot save to the chosen folder.");
@@ -302,7 +302,7 @@ struct BrowserShare::Tap {
 };
 BrowserShare::BrowserShare(Team *client,QWidget *parent,Link::InputSink sink)
     : QDialog(parent),team(client),output(std::move(sink)) {
-    setWindowTitle(tr("FluxDesk · Browser guest"));
+    setWindowTitle(tr("NovaDesk · Browser guest"));
     setFixedWidth(520);
     auto *col=new QVBoxLayout(this);col->setContentsMargins(24,24,24,24);col->setSpacing(14);
     auto *title=new QLabel(tr("Share one display"));title->setObjectName("heading");col->addWidget(title);
@@ -384,7 +384,7 @@ void guestControl(QObject *share,bool on) {
 BrowserShare::~BrowserShare() {ui::silenceDialogs(this);finish({});}
 std::optional<Display> BrowserShare::nativeDisplay(QScreen *screen) {
     if (!screen) return {};
-    const auto all=flux::displays();
+    const auto all=nova::displays();
     // Windows and X11 name screens as Qt does. macOS shares coordinates in points.
     for (const auto &d:all) if (!d.portal && d.id==screen->name()) return d;
     for (const auto &d:all) if (!d.portal && d.bounds==screen->geometry()) return d;
@@ -636,7 +636,7 @@ void BrowserShare::listen(const QString &asked) {
 #elif defined(__APPLE__)
     // ScreenCaptureKit hears the system together with a picture. The smallest
     // one at one frame per second is enough, and the browser frames stay as they are.
-    auto display=shown ? *shown : flux::displays().value(0);
+    auto display=shown ? *shown : nova::displays().value(0);
     display.pixels=QSize(64,64);
     auto *job=new QFutureWatcher<std::shared_ptr<Capture>>(this);
     connect(job,&QFutureWatcherBase::finished,this,[this,job,next,refuse]{

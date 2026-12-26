@@ -156,8 +156,8 @@ class Feeds(unittest.TestCase):
         self.osv, self.simple = self.root / "osv.json", self.root / "advisories.json"
         self.osv.write_text(json.dumps(OSV))
         self.simple.write_text(json.dumps(SIMPLE))
-        self.config = {"FLUX_VULNS": "1", "FLUX_VULN_FEEDS": f"{self.osv},{self.simple}", "FLUX_FLEET_ALERTS": "1",
-                       "FLUX_GROUP_PARENTS": PARENTS}
+        self.config = {"NOVA_VULNS": "1", "NOVA_VULN_FEEDS": f"{self.osv},{self.simple}", "NOVA_FLEET_ALERTS": "1",
+                       "NOVA_GROUP_PARENTS": PARENTS}
         self.count = 0
         self.open()
 
@@ -198,7 +198,7 @@ class Feeds(unittest.TestCase):
         return [(f["product"], f["advisory"]) for f in self.call(user, "vuln-findings", **body)["findings"]]
 
     def test_disabled_by_default_and_settings(self):
-        self.open(FLUX_VULNS="0")
+        self.open(NOVA_VULNS="0")
         self.assertNotIn("vulns", self.call(self.admin, "directory")["features"])
         for action in ("vuln-status", "vuln-findings", "vuln-refresh", "patch-catalog", "patch-run"):
             with self.assertRaises(Error) as err:
@@ -206,9 +206,9 @@ class Feeds(unittest.TestCase):
             self.assertEqual(err.exception.status, 404, action)
         self.tick()
         self.assertEqual(self.ws.db.execute("SELECT COUNT(*) FROM vuln_advisories").fetchone()[0], 0)
-        for bad in ({"FLUX_VULN_FEEDS": "http://feeds.example/osv.json"}, {"FLUX_VULN_FEEDS": "https://feeds.example/x?key=1"},
-                    {"FLUX_VULN_FEEDS": str(self.root / "missing.json")}, {"FLUX_VULN_FEEDS": ",".join([str(self.osv)] * 9)},
-                    {"FLUX_VULN_MAX_MB": "0"}, {"FLUX_VULN_REFRESH_HOURS": "x"}, {"FLUX_VULN_ALERT_SEVERITY": "none"}):
+        for bad in ({"NOVA_VULN_FEEDS": "http://feeds.example/osv.json"}, {"NOVA_VULN_FEEDS": "https://feeds.example/x?key=1"},
+                    {"NOVA_VULN_FEEDS": str(self.root / "missing.json")}, {"NOVA_VULN_FEEDS": ",".join([str(self.osv)] * 9)},
+                    {"NOVA_VULN_MAX_MB": "0"}, {"NOVA_VULN_REFRESH_HOURS": "x"}, {"NOVA_VULN_ALERT_SEVERITY": "none"}):
             self.assertRaises(Error, Workspace, ":memory:", config=dict(self.config, **bad))
 
     def test_findings_visibility_and_alerts(self):
@@ -287,14 +287,14 @@ class Feeds(unittest.TestCase):
         self.tick()
         self.assertEqual(self.findings(self.admin), [])
         self.simple.write_bytes(b" " * (1024 * 1024 + 1))
-        self.open(FLUX_VULN_MAX_MB="1")
+        self.open(NOVA_VULN_MAX_MB="1")
         self.tick()
         status = {s["source"]: s for s in self.call(self.admin, "vuln-status")["sources"]}
-        self.assertEqual(status["advisories.json"]["error"], "The feed is larger than FLUX_VULN_MAX_MB.")
+        self.assertEqual(status["advisories.json"]["error"], "The feed is larger than NOVA_VULN_MAX_MB.")
 
     def test_https_feed(self):
         url = "https://feeds.example/private-token/osv.json"
-        self.open(FLUX_VULN_FEEDS=url)
+        self.open(NOVA_VULN_FEEDS=url)
         requests, replies = [], []
 
         class Reply(io.BytesIO):
@@ -317,7 +317,7 @@ class Feeds(unittest.TestCase):
         self.assertEqual(self.findings(self.admin), [("Steam", "OSV-2026-2")])
         request, timeout, locked = requests[0]
         self.assertEqual((request.full_url, timeout, locked, request.get_header("User-agent")),
-                         (url, 20, False, "FluxDesk-Teams"))
+                         (url, 20, False, "NovaDesk-Teams"))
         self.tick()
         self.assertEqual(len(requests), 1)
         status = self.call(self.admin, "vuln-status")["sources"][0]
@@ -332,7 +332,7 @@ class Feeds(unittest.TestCase):
         self.tick()
         self.assertEqual(requests[-1][0].get_header("If-none-match"), '"v1"')
         self.assertEqual(self.findings(self.admin), [("Steam", "OSV-2026-2")])
-        for reply, problem in ((Reply(body, {"Content-Length": str(64 * 1024 * 1024)}), "The feed is larger than FLUX_VULN_MAX_MB."),
+        for reply, problem in ((Reply(body, {"Content-Length": str(64 * 1024 * 1024)}), "The feed is larger than NOVA_VULN_MAX_MB."),
                                (HTTPError(url, 500, "Error", {}, io.BytesIO()), "The feed server answered 500."),
                                (TimeoutError("timed out"), "The feed could not be read (TimeoutError)."),
                                # Python versions differ in how they reject deep nesting.
@@ -387,7 +387,7 @@ class Feeds(unittest.TestCase):
         with self.assertRaises(Error) as err:
             self.call(self.admin, "patch-run", id="viewer")
         self.assertEqual(err.exception.status, 404)
-        self.open(FLUX_JOBS="1", FLUX_JOB_LIBRARY=str(library), FLUX_JOB_PUBLIC_KEY=str(self.root / "library.pem"))
+        self.open(NOVA_JOBS="1", NOVA_JOB_LIBRARY=str(library), NOVA_JOB_PUBLIC_KEY=str(self.root / "library.pem"))
         mine, other, quiet = self.enroll(self.bob, "e" * 32), self.enroll(self.bob, "f" * 32), self.enroll(self.eve, "1" * 32)
         for installation, owner in (("e" * 32, self.bob), ("f" * 32, self.bob), ("1" * 32, self.eve)):
             self.report(owner, installation, software=[("Example Viewer", "4.1.0")])
@@ -467,11 +467,11 @@ class Feeds(unittest.TestCase):
         self.tick()
         status = self.call(self.admin, "vuln-status")
         self.assertEqual((status["dropped"], status["droppedProducts"], len(self.findings(self.admin))), (5, ["batch"], 15))
-        # The whole index takes at most twice FLUX_VULN_MAX_MB. Long range bounds fill it first.
+        # The whole index takes at most twice NOVA_VULN_MAX_MB. Long range bounds fill it first.
         vulns.PRODUCT, wide = default, "2." + ".".join(["1234"] * 12)
         self.simple.write_text(json.dumps({"advisories": [dict(id=f"W-{n}", software="Wide", introduced="1.0", fixed=wide)
                                                           for n in range(1500)]}))
-        self.open(FLUX_VULN_MAX_MB="1")
+        self.open(NOVA_VULN_MAX_MB="1")
         self.enroll(self.bob, "8" * 32)
         self.report(self.bob, "8" * 32, software=[("Wide", "1.5")])
         self.tick()

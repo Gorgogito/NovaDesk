@@ -2,7 +2,7 @@
 // rest of the session. Two real endpoints with their session tools talk over
 // an emulated link (see net/src/emulate.rs) while someone types.
 //
-//   FluxHaul LABEL COUNT BYTES [up|down] [still]
+//   NovaHaul LABEL COUNT BYTES [up|down] [still]
 //
 // "down" sends from the host to the viewer, as after dragging files out of the
 // session. "still" leaves the typing out.
@@ -30,7 +30,7 @@
 #include <mutex>
 #include <sys/resource.h>
 #include <unistd.h>
-using namespace flux;
+using namespace nova;
 namespace {
 struct Stage {
     std::mutex mutex;
@@ -81,10 +81,10 @@ double at(std::vector<double> list,double part) {
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
-    QCoreApplication::setApplicationName("FluxHaul");
+    QCoreApplication::setApplicationName("NovaHaul");
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
-    if (argc<4) {fprintf(stderr,"FluxHaul LABEL COUNT BYTES [up|down] [still]\n");return 2;}
+    if (argc<4) {fprintf(stderr,"NovaHaul LABEL COUNT BYTES [up|down] [still]\n");return 2;}
     const QString label=argv[1];
     const int count=atoi(argv[2]);
     const qint64 size=atoll(argv[3]);
@@ -111,7 +111,7 @@ int main(int argc,char **argv) {
     stage.desk=&desk;desk.startTyping();desk.takeDamage();
     QThread hostThread,viewerThread;
     hostThread.setObjectName("Host transport");viewerThread.setObjectName("Viewer transport");
-    auto *host=new Link([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>();},{},[](const flux::Display &,Input){});
+    auto *host=new Link([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>();},{},[](const nova::Display &,Input){});
     auto *viewer=new Link;
     Collaboration there(host,true),here(viewer,false);
     there.setSaveFolder(to.path());here.setSaveFolder(to.path());

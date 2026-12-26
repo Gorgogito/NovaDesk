@@ -9,9 +9,9 @@ else:
 
 class Access:
     def __init__(self, config, label):
-        parents = json.loads(config.get("FLUX_GROUP_PARENTS", "{}"))
-        self.limits = json.loads(config.get("FLUX_GROUP_LIMITS", "{}"))
-        self.profiles = json.loads(config.get("FLUX_CUSTOM_ROLES", "{}"))
+        parents = json.loads(config.get("NOVA_GROUP_PARENTS", "{}"))
+        self.limits = json.loads(config.get("NOVA_GROUP_LIMITS", "{}"))
+        self.profiles = json.loads(config.get("NOVA_CUSTOM_ROLES", "{}"))
         for options in (parents, self.limits, self.profiles):
             require(isinstance(options, dict) and len(options)<=1000 and
                     all(label.fullmatch(k) and k.strip()==k for k in options), "Invalid access policy names.")

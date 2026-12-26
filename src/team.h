@@ -6,7 +6,7 @@
 #include <QSslConfiguration>
 #include <optional>
 
-namespace flux {
+namespace nova {
 class Managed;
 class Team final : public QObject {
     Q_OBJECT

@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
-REPOSITORY = "Fluxdeskk/FluxDesk"
+REPOSITORY = "Gorgogito/NovaDesk"
 FIELDS = ("date","release","file","system","downloads")
 # Checksums, manifests and sources come along with a package or are fetched by tools.
 SYSTEMS = (("Windows",re.compile(r"-win(64|-arm64)(-unsigned)?\.(zip|msix)$")),("macOS",re.compile(r"-mac-.*\.(zip|dmg)$")),

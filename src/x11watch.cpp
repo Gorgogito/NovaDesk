@@ -13,7 +13,7 @@
 #include <stdexcept>
 #include <unordered_map>
 
-namespace flux {
+namespace nova {
 namespace {
 // Two libraries that nearly every desktop has, but which nothing should depend
 // on. The declarations are those of Xdamage.h and Xfixes.h.

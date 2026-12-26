@@ -26,7 +26,7 @@
 #include <openssl/x509.h>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace W=HostWire;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
@@ -44,25 +44,25 @@ DisplayMode mode(int w,int h,int hz=60,bool scaled=false) {return {{w,h},hz*100,
 struct Pattern final : Capture {
     QImage image;
     int n=0;
-    explicit Pattern(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,90,160));}
+    explicit Pattern(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,90,160));}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> pattern(const flux::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
+std::unique_ptr<Capture> pattern(const nova::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
 // Displays that change size when asked, and remember whether the original
 // mode was written down before the first change.
 struct FakeModes final : Resolutions {
-    struct Screen {flux::Display display;QVector<DisplayMode> modes;int current=0;};
+    struct Screen {nova::Display display;QVector<DisplayMode> modes;int current=0;};
     QList<Screen> screens;
     QStringList calls;
     bool failing=false,writtenFirst=true;
-    QVector<DisplayMode> modes(const flux::Display &d,int &current) override {
+    QVector<DisplayMode> modes(const nova::Display &d,int &current) override {
         for (const auto &s:screens) if (s.display.id==d.id) {current=s.current;return s.modes;}
         current=-1;
         return {};
     }
-    bool set(const flux::Display &d,const DisplayMode &m) override {
+    bool set(const nova::Display &d,const DisplayMode &m) override {
         for (auto &s:screens) if (s.display.id==d.id) {
             calls.append(d.id+" "+describe(m));
             const auto entries=ModeRecord::entries();
@@ -74,8 +74,8 @@ struct FakeModes final : Resolutions {
         }
         return false;
     }
-    QVector<flux::Display> displays() override {
-        QVector<flux::Display> result;
+    QVector<nova::Display> displays() override {
+        QVector<nova::Display> result;
         for (const auto &s:screens) result.append(s.display);
         return result;
     }
@@ -98,7 +98,7 @@ struct FakePower final : Power {
 // A connected pair on this computer, with the viewer's windows.
 struct Pair {
     QList<std::pair<QString,Input>> input;
-    Link host{&pattern,{},[this](const flux::Display &d,Input e){input.append({d.id,e});}};
+    Link host{&pattern,{},[this](const nova::Display &d,Input e){input.append({d.id,e});}};
     Link viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     QMap<int,QSize> sizes;
@@ -220,7 +220,7 @@ void record() {
     const auto display=modes->screens[0].display;
     ModeRecord::remember(display,mode(800,450));
     ModeRecord::remember(display,mode(640,360)); // The first one counts.
-    flux::Display gone{"gone","Gone",{0,0,100,100},{100,100}};
+    nova::Display gone{"gone","Gone",{0,0,100,100},{100,100}};
     ModeRecord::remember(gone,mode(640,360));
     check(ModeRecord::entries().size()==2 && ModeRecord::entries().first().mode==mode(800,450),"the record is wrong");
     int current=-1;
@@ -497,7 +497,7 @@ void hostileViewer() {
     };
     for (const auto &[body,fatal]:cases) {
         auto modes=fakeModes();
-        Link host(&pattern,{},[](const flux::Display &,Input){});
+        Link host(&pattern,{},[](const nova::Display &,Input){});
         host.enableDisplayModes(modes,false);
         host.enablePower(std::make_shared<FakePower>(),false);
         QString ended;bool done=false;
@@ -596,7 +596,7 @@ void hostileHost() {
         QObject::connect(&viewer,&Link::displayModes,&viewer,[&](int,QVector<DisplayMode> m){listed=int(m.size());});
         const auto pin=me.cert.digest(QCryptographicHash::Sha256).left(16);
         const QByteArray secret(16,'q');
-        viewer.join(QString("flux://127.0.0.1:%1/%2").arg(server.serverPort())
+        viewer.join(QString("nova://127.0.0.1:%1/%2").arg(server.serverPort())
                     .arg(QString::fromLatin1((pin+secret).toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals))));
         check(until(5000,[&]{return server.fd>=0;}),"the viewer did not come");
         QSslSocket socket;Raw raw;raw.attach(&socket);
@@ -657,7 +657,7 @@ void withdraw() {
 // without end ends the session.
 void abilityFlood() {
     auto modes=fakeModes();
-    Link host(&pattern,{},[](const flux::Display &,Input){});
+    Link host(&pattern,{},[](const nova::Display &,Input){});
     host.enableDisplayModes(modes,false);
     host.enablePower(std::make_shared<FakePower>(),false);
     QString ended,text;bool done=false;
@@ -720,7 +720,7 @@ void resume() {
         check(until(8000,[&]{return pair.hostEnded;}),"the host did not notice");
     };
     auto back=[](const Resume &host,const Resume &viewer,bool expected){
-        Link h(&pattern,{},[](const flux::Display &,Input){}),v;
+        Link h(&pattern,{},[](const nova::Display &,Input){}),v;
         bool asked=false,resumed=false,hostDone=false,started=false;
         int frames=0;
         QObject::connect(&h,&Link::pending,&h,[&]{asked=true;});
@@ -771,7 +771,7 @@ void resume() {
     }
     auto soon=hostNext;soon.until=micros()+1500000;
     {
-        Link h(&pattern,{},[](const flux::Display &,Input){});bool done=false;
+        Link h(&pattern,{},[](const nova::Display &,Input){});bool done=false;
         QObject::connect(&h,&Link::finished,&h,[&]{done=true;});
         h.awaitResume(soon);
         check(until(5000,[&]{return done;}),"the way back stayed open after its time");
@@ -804,7 +804,7 @@ void resume() {
         drop(visit.pair);
         const auto h=visit.pair.host.resumption(),v=visit.pair.viewer.resumption();
         check(liveAt && h.valid() && v.valid() && h.until<=liveAt+8100000,"the way back outlasts the visit");
-        Link host(&pattern,{},[](const flux::Display &,Input){}),viewer;
+        Link host(&pattern,{},[](const nova::Display &,Input){}),viewer;
         bool hostDone=false;QString why;qint64 endedAt=0;int frames=0;
         QObject::connect(&host,&Link::finished,&host,[&](QString text){hostDone=true;why=text;endedAt=micros();});
         QObject::connect(&viewer,&Link::frame,&viewer,[&](int,Picture){++frames;});
@@ -840,7 +840,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("HostControlTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("HostControlTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");

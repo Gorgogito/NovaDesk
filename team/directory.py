@@ -111,39 +111,39 @@ def end_sign_ins(ws, uid, why):
 
 class Directory:
     def __init__(self, config):
-        self.url = config.get("FLUX_LDAP_URL", "")
+        self.url = config.get("NOVA_LDAP_URL", "")
         self.enabled = bool(self.url)
         self.failures = {}
         self.next_sync = 0
         if not self.enabled:
             return
         u = urlsplit(self.url)
-        self.starttls = config.get("FLUX_LDAP_STARTTLS", "0") == "1"
+        self.starttls = config.get("NOVA_LDAP_STARTTLS", "0") == "1"
         require(u.scheme in ("ldaps", "ldap") and u.hostname and not u.username and not u.password
                 and u.path in ("", "/") and not u.query and not u.fragment
                 and (u.scheme == "ldaps") != self.starttls,
-                "Set FLUX_LDAP_URL to ldaps://host, or ldap://host with FLUX_LDAP_STARTTLS=1.")
+                "Set NOVA_LDAP_URL to ldaps://host, or ldap://host with NOVA_LDAP_STARTTLS=1.")
         self.host, self.port = u.hostname, u.port or (636 if u.scheme == "ldaps" else 389)
         self.issuer = "ldap:" + self.host
-        self.ca = config.get("FLUX_LDAP_CA") or None
-        require(not self.ca or os.path.isfile(self.ca), "FLUX_LDAP_CA must name a CA certificate file.")
-        self.base = config.get("FLUX_LDAP_BASE", "")
-        self.filter = config.get("FLUX_LDAP_FILTER", "(&(objectClass=person)(uid={username}))")
-        require(0 < len(self.base) <= 1024 and self.base.isprintable(), "Set FLUX_LDAP_BASE.")
+        self.ca = config.get("NOVA_LDAP_CA") or None
+        require(not self.ca or os.path.isfile(self.ca), "NOVA_LDAP_CA must name a CA certificate file.")
+        self.base = config.get("NOVA_LDAP_BASE", "")
+        self.filter = config.get("NOVA_LDAP_FILTER", "(&(objectClass=person)(uid={username}))")
+        require(0 < len(self.base) <= 1024 and self.base.isprintable(), "Set NOVA_LDAP_BASE.")
         require(self.filter.count("{username}") >= 1 and self.filter.startswith("(") and self.filter.endswith(")")
-                and len(self.filter) <= 1024 and self.filter.isprintable(), "FLUX_LDAP_FILTER needs a {username} placeholder.")
-        self.bind_dn = config.get("FLUX_LDAP_BIND_DN", "")
-        secret = config.get("FLUX_LDAP_BIND_PASSWORD_ENV", "")
+                and len(self.filter) <= 1024 and self.filter.isprintable(), "NOVA_LDAP_FILTER needs a {username} placeholder.")
+        self.bind_dn = config.get("NOVA_LDAP_BIND_DN", "")
+        secret = config.get("NOVA_LDAP_BIND_PASSWORD_ENV", "")
         self.bind_password = config.get(secret, "") if secret else ""
         require(self.bind_dn and self.bind_password,
-                "Set FLUX_LDAP_BIND_DN and the variable named by FLUX_LDAP_BIND_PASSWORD_ENV.")
-        self.id_attribute = config.get("FLUX_LDAP_ID_ATTRIBUTE", "entryUUID")
-        require(re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,63}", self.id_attribute), "Invalid FLUX_LDAP_ID_ATTRIBUTE.")
-        self.group_base = config.get("FLUX_LDAP_GROUP_BASE", "")
-        require(len(self.group_base) <= 1024 and self.group_base.isprintable(), "Invalid FLUX_LDAP_GROUP_BASE.")
-        mapping = json.loads(config.get("FLUX_LDAP_GROUPS", "{}"))
+                "Set NOVA_LDAP_BIND_DN and the variable named by NOVA_LDAP_BIND_PASSWORD_ENV.")
+        self.id_attribute = config.get("NOVA_LDAP_ID_ATTRIBUTE", "entryUUID")
+        require(re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,63}", self.id_attribute), "Invalid NOVA_LDAP_ID_ATTRIBUTE.")
+        self.group_base = config.get("NOVA_LDAP_GROUP_BASE", "")
+        require(len(self.group_base) <= 1024 and self.group_base.isprintable(), "Invalid NOVA_LDAP_GROUP_BASE.")
+        mapping = json.loads(config.get("NOVA_LDAP_GROUPS", "{}"))
         require(isinstance(mapping, dict) and 0 < len(mapping) <= 100,
-                "Map at least one directory group in FLUX_LDAP_GROUPS.")
+                "Map at least one directory group in NOVA_LDAP_GROUPS.")
         self.groups = []
         for dn, rule in mapping.items():
             # Directory groups grant member or viewer access only. Administrators stay local, as with SCIM.
@@ -153,9 +153,9 @@ class Directory:
                     and rule["team"].strip() == rule["team"],
                     "Map each directory group to a member or viewer role and a group name.")
             self.groups.append((dn_key(dn), rule["role"], rule["team"]))
-        self.jit = config.get("FLUX_LDAP_JIT", "0") == "1"
-        minutes = int(config.get("FLUX_LDAP_SYNC_MINUTES", "60" if self.jit else "0"))
-        require(0 <= minutes <= 10080, "Set FLUX_LDAP_SYNC_MINUTES between 0 and 10080.")
+        self.jit = config.get("NOVA_LDAP_JIT", "0") == "1"
+        minutes = int(config.get("NOVA_LDAP_SYNC_MINUTES", "60" if self.jit else "0"))
+        require(0 <= minutes <= 10080, "Set NOVA_LDAP_SYNC_MINUTES between 0 and 10080.")
         self.sync = minutes * 60
         self.connect = self.open  # Tests substitute an offline directory.
 
@@ -402,9 +402,9 @@ def verified(ws, domain):
 
 
 def instructions(name, token):
-    value = "fluxdesk-verify=" + token
-    return dict(domain=name, record="_fluxdesk." + name, type="TXT", value=value,
-                url=f"https://{name}/.well-known/fluxdesk-domain.txt")
+    value = "novadesk-verify=" + token
+    return dict(domain=name, record="_novadesk." + name, type="TXT", value=value,
+                url=f"https://{name}/.well-known/novadesk-domain.txt")
 
 
 def domain_add(ctx):

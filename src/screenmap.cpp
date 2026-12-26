@@ -23,7 +23,7 @@
 #include <sys/resource.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 bool wayland() {return QGuiApplication::platformName().startsWith("wayland");}
 // Another monitor here begins right behind that edge. Qt keeps where a monitor

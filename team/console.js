@@ -57,7 +57,7 @@ function reset() {
     document.querySelector("table").replaceChildren();
     for (const id of ["counts","title","actor","department","caption","parts"]) $(id).replaceChildren();
     $("department").hidden = $("parts").hidden = $("lookup").hidden = true;
-    if (typeof FluxPlayer !== "undefined") FluxPlayer.close();
+    if (typeof NovaPlayer !== "undefined") NovaPlayer.close();
     tabs(views);
 }
 function dismiss() {
@@ -148,14 +148,14 @@ function rotate(entry) {
     return button;
 }
 // AVI, APNG and WAV play in this page with player.js. It spends one download link and checks the archived digest.
-const playable = item => typeof FluxPlayer !== "undefined" && FluxPlayer.playable(item.kind);
+const playable = item => typeof NovaPlayer !== "undefined" && NovaPlayer.playable(item.kind);
 function play(item) {
     const button = element("button", "Play");
     button.onclick = () => task(async () => {
         const {url} = await api("archive-link", {id:item.id});
         const target = new URL(url, window.location.href);
         if (target.origin !== window.location.origin) throw Error("The workspace returned an unexpected download address.");
-        await FluxPlayer.open(item, target.href, $("notice"));
+        await NovaPlayer.open(item, target.href, $("notice"));
     });
     return button;
 }

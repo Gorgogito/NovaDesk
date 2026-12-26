@@ -15,7 +15,7 @@
 // where the echo is, and a phase-locked resampler follows sound cards whose
 // clocks drift apart. A spectral suppressor removes the echo the main filter
 // is still unsure of and fills what it removed with noise like the room's.
-namespace flux {
+namespace nova {
 namespace {
 constexpr int N=512;               // One block, about 10.7 ms. Radix 2 needs a power of two.
 constexpr int L=2*N;               // Overlap-save and the suppressor both look at two blocks.

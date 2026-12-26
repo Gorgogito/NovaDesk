@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <utility>
 
-namespace flux {
+namespace nova {
 // How much of a file may be on its way at once. Counts logical blocks,
 // including when a block travels compressed.
 //

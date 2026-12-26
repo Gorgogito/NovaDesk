@@ -15,7 +15,7 @@
 #include <windows.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 // ZIP with stored entries and UTF-8 names. A receiver only saves the file.
 // Keeping a bounded snapshot in memory avoids retaining a temporary cleartext copy.
@@ -119,7 +119,7 @@ void setHidden(const QString &path,bool hidden) {
 #endif
 }
 GrowingFolder::GrowingFolder(const QString &into) {
-    const auto name=".fluxdesk-"+QString::number(QRandomGenerator::system()->generate64(),36);
+    const auto name=".novadesk-"+QString::number(QRandomGenerator::system()->generate64(),36);
     if (!QDir(into).mkdir(name)) return;
     place=QDir(into).filePath(name);
     setHidden(place,true);

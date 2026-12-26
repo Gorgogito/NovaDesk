@@ -5,7 +5,7 @@
 #include <QMenu>
 #include <QResizeEvent>
 
-namespace flux {
+namespace nova {
 using namespace parts;
 class ComputerGrid::Card final : public QFrame {
 public:

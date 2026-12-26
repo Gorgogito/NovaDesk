@@ -3,7 +3,7 @@
 #include "brand.h"
 #include "brandinfo.h"
 #include "log.h"
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "phonewidgets.h"
 #endif
 #include <QApplication>
@@ -43,7 +43,7 @@
 #include <dwmapi.h>
 #endif
 
-namespace flux::ui {
+namespace nova::ui {
 namespace {
 bool dark=false,strong=false,following=false;
 int percent=100;
@@ -289,8 +289,8 @@ private:
     Tone off,on;
     bool behind;
 };
-#if defined(Q_OS_WIN) || defined(Q_OS_MACOS) && !defined(FLUX_MOBILE)
-#define FLUX_FRAMES // The system draws the frame, and frameWindow() makes it fit.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS) && !defined(NOVA_MOBILE)
+#define NOVA_FRAMES // The system draws the frame, and frameWindow() makes it fit.
 bool ownFrame() {return QStringList{"windows","cocoa"}.contains(QGuiApplication::platformName());}
 #endif
 // Shadows. Style sheets have none, and QGraphicsDropShadowEffect paints the
@@ -505,15 +505,15 @@ public:
     }
     void polish(QWidget *widget) override {
         QProxyStyle::polish(widget);
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         liftByName(widget);
         if (auto *label=qobject_cast<QLabel *>(widget);label && label->buddy()) centerInForm(label);
 #endif
-#ifdef FLUX_FRAMES
+#ifdef NOVA_FRAMES
         if (widget->isWindow() && ownFrame()) widget->installEventFilter(this);
 #endif
     }
-#ifdef FLUX_FRAMES
+#ifdef NOVA_FRAMES
     void unpolish(QWidget *widget) override {
         widget->removeEventFilter(this);
         QProxyStyle::unpolish(widget);
@@ -610,7 +610,7 @@ void lift(QWidget *widget,Depth depth) {
     if (depth==Depth::Overlay) new Halo(widget);
     else Shadows::here().add(widget,depth);
 }
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
 // One typeface on every system. Letters it lacks come from the system's own.
 static void loadTypeface() {
     static bool loaded=false;
@@ -847,7 +847,7 @@ static void applyTheme(bool useDark) {
         else qApp->styleHints()->setColorScheme(dark?Qt::ColorScheme::Dark:Qt::ColorScheme::Light);
     }
 #endif
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     loadArtwork(); // The phone app has none.
 #endif
 #ifndef Q_OS_MACOS
@@ -879,7 +879,7 @@ static void applyTheme(bool useDark) {
         return;
     }
     auto css=QString::fromUtf8(sheet.readAll());
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // Rounder and larger, for fingers. mobile/phone.qss comes last, so it wins.
     if (QFile phone(":/phone/phone.qss");phone.open(QIODevice::ReadOnly)) css+=QString::fromUtf8(phone.readAll());
 #endif
@@ -919,7 +919,7 @@ static void applyTheme(bool useDark) {
         {"tintEdge",dark?QColor(c.accent.red(),c.accent.green(),c.accent.blue(),strong?255:64):strong?QColor("#000000"):QColor("#0a1833")},
         {"tipEdge",dark?c.outline:c.ink},{"tintHover",dark?QColor("#53535b"):c.primary},
         {"badgeFill",QColor("#a11a30")},{"badgeHover",QColor("#7d1022")},
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
         {"nightSheet",carbon.field},{"nightKey",carbon.selected},{"nightInk",carbon.ink},{"nightMuted",carbon.muted},
         {"nightRed",carbon.red},{"nightRedTint",carbon.dangerTint},{"nightRow",carbon.rollover},
         {"nightAccent",carbon.primary},{"nightOnAccent",carbon.onAccent},
@@ -935,7 +935,7 @@ static void applyTheme(bool useDark) {
         css.replace("@"+it.key(),value);
     }
     qApp->setStyleSheet(css);
-#ifdef FLUX_FRAMES
+#ifdef NOVA_FRAMES
     // Apply after Qt's posted palette events, including on Qt 6.6 and 6.7
     // where there is no color scheme override.
     if (ownFrame())
@@ -944,7 +944,7 @@ static void applyTheme(bool useDark) {
         },Qt::QueuedConnection);
 #endif
 }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 const Colors &nightColors() {return carbon;}
 #endif
 void setDarkMode(bool enabled) {
@@ -977,7 +977,7 @@ void setTextSize(int size) {
     applyTheme(dark);
     for (auto *widget:QApplication::allWidgets()) fit(widget);
 }
-#if !defined(Q_OS_MACOS) || defined(FLUX_MOBILE)
+#if !defined(Q_OS_MACOS) || defined(NOVA_MOBILE)
 bool systemWantsContrast() {
 #ifdef Q_OS_WIN
     HIGHCONTRASTW mode{sizeof mode,0,nullptr};
@@ -996,7 +996,7 @@ static int systemTextSize() {
 #endif
 }
 }
-namespace flux {
+namespace nova {
 QIcon mark() {
     QIcon result;
     if constexpr (brand::branded) {
@@ -1048,7 +1048,7 @@ void styleApp() {
     if (!questions) qApp->installEventFilter(questions=new OwnWindow(qApp));
     const QSettings prefs;
     qApp->setStyle(new Style);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     preparePhone();
 #else
     loadTypeface();

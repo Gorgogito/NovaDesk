@@ -2,7 +2,7 @@
 #import <AppKit/AppKit.h>
 #include <Security/Security.h>
 #include <dlfcn.h>
-namespace flux::MacUpdate {
+namespace nova::MacUpdate {
 QString original(const QString &bundle) {
     // macOS runs a downloaded app that was never moved from a random read-only
     // folder. Only the Security framework knows where it really is.

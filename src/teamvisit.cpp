@@ -6,7 +6,7 @@
 #include <QRegularExpression>
 #include <QTimer>
 
-namespace flux {
+namespace nova {
 namespace {
 // A member's request: ask, wait for the computer to answer and claim the share.
 class Asking final : public QObject {

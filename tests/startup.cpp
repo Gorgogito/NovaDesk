@@ -44,22 +44,22 @@ int main(int argc,char **argv) {
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,root.path()+"/settings");
     QCoreApplication app(argc,argv);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("StartupCheck");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("StartupCheck");
     try {
         const auto program=QCoreApplication::applicationFilePath();
         // An app bundle would remove a real login item through SMAppService.
         check(!program.contains(".app/Contents/MacOS/") && QDir::homePath()==root.path(),"not isolated");
 #ifdef Q_OS_MACOS
-#ifdef FLUX_LITE
-        const auto label=QString::fromUtf8(flux::brand::id)+"Lite";
+#ifdef NOVA_LITE
+        const auto label=QString::fromUtf8(nova::brand::id)+"Lite";
 #else
-        const auto label=QString::fromUtf8(flux::brand::id);
+        const auto label=QString::fromUtf8(nova::brand::id);
 #endif
         const auto path=root.path()+"/Library/LaunchAgents/"+label+".plist";
 #else
         const auto path=root.path()+"/config/autostart/StartupCheck.desktop";
 #endif
-        using namespace flux::Startup;
+        using namespace nova::Startup;
         check(!enabled() && !QFile::exists(path),"enabled before");
         check(setEnabled(true) && enabled() && QFile::exists(path),"turn on");
         const auto entry=read(path);
@@ -106,7 +106,7 @@ int main(int argc,char **argv) {
 #ifdef Q_OS_MACOS
         // An entry of an earlier copy in another place is ours to replace and remove.
         auto moved=entry;
-        moved.replace(program.toHtmlEscaped().toUtf8(),"/Applications/Old copy.app/Contents/MacOS/FluxDesk");
+        moved.replace(program.toHtmlEscaped().toUtf8(),"/Applications/Old copy.app/Contents/MacOS/NovaDesk");
         check(moved!=entry && write(path,moved) && !enabled(),"moved copy");
         check(setEnabled(true) && read(path)==entry,"replace moved copy");
         check(write(path,moved) && setEnabled(false) && !QFile::exists(path),"remove moved copy");
@@ -129,7 +129,7 @@ int main(int argc,char **argv) {
         check(QFile::remove(path) && (applyDefault(),!QFile::exists(path)),"removed by the person");
 #ifdef Q_OS_MACOS
         // An entry for another copy, which the person opened last, follows this one.
-        check(write(path,moved) && (QSettings().setValue("openAtSignInFor","/Applications/Old copy.app/Contents/MacOS/FluxDesk"),true)
+        check(write(path,moved) && (QSettings().setValue("openAtSignInFor","/Applications/Old copy.app/Contents/MacOS/NovaDesk"),true)
               && (applyDefault(),read(path)==entry),"follows a moved copy");
 #endif
         // An entry of an earlier version moves to the current form.

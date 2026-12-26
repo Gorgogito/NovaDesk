@@ -22,7 +22,7 @@
 #include <random>
 #include <set>
 #include <string>
-#ifdef FLUX_FREERDP
+#ifdef NOVA_FREERDP
 #include "localclipboard.h"
 #include <QCheckBox>
 #include <QClipboard>
@@ -56,7 +56,7 @@
 #include <winpr/user.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 int failures=0,checks=0;
 void check(bool ok,const QString &what) {
@@ -258,7 +258,7 @@ void clipboardTexts() {
     check(Rdp::clipboardText(Rdp::clipboardData(QString(most/2,'\n'))).size()==most/2 && clock.elapsed()<3000,"many short lines stay quick");
 }
 
-#ifdef FLUX_FREERDP
+#ifdef NOVA_FREERDP
 bool waitFor(const std::function<bool()> &done,int ms=10000) {
     QElapsedTimer clock;clock.start();
     while (!done()) {
@@ -619,7 +619,7 @@ struct Broker {
     }
 };
 // FreeRDP would accept the named certificate without asking and sign in there
-// with the password given to the first computer. FluxDesk stops before.
+// with the password given to the first computer. NovaDesk stops before.
 void redirected() {
     Broker broker;
     if (!broker.start()) return check(false,"the broker starts");
@@ -627,7 +627,7 @@ void redirected() {
     Watch w;
     w.session.open("127.0.0.1",broker.port,QSize(640,480));
     check(waitFor([&]{return w.closed;},30000),"a redirection ends the session");
-    check(broker.peers==1,QString("FluxDesk does not connect to the computer that a redirection names: %1 connections").arg(broker.peers.load()));
+    check(broker.peers==1,QString("NovaDesk does not connect to the computer that a redirection names: %1 connections").arg(broker.peers.load()));
     check(w.trustAsked==1 && w.credentialsAsked==1 && !w.changed && w.reason.contains("does not follow"),"refuses a redirection: "+w.reason);
     Rdp::forget("127.0.0.1",broker.port);
 }
@@ -947,7 +947,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settings.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("RdpTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("RdpTest");
     keyPositions();
     certificates();
     pins();
@@ -955,12 +955,12 @@ int main(int argc,char **argv) {
     clipboardTexts();
     QString server;
     for (int i=1;i+1<argc;++i) if (QString(argv[i])=="--server") server=argv[i+1];
-#ifdef FLUX_FREERDP
+#ifdef NOVA_FREERDP
     redirected();
     clipboards();
     if (!server.isEmpty()) session(server);
 #else
-    if (!server.isEmpty()) check(false,"--server needs a build with FLUX_FREERDP");
+    if (!server.isEmpty()) check(false,"--server needs a build with NOVA_FREERDP");
 #endif
     if (failures) {
         fprintf(stderr,"%d of %d RDP checks failed\n",failures,checks);

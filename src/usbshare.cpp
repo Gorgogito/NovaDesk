@@ -34,7 +34,7 @@
 #include <QSettings>
 #endif
 
-namespace flux {
+namespace nova {
 namespace usb {
 namespace {
 // Names come from the other computer. One line of visible text, nothing that
@@ -93,7 +93,7 @@ Category categoryOf(const Offer &o) {
     for (const auto &i:o.interfaces) c=strictest(c,interfaceCategory(i[0],i[1],i[2],Category(i[3])));
     return c;
 }
-bool inputAllowed() {return qEnvironmentVariable("FLUXDESK_USB_INPUT")=="1";}
+bool inputAllowed() {return qEnvironmentVariable("NOVADESK_USB_INPUT")=="1";}
 void addInterface(Offer &o,quint8 cls,quint8 subclass,quint8 protocol,Category report) {
     for (auto &k:o.interfaces) if (k[0]==cls && k[1]==subclass && k[2]==protocol) {
         k[3]=quint8(strictest(Category(k[3]),report));
@@ -537,14 +537,14 @@ public:
     }
 };
 }
-#ifdef FLUX_LIBUSB
+#ifdef NOVA_LIBUSB
 std::shared_ptr<UsbSource> libusbSource();
 #endif
 std::shared_ptr<UsbSource> usbipdSource(quint16 port) {return std::make_shared<UsbipdSource>(port);}
 std::shared_ptr<UsbSource> usbSource() {
     auto all=std::make_shared<Sources>();
     all->parts.append(usbipdSource());
-#ifdef FLUX_LIBUSB
+#ifdef NOVA_LIBUSB
     if (auto s=libusbSource()) all->parts.append(std::move(s));
 #endif
     return all;
@@ -923,7 +923,7 @@ struct UsbShare::State {
             return -1;
         }
         auto record=d.offer.device;
-        record.path="/fluxdesk/"+d.busid;record.busid=d.busid;record.busnum=bus;record.devnum=quint32(d.id);
+        record.path="/novadesk/"+d.busid;record.busid=d.busid;record.busnum=bus;record.devnum=quint32(d.id);
         // The Linux client knows two kinds of hub: up to USB 2 and USB 3.
         if (record.speed>usbip::Super) record.speed=usbip::Super;
         d.client->write(usbip::operation(usbip::RepImport)+usbip::record(record,false));
@@ -1320,7 +1320,7 @@ void UsbPanel::render() {
     };
     const auto items=usb->items();
     if (hosting) {
-        if (!UsbShare::canAttach()) view->rows->addWidget(text(tr("This computer has no USB/IP client that FluxDesk knows. "
+        if (!UsbShare::canAttach()) view->rows->addWidget(text(tr("This computer has no USB/IP client that NovaDesk knows. "
                                                                "Devices can be attached on Linux and Windows."),"warning"));
         if (items.isEmpty()) view->rows->addWidget(text(tr("Nothing is lent yet."),"note"));
         const bool tool=!UsbShare::attachTool().isEmpty();
@@ -1343,7 +1343,7 @@ void UsbPanel::render() {
         }
     } else {
         if (!usb->source()) {
-            view->rows->addWidget(text(tr("This copy of FluxDesk cannot lend USB devices."),"warning"));
+            view->rows->addWidget(text(tr("This copy of NovaDesk cannot lend USB devices."),"warning"));
             view->refresh->setEnabled(false);
             return;
         }

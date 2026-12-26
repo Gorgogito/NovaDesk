@@ -40,14 +40,14 @@
 #include <openssl/param_build.h>
 #include <openssl/rand.h>
 #include <openssl/rsa.h>
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 #include <zlib.h>
 #endif
 #include <algorithm>
 #include <cstring>
 #include <iterator>
 
-namespace flux {
+namespace nova {
 namespace {
 // Security types of RFC 6143, Apple's Diffie-Hellman sign-in, TigerVNC's
 // RSA-AES and the 32-bit subtypes of VeNCrypt.
@@ -74,7 +74,7 @@ VncSession::Protection strength(quint32 type) {
     }
 }
 bool usable(quint32 type) {
-    // Anonymous key exchange needs OpenSSL, which FluxDesk requires anyway.
+    // Anonymous key exchange needs OpenSSL, which NovaDesk requires anyway.
     if (type>=TlsNone && type<=TlsPlain) return QSslSocket::supportsSsl() && QSslSocket::activeBackend()=="openssl";
     if (type>=X509None && type<=X509Plain) return QSslSocket::supportsSsl();
     return rank(type)>0;
@@ -254,7 +254,7 @@ QString encodingName(qint32 encoding) {
 }
 }
 struct VncSession::Inflate {
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     z_stream z{};
     bool started=false;
     ~Inflate() {if (started) inflateEnd(&z);}
@@ -344,7 +344,7 @@ bool VncSession::fail(const QString &reason) {
 // Ends a session whose computer no longer matches what was recorded about it.
 bool VncSession::refuse(const QString &reason) {
     changed=true;
-    return fail(tr("%1 Someone may be intercepting the connection. FluxDesk did not sign in.").arg(reason));
+    return fail(tr("%1 Someone may be intercepting the connection. NovaDesk did not sign in.").arg(reason));
 }
 void VncSession::send(const QByteArray &data) {
     if (stage==Stage::Closed) return;
@@ -955,12 +955,12 @@ bool VncSession::resize(int w,int h) {
 }
 void VncSession::encodings() {
     QList<qint32> list;
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     list<<Zrle;
 #endif
     list<<Hextile<<CopyRect<<Rre<<Raw<<DesktopSize;
     if (localCursor) list<<CursorShape;
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     list<<ExtendedClipboard;
 #endif
     QByteArray m(4+4*list.size(),0);
@@ -1026,7 +1026,7 @@ bool VncSession::message() {
     case 3: {
         if (available()<8) return false;
         const quint32 size=u32(4);
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
         // A negative length starts an extended message, which nobody sends unasked.
         if (size&0x80000000u) {
             const quint32 real=0u-size;
@@ -1068,7 +1068,7 @@ bool VncSession::rectangle() {
             return fail(tr("The VNC server drew outside the remote screen."));
         switch (current.encoding) {
         case Raw: case CopyRect: case Rre: case Hextile:
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
         case Zrle:
 #endif
             return charge(qint64(current.w)*current.h);
@@ -1093,7 +1093,7 @@ bool VncSession::rectangle() {
     case CopyRect: return copy();
     case Rre: return rre();
     case Hextile: return hextile();
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
     case Zrle: return zrle();
 #endif
     case CursorShape: return cursor();
@@ -1189,7 +1189,7 @@ bool VncSession::hextile() {
     finishRect();
     return true;
 }
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 bool VncSession::zrle() {
     if (available()<4) return false;
     const quint32 size=u32(0);
@@ -1366,7 +1366,7 @@ void VncSession::provideCut() {
     // qCompress puts the size before the zlib stream.
     sendCut(CutProvide|CutText,qCompress(plain+text).mid(4));
 }
-#ifdef FLUX_VNC_ZLIB
+#ifdef NOVA_VNC_ZLIB
 bool VncSession::extendedCut(const QByteArray &body) {
     const auto flags=qFromBigEndian<quint32>(body.constData());
     if (flags&CutCaps) {
@@ -1644,7 +1644,7 @@ VncWindow::VncWindow(const QString &hostName,quint16 port,QWidget *parent) : QWi
     heading=new QLabel(host);heading->setObjectName("heading");heading->setTextFormat(Qt::PlainText);top->addWidget(heading,1);
     watch=new QCheckBox(tr("View only"));top->addWidget(watch);
     clip=new QCheckBox(tr("Share clipboard"));top->addWidget(clip);
-    clip->setToolTip(tr("New copied text goes to the other clipboard while this is on. FluxDesk remembers your choice for this computer."));
+    clip->setToolTip(tr("New copied text goes to the other clipboard while this is on. NovaDesk remembers your choice for this computer."));
     // A settings profile of this computer can turn clipboard sharing off.
     if (Managed::denied("clipboardSync")) {clip->setEnabled(false);clip->setToolTip(tr("Set by your workspace."));}
     scale=new QPushButton(tr("Actual size"));top->addWidget(scale);
@@ -1741,7 +1741,7 @@ VncWindow::VncWindow(const QString &hostName,quint16 port,QWidget *parent) : QWi
     });
     connect(forget,&QPushButton::clicked,this,[this]{
         if (QMessageBox::warning(this,tr("Forget saved identity"),
-            tr("Forget the certificate or key and the encryption that FluxDesk remembers for %1?\n\n"
+            tr("Forget the certificate or key and the encryption that NovaDesk remembers for %1?\n\n"
             "Do this only if you know that the computer's certificate or key was replaced. The next connection asks you "
             "to check the new fingerprint.").arg(place),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
         QSettings prefs;
@@ -1840,7 +1840,7 @@ void VncWindow::confirmIdentity(const QByteArray &fingerprint,const QString &det
     // The details come from the server, so they stay plain text.
     QMessageBox box(QMessageBox::Warning,tr("Check the computer's identity"),
         tr("Nothing on this computer vouches that you reached %1. Compare the fingerprint below with the one shown on that "
-        "computer, and continue only if they match. FluxDesk then remembers it for %2 and refuses a different one.").arg(host,place)+"\n\n"+details,
+        "computer, and continue only if they match. NovaDesk then remembers it for %2 and refuses a different one.").arg(host,place)+"\n\n"+details,
         QMessageBox::Cancel,this);
     box.setTextFormat(Qt::PlainText);
     box.setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -1866,7 +1866,7 @@ void VncWindow::shareClipboard(bool pasting) {
     const auto revision=LocalClipboard::shared().revision();
     if (revision==agreed || (!pasting && revision==before)) return;
     ClipboardContents::Kept why;
-    // Passwords go only with a paste, and FluxDesk invitations never.
+    // Passwords go only with a paste, and NovaDesk invitations never.
     const auto text=ClipboardContents::take(QGuiApplication::clipboard()->mimeData(),false,true,pasting && revision!=before,why).text.text;
     if (text.isEmpty()) return;
     agreed=revision;

@@ -7,7 +7,7 @@ class QLabel;
 class QTextEdit;
 class QStackedWidget;
 
-namespace flux {
+namespace nova {
 class Stats;
 // What a person can choose on a phone. The desktop's settings about sharing do
 // not apply, as a phone never shares its screen.

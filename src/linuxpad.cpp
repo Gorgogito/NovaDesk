@@ -15,7 +15,7 @@
 // Controllers through the kernel's own interfaces. Reading one needs access to
 // /dev/input, which desktops give to the person signed in. Making one needs
 // access to /dev/uinput, which many game launchers already ask for.
-namespace flux {
+namespace nova {
 namespace {
 constexpr char uinputPath[]="/dev/uinput";
 struct File {

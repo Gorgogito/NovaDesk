@@ -1,6 +1,6 @@
 // Text, pens and privacy mode at a host, without touching this computer's own
 // displays or input. Keyboard maps, taps, windows and captures are fakes, and
-// events are made but never posted. `--real-cover` with FLUX_REAL_COVER=1
+// events are made but never posted. `--real-cover` with NOVA_REAL_COVER=1
 // darkens this Mac for a few seconds. ctest never runs it.
 #include "linuxinput.h"
 #ifdef __APPLE__
@@ -16,7 +16,7 @@
 #include <cmath>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool near(double a,double b,double within) {return std::abs(a-b)<=within;}
@@ -210,7 +210,7 @@ void gate() {
     gate.begin({12},1u<<kCGMouseButtonRight,kCGEventFlagMaskShift|kCGEventFlagMaskAlphaShift,{50,60});
     check(!passes(gate,key(0,true)) && !passes(gate,key(0,false)),"a key here got through");
     check(passes(gate,key(12,false)) && !passes(gate,key(12,false)),"a key held as the cover went up stays down");
-    check(passes(gate,ours(key(0,true))) && passes(gate,ours(key(0,false))),"FluxDesk's keys were held back");
+    check(passes(gate,ours(key(0,true))) && passes(gate,ours(key(0,false))),"NovaDesk's keys were held back");
     auto other=key(0,true);
     CGEventSetIntegerValueField(other,kCGEventSourceUserData,qint64(injectionTag()^2));
     check(!passes(gate,other),"another program's events passed");
@@ -228,16 +228,16 @@ void gate() {
     check(!passes(gate,modifiers(kCGEventFlagMaskShift)),"nothing changed");
     check(passes(gate,modifiers(0)) && !passes(gate,modifiers(0)),"Shift stays down");
     check(!passes(gate,modifiers(kCGEventFlagMaskShift)),"Shift pressed again got through");
-    check(passes(gate,ours(modifiers(kCGEventFlagMaskCommand))),"FluxDesk's modifiers were held back");
+    check(passes(gate,ours(modifiers(kCGEventFlagMaskCommand))),"NovaDesk's modifiers were held back");
     check(!passes(gate,mouse(kCGEventMouseMoved,{3,4})) && gate.anchor.x==50 && gate.anchor.y==60,"the mouse here moved the pointer");
-    check(passes(gate,ours(mouse(kCGEventMouseMoved,{7,8}))) && gate.anchor.x==7 && gate.anchor.y==8,"FluxDesk lost the pointer");
+    check(passes(gate,ours(mouse(kCGEventMouseMoved,{7,8}))) && gate.anchor.x==7 && gate.anchor.y==8,"NovaDesk lost the pointer");
     check(!passes(gate,mouse(kCGEventLeftMouseDown)) && !passes(gate,mouse(kCGEventLeftMouseUp)),"a click here got through");
     check(passes(gate,mouse(kCGEventRightMouseUp,{1,1},kCGMouseButtonRight)) &&
           !passes(gate,mouse(kCGEventRightMouseUp,{1,1},kCGMouseButtonRight)),"a button held as the cover went up stays down");
     check(!passes(gate,CGEventCreateScrollWheelEvent(nullptr,kCGScrollEventUnitPixel,1,10)) &&
           passes(gate,ours(CGEventCreateScrollWheelEvent(nullptr,kCGScrollEventUnitPixel,1,10))),"scrolling");
     TabletStep point{TabletStep::Drag};
-    check(!passes(gate,tabletEvent(point)) && passes(gate,ours(tabletEvent(point))),"a pen here, or FluxDesk's pen");
+    check(!passes(gate,tabletEvent(point)) && passes(gate,ours(tabletEvent(point))),"a pen here, or NovaDesk's pen");
     qInfo()<<"Keys, Escape, modifiers, buttons, scrolling and pens at a covered Mac passed";
 }
 void hiddenWindows() {
@@ -424,7 +424,7 @@ void curtain() {
 // until someone holds Escape, while a capture of the main display runs. That
 // capture must keep showing the desktop. Needs both permissions for this program.
 int realCover() {
-    if (qgetenv("FLUX_REAL_COVER")!="1") {qWarning()<<"Set FLUX_REAL_COVER=1 to darken this Mac for five seconds.";return 2;}
+    if (qgetenv("NOVA_REAL_COVER")!="1") {qWarning()<<"Set NOVA_REAL_COVER=1 to darken this Mac for five seconds.";return 2;}
     auto shot=capture(displays().first(),30,{});
     while (shot->acquire(300)) shot->release();
     std::mutex lock;

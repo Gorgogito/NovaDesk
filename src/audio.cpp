@@ -24,7 +24,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
-namespace flux {
+namespace nova {
 namespace {
 // How the log names an output that is not open: the identifier the system
 // gave it, which is text on every backend here.

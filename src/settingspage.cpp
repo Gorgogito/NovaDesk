@@ -30,7 +30,7 @@
 #include <appmodel.h>
 #endif
 
-namespace flux {
+namespace nova {
 using namespace parts;
 namespace {
 const QString product=QString::fromUtf8(brand::name);
@@ -163,33 +163,33 @@ QWidget *Home::settingsPage() {
         else QSettings().remove("openSessionsOn");
     });
 #ifdef Q_OS_WIN
-    // The MSIX package declares flux:// itself. A portable copy registers it
+    // The MSIX package declares nova:// itself. A portable copy registers it
     // for this user only when asked, and removes only its own entry.
     UINT32 packageName=0;
     if (GetCurrentPackageFullName(&packageName,nullptr)==APPMODEL_ERROR_NO_PACKAGE) {
         const auto program=QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
         const auto command=QString("\"%1\" \"%2\"").arg(program,"%1");
         auto *links=toggle(QSettings("HKEY_CURRENT_USER\\Software\\Classes",QSettings::NativeFormat)
-                           .value("flux/shell/open/command/Default").toString()==command);
+                           .value("nova/shell/open/command/Default").toString()==command);
         links->setObjectName("linkHandler");
         connect(links,&QCheckBox::toggled,this,[this,links,program,command](bool on){
             QSettings classes("HKEY_CURRENT_USER\\Software\\Classes",QSettings::NativeFormat);
             if (on) {
-                classes.setValue("flux/Default","URL:"+product+" invitation");
-                classes.setValue("flux/URL Protocol",QString(""));
-                classes.setValue("flux/DefaultIcon/Default",QString("\"%1\",0").arg(program));
-                classes.setValue("flux/shell/open/command/Default",command);
-            } else if (classes.value("flux/shell/open/command/Default").toString()==command) classes.remove("flux");
+                classes.setValue("nova/Default","URL:"+product+" invitation");
+                classes.setValue("nova/URL Protocol",QString(""));
+                classes.setValue("nova/DefaultIcon/Default",QString("\"%1\",0").arg(program));
+                classes.setValue("nova/shell/open/command/Default",command);
+            } else if (classes.value("nova/shell/open/command/Default").toString()==command) classes.remove("nova");
             classes.sync();
             if (classes.status()==QSettings::NoError) return;
             qCWarning(lcApp).noquote()<<QString("Could not %1 in HKEY_CURRENT_USER\\Software\\Classes: QSettings reports %2.")
-                .arg(on?"register this app for flux:// links":"remove its flux:// link handler")
+                .arg(on?"register this app for nova:// links":"remove its nova:// link handler")
                 .arg(classes.status()==QSettings::AccessError?"an access error":"a format error");
             const QSignalBlocker block(links);links->setChecked(!on);
             showNotice(tr("Could not change which app opens invitation links."));
         });
         general->addWidget(line());
-        general->addWidget(option(tr("Open invitation links here"),tr("Links that start with flux:// open in %1, filled in. You still choose Connect.").arg(product),links));
+        general->addWidget(option(tr("Open invitation links here"),tr("Links that start with nova:// open in %1, filled in. You still choose Connect.").arg(product),links));
     }
 #endif
     // A managed computer's person cannot agree for its owner.
@@ -217,14 +217,14 @@ QWidget *Home::settingsPage() {
     const QStringList hints{tr("Games and video"),tr("Design work and small details in motion"),tr("Every color exactly as it is, for fast networks"),tr("Sharp text and everyday use. Recommended")};
     const Icon icons[]={Icon::Motion,Icon::Studio,Icon::Lossless,Icon::Weave};
     auto *cards=column(nullptr,0,8);picture->addLayout(cards);
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     const int order[]={3,2,0,1}; // What this edition has comes first.
 #else
     const int order[]={3,0,1,2};
 #endif
     for (int i:order) {
         bool enabled=true;
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
         enabled=i>=2;
 #endif
         auto *b=new ModeChoice(i,icons[i],enabled?hints[i]:tr("Available in %1 Full").arg(product),enabled);
@@ -257,8 +257,8 @@ QWidget *Home::settingsPage() {
     picture->addStretch();
 
     // Connection. Relays from a settings profile are not the computer's own, so the choice stays open.
-    const bool custom=qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") && !Managed::profileRelays();
-    const bool locked=Link::directOnly() || (!custom && qgetenv("FLUXDESK_PUBLIC_RELAYS")=="0");
+    const bool custom=qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") && !Managed::profileRelays();
+    const bool locked=Link::directOnly() || (!custom && qgetenv("NOVADESK_PUBLIC_RELAYS")=="0");
     internetAccess=toggle(true);internetAccess->setObjectName("publicRelays");
     updateInternetAccess();
     connect(internetAccess,&QCheckBox::toggled,this,[this](bool enabled){

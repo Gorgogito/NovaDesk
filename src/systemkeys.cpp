@@ -15,7 +15,7 @@
 #undef KeyRelease
 #endif
 
-namespace flux::SystemKeys {
+namespace nova::SystemKeys {
 bool questioned(const QWidget *window) {
     const auto *question=QApplication::activeModalWidget();
     return question && (question->windowModality()==Qt::ApplicationModal || !question->parentWidget() ||

@@ -7,7 +7,7 @@
 #include <QTimer>
 #include <QVariantAnimation>
 
-namespace flux {
+namespace nova {
 Sheet::Sheet(QWidget *over,const QString &title,const QString &note) : QWidget(over),panel(new QFrame(this)),motion(new QVariantAnimation(this)) {
     setObjectName("sheet");setAttribute(Qt::WA_OpaquePaintEvent);setAccessibleName(title);hide();
     panel->setObjectName("sheetPanel");panel->setProperty("raised",true);

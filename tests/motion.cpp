@@ -15,7 +15,7 @@ extern "C" {
 #include <libavutil/log.h>
 #include <libavutil/pixfmt.h>
 }
-using namespace flux;
+using namespace nova;
 namespace {
 void verify(bool ok,const char *message) {if (!ok) throw std::runtime_error(message);}
 // The frame number in large blocks, so that a decoded picture can be matched

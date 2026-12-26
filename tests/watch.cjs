@@ -1,6 +1,6 @@
 // Launch the real workspace on loopback and run the browser guest page with
 // Web Crypto against it. The native half seals and checks with the desktop
-// host's own code in FluxBrowserCheck. No real screen, input or sound device.
+// host's own code in NovaBrowserCheck. No real screen, input or sound device.
 const {spawn,execFileSync} = require("node:child_process");
 const {mkdtempSync,readFileSync,rmSync} = require("node:fs");
 const {tmpdir} = require("node:os");
@@ -19,10 +19,10 @@ async function until(check,what) {
     throw Error("Timed out waiting for "+what);
 }
 async function run() {
-    const dir=mkdtempSync(join(tmpdir(),"flux-watch-"));
+    const dir=mkdtempSync(join(tmpdir(),"nova-watch-"));
     const args=["-B",join(__dirname,"../team/service.py"),"--db",join(dir,"fixture.sqlite")];
-    const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("FLUX_")));
-    env.FLUX_BROWSER_GUESTS="1";
+    const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith("NOVA_")));
+    env.NOVA_BROWSER_GUESTS="1";
     const native=(argv,input)=>execFileSync(tool,argv,{encoding:"utf8",input,env:{...env,QT_QPA_PLATFORM:"offscreen"}}).trim();
     const owner=execFileSync(python,[...args,"--init","Browser"],{env,encoding:"utf8"}).trim();
     const child=spawn(python,[...args,"--port","0"],{env});

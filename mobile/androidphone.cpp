@@ -15,9 +15,9 @@
 
 extern "C" void fx_android(void *vm,void *context); // net/src/lib.rs
 
-namespace flux::Phone {
+namespace nova::Phone {
 namespace {
-constexpr auto helper="io/github/fluxdeskk/FluxDesk/Phone";
+constexpr auto helper="io/github/gorgogito/NovaDesk/Phone";
 QJniObject context() {return QJniObject(QNativeInterface::QAndroidApplication::context());}
 QJniObject java(const QString &text) {return QJniObject::fromString(text);}
 }

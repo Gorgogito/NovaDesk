@@ -12,7 +12,7 @@
 #include <objc/runtime.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 // On X11 without a compositor nothing is transparent, so there it is a dot.
 #ifdef Q_OS_LINUX

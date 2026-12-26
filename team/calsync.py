@@ -1,6 +1,6 @@
 """Two-way synchronization of support appointments with operator-selected CalDAV calendars.
 
-FLUX_CALDAV maps technician member IDs, or "*" for a shared team calendar, to
+NOVA_CALDAV maps technician member IDs, or "*" for a shared team calendar, to
 calendar collections. Each 30-minute visit becomes an event with the UID and
 fields of the desktop calendar export. Edits made in a calendar app return
 only as a plain 30-minute UTC visit in the future without overlaps. Everything
@@ -42,7 +42,7 @@ REASONS = {
     "resized": "Length changed in the calendar. Visits last 30 minutes.",
     "zone": "Saved in a local time zone. Check the proposed UTC time.",
     "time": "Saved without a usable UTC time.",
-    "invalid": "The calendar returned an event FluxDesk cannot read.",
+    "invalid": "The calendar returned an event NovaDesk cannot read.",
     "window": "Moved into the past or more than a year ahead.",
     "overlap": "Overlaps another appointment.",
     "both": "Changed in the calendar and in the workspace.",
@@ -79,17 +79,17 @@ def setup(db):
 
 def configure(ws, config):
     ws.calsync = None
-    encoded = config.get("FLUX_CALDAV", "")
+    encoded = config.get("NOVA_CALDAV", "")
     if not encoded:
         return
-    origin = config.get("FLUX_PUBLIC_ORIGIN", "").rstrip("/")
+    origin = config.get("NOVA_PUBLIC_ORIGIN", "").rstrip("/")
     require(https(origin, True) or re.fullmatch(r"http://127\.0\.0\.1(?::\d{1,5})?", origin),
-            "Set FLUX_PUBLIC_ORIGIN to the workspace origin that desktops use.")
+            "Set NOVA_PUBLIC_ORIGIN to the workspace origin that desktops use.")
     try:
         entries = json.loads(encoded)
     except ValueError as exc:
-        raise Error("Invalid FLUX_CALDAV.") from exc
-    require(isinstance(entries, dict) and 0 < len(entries) <= 100, "Invalid FLUX_CALDAV.")
+        raise Error("Invalid NOVA_CALDAV.") from exc
+    require(isinstance(entries, dict) and 0 < len(entries) <= 100, "Invalid NOVA_CALDAV.")
     calendars = {}
     for key, entry in entries.items():
         require(re.fullmatch(r"\*|[1-9][0-9]{0,9}", key) and isinstance(entry, dict)
@@ -113,14 +113,14 @@ def stamp(seconds):
 
 
 def uid(state, ticket, start, copy=1):
-    return f"{state.host}-{ticket}-{stamp(start)}" + (f"-{copy}" if copy > 1 else "") + "@fluxdesk"
+    return f"{state.host}-{ticket}-{stamp(start)}" + (f"-{copy}" if copy > 1 else "") + "@novadesk"
 
 
 def vevent(name, ticket, start, now):
     # The same fields as the desktop export, one appointment per resource.
-    return "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FluxDesk//Support//EN", "BEGIN:VEVENT",
+    return "\r\n".join(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NovaDesk//Support//EN", "BEGIN:VEVENT",
                         "UID:" + name, "DTSTAMP:" + stamp(now), "DTSTART:" + stamp(start),
-                        "DTEND:" + stamp(start + VISIT), f"SUMMARY:FluxDesk support #{ticket}",
+                        "DTEND:" + stamp(start + VISIT), f"SUMMARY:NovaDesk support #{ticket}",
                         "END:VEVENT", "END:VCALENDAR", ""]).encode()
 
 

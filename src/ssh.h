@@ -9,7 +9,7 @@
 #include <functional>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // The visible part of a remote terminal. See net/src/ssh/screen.rs.
 struct TermPicture {
     struct Cell {quint32 ch=0,fg=0,bg=0,flags=0;};

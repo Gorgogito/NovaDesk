@@ -12,7 +12,7 @@
 #include <cerrno>
 #endif
 namespace fs=std::filesystem;
-namespace flux::UpdateFiles {
+namespace nova::UpdateFiles {
 namespace {
 fs::path native(const QString &path) {return fs::path(path.toStdU16String());}
 QString shown(const fs::path &path) {return QString::fromStdU16String(path.u16string());}
@@ -75,7 +75,7 @@ bool writeList(const fs::path &file,const std::vector<fs::path> &list) {
     out.flush();
     return bool(out);
 }
-constexpr char listName[]=".fluxdesk-files";
+constexpr char listName[]=".novadesk-files";
 std::vector<fs::path> readList(const fs::path &file) {
     std::vector<fs::path> list;
     std::ifstream in(file,std::ios::binary);

@@ -114,21 +114,21 @@ def paragraphs(value):
 
 
 def describe(data):
-    value = f'FluxDesk request #{data["ticket"]} from {data["author"]}. Priority: {data["priority"]}.'
+    value = f'NovaDesk request #{data["ticket"]} from {data["author"]}. Priority: {data["priority"]}.'
     return value + ("\n\n" + data["message"] if data.get("message") else "")
 
 
 class Adapter:
     def __init__(self, config):
-        spec = json.loads(config["FLUX_ITSM"])
-        require(isinstance(spec, dict) and spec.get("kind") in KINDS, "Set FLUX_ITSM kind to " + ", ".join(KINDS) + ".")
+        spec = json.loads(config["NOVA_ITSM"])
+        require(isinstance(spec, dict) and spec.get("kind") in KINDS, "Set NOVA_ITSM kind to " + ", ".join(KINDS) + ".")
         self.kind = spec["kind"]
         self.url = spec.get("url", "")
         if self.kind == "webhook":
             require(isinstance(self.url, str) and https(self.url), "Set an HTTPS webhook URL without a query.")
         else:
             self.url = self.url.rstrip("/") if isinstance(self.url, str) else ""
-            require(https(self.url, True), "Set the service's HTTPS origin in FLUX_ITSM url.")
+            require(https(self.url, True), "Set the service's HTTPS origin in NOVA_ITSM url.")
         name = spec.get("secretEnv", "")
         require(isinstance(name, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{2,63}", name) and config.get(name),
                 "Name the environment variable holding the ITSM credential in secretEnv.")
@@ -141,7 +141,7 @@ class Adapter:
         self.close_code = spec.get("closeCode", "Solved (Permanently)")
         self.poll = spec.get("poll", False) is True and self.kind != "webhook"
         for value in (self.user, self.project, self.issue, self.transition, self.group, self.close_code):
-            require(isinstance(value, str) and len(value) <= 128 and value.isprintable(), "Check the FLUX_ITSM fields.")
+            require(isinstance(value, str) and len(value) <= 128 and value.isprintable(), "Check the NOVA_ITSM fields.")
         require(self.kind != "jira" or (self.user and re.fullmatch(r"[A-Z][A-Z0-9_]{0,31}", self.project)),
                 "Jira needs user and a project key.")
         require(self.kind != "zendesk" or not self.group or self.group.isdigit(), "Use a numeric Zendesk group.")
@@ -153,7 +153,7 @@ class Adapter:
         custom = spec.get("priorities", {})
         require(isinstance(custom, dict) and set(custom) <= set(TARGETS) and all(
             isinstance(v, (str, int)) and not isinstance(v, bool) and len(str(v)) <= 32 for v in custom.values()),
-            "Map FluxDesk priorities to service values.")
+            "Map NovaDesk priorities to service values.")
         self.priorities.update(custom)
         require(self.kind != "freshservice" or all(type(v) is int and 1 <= v <= 4 for v in self.priorities.values()),
                 "Freshservice priorities are numbers from 1 to 4.")
@@ -173,7 +173,7 @@ class Adapter:
         self.new_status, self.close_status, self.note_type, self.publish, self.ticket_type, self.due = (
             get("status"), get("closeStatus"), get("noteType"), get("publish"), get("ticketType"), get("dueHours", 24))
         for value in (self.company, self.client_id, self.code, self.tenant, self.scope, self.outcome, self.auth):
-            require(isinstance(value, str) and len(value) <= 256 and value.isprintable(), "Check the FLUX_ITSM fields.")
+            require(isinstance(value, str) and len(value) <= 256 and value.isprintable(), "Check the NOVA_ITSM fields.")
         require(all(v is None or type(v) is int and 0 < v < 2 ** 31 for v in
                     (self.new_status, self.close_status, self.note_type, self.publish, self.ticket_type))
                 and type(self.due) is int and 0 <= self.due <= 8760,
@@ -199,11 +199,11 @@ class Adapter:
         self.origin = f"{self.url}#{account}" if account else self.url
 
     def headers(self, body):
-        headers = {"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "FluxDesk-Teams"}
+        headers = {"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "NovaDesk-Teams"}
         if self.kind == "webhook":
             now = str(int(time.time()))
             signature = hmac.new(self.secret.encode(), now.encode() + b"." + body, "sha256").hexdigest()
-            headers.update({"X-Flux-Time": now, "X-Flux-Signature": "sha256=" + signature})
+            headers.update({"X-Nova-Time": now, "X-Nova-Signature": "sha256=" + signature})
         elif self.kind == "freshservice":
             headers["Authorization"] = basic(self.secret, "X")
         elif self.kind == "autotask":
@@ -229,7 +229,7 @@ class Adapter:
         status, content = self.transport(
             "POST", self.auth + "/token" + ("?" + urlencode({"tenant": self.tenant}) if self.tenant else ""),
             {"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded",
-             "User-Agent": "FluxDesk-Teams"}, form)
+             "User-Agent": "NovaDesk-Teams"}, form)
         if status != 200:
             raise Delivery(f"Token HTTP {status}")
         try:
@@ -312,7 +312,7 @@ class Adapter:
 
     def close_servicenow(self, link):
         self.call("PATCH", f'{self.url}/api/now/table/incident/{link["external"]}',
-                  {"state": "6", "close_code": self.close_code, "close_notes": "Closed in FluxDesk."})
+                  {"state": "6", "close_code": self.close_code, "close_notes": "Closed in NovaDesk."})
 
     def resolved_servicenow(self, link):
         result = self.call("GET", f'{self.url}/api/now/table/incident/{link["external"]}?sysparm_fields=state')
@@ -341,7 +341,7 @@ class Adapter:
             self.call("POST", f'{self.url}/rest/api/3/issue/{link["external"]}/transitions',
                       {"transition": {"id": self.transition}})
         else:
-            self.note_jira(link, "Closed in FluxDesk.")
+            self.note_jira(link, "Closed in NovaDesk.")
 
     def resolved_jira(self, link):
         result = self.call("GET", f'{self.url}/rest/api/3/issue/{link["external"]}?fields=status')
@@ -350,7 +350,7 @@ class Adapter:
 
     def create_zendesk(self, data):
         ticket = {"subject": data["subject"], "comment": {"body": describe(data), "public": self.public},
-                  "external_id": f'fluxdesk-{data["ticket"]}'}
+                  "external_id": f'novadesk-{data["ticket"]}'}
         if data["priority"] in self.priorities:
             ticket["priority"] = str(self.priorities[data["priority"]])
         if self.group:
@@ -367,7 +367,7 @@ class Adapter:
 
     def close_zendesk(self, link):
         self.call("PUT", f'{self.url}/api/v2/tickets/{link["external"]}.json',
-                  {"ticket": {"status": "solved", "comment": {"body": "Closed in FluxDesk.", "public": False}}})
+                  {"ticket": {"status": "solved", "comment": {"body": "Closed in NovaDesk.", "public": False}}})
 
     def resolved_zendesk(self, link):
         result = self.call("GET", f'{self.url}/api/v2/tickets/{link["external"]}.json')
@@ -413,7 +413,7 @@ class Adapter:
             self.call("PATCH", f'{self.api}/service/tickets/{link["external"]}',
                       [{"op": "replace", "path": "status", "value": {"id": self.close_status}}])
         else:
-            self.note_connectwise(link, "Closed in FluxDesk.")
+            self.note_connectwise(link, "Closed in NovaDesk.")
 
     def resolved_connectwise(self, link):
         ticket = self.call("GET", f'{self.api}/service/tickets/{link["external"]}?fields=id,closedFlag')
@@ -430,14 +430,14 @@ class Adapter:
 
     def note_autotask(self, link, text):
         ticket = int(link["external"])
-        self.call("POST", f"{self.api}/Tickets/{ticket}/Notes", {"ticketID": ticket, "title": "FluxDesk",
+        self.call("POST", f"{self.api}/Tickets/{ticket}/Notes", {"ticketID": ticket, "title": "NovaDesk",
                   "description": text, "noteType": self.note_type, "publish": self.publish})
 
     def close_autotask(self, link):
         if self.close_status:
             self.call("PATCH", self.api + "/Tickets", {"id": int(link["external"]), "status": self.close_status})
         else:
-            self.note_autotask(link, "Closed in FluxDesk.")
+            self.note_autotask(link, "Closed in NovaDesk.")
 
     def resolved_autotask(self, link):
         ticket = self.same(self.call("GET", f'{self.api}/Tickets/{link["external"]}').get("item"), link)
@@ -466,7 +466,7 @@ class Adapter:
         if self.close_status:
             self.call("POST", self.api + "/Tickets", [{"id": int(link["external"]), "status_id": self.close_status}])
         else:
-            self.note_halopsa(link, "Closed in FluxDesk.")
+            self.note_halopsa(link, "Closed in NovaDesk.")
 
     def resolved_halopsa(self, link):
         ticket = self.same(self.call("GET", f'{self.api}/Tickets/{link["external"]}'), link)
@@ -488,7 +488,7 @@ class Adapter:
 
 
 def configure(ws, config):
-    ws.itsm = Adapter(config) if config.get("FLUX_ITSM") else None
+    ws.itsm = Adapter(config) if config.get("NOVA_ITSM") else None
 
 
 def name(ws, db, uid, ticket):
@@ -496,7 +496,7 @@ def name(ws, db, uid, ticket):
         row = db.execute("SELECT name FROM members WHERE id=?", (uid,)).fetchone()
         return row[0] if row else f"#{uid}"
     who = intake.requester(db, ticket)
-    return who["name"] if who else "FluxDesk"
+    return who["name"] if who else "NovaDesk"
 
 
 def enqueue(ws, ticket, step, data):
@@ -525,14 +525,14 @@ def event(ws, kind, data):
     if action == "reply":
         enqueue(ws, rid, "comment", dict(ticket=rid, author=actor, text=data.get("message", "")))
     elif action in ("take", "assign"):
-        enqueue(ws, rid, "note", dict(ticket=rid, text=f'Assigned to {name(ws, db, row["assigned"], rid)} in FluxDesk.'))
+        enqueue(ws, rid, "note", dict(ticket=rid, text=f'Assigned to {name(ws, db, row["assigned"], rid)} in NovaDesk.'))
     elif action == "schedule":
         times = [time.strftime("%Y-%m-%d %H:%M", time.gmtime(t)) for t, in
                  db.execute("SELECT stamp FROM bookings WHERE ticket=? ORDER BY stamp", (rid,))]
-        enqueue(ws, rid, "note", dict(ticket=rid, text="FluxDesk appointments in UTC: " + ", ".join(times)
-                                      if times else "FluxDesk appointments cleared."))
+        enqueue(ws, rid, "note", dict(ticket=rid, text="NovaDesk appointments in UTC: " + ", ".join(times)
+                                      if times else "NovaDesk appointments cleared."))
     elif action == "survey" and row["rating"]:
-        enqueue(ws, rid, "note", dict(ticket=rid, text=f'Requester rating in FluxDesk: {row["rating"]}/5.'))
+        enqueue(ws, rid, "note", dict(ticket=rid, text=f'Requester rating in NovaDesk: {row["rating"]}/5.'))
     elif action == "close":
         enqueue(ws, rid, "close", dict(ticket=rid))
 
@@ -664,7 +664,7 @@ def connect(ctx):
             "Enter the record identifier from the service.", 400)
     require(ctx.db.execute("SELECT 1 FROM itsm_records WHERE kind=? AND origin=? AND external=?",
                            (adapter.kind, adapter.origin, external)).fetchone(),
-            "Only records that FluxDesk created for this workspace can be linked.", 403)
+            "Only records that NovaDesk created for this workspace can be linked.", 403)
     fields = adapter.address(external)
     ctx.db.execute("""INSERT OR REPLACE INTO itsm_links(ticket,kind,external,key,url,created,closed)
         VALUES (?,?,?,?,?,?,?)""", (rid, adapter.kind, fields["external"], fields["key"], fields["url"], ctx.now,

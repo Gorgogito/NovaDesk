@@ -14,7 +14,7 @@ class QPushButton;
 class QScrollArea;
 class QSslSocket;
 
-namespace flux {
+namespace nova {
 // A viewer for computers that offer VNC (RFB 3.3 to 3.8, RFC 6143). The server
 // is not trusted: every size, count and rectangle is checked before use, and
 // anything out of bounds ends the session. VeNCrypt (TLS) and TigerVNC's

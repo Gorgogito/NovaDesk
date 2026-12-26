@@ -7,7 +7,7 @@
 #include <mutex>
 #include <vector>
 
-namespace flux {
+namespace nova {
 struct TabletStep {
     enum Kind : quint8 { Enter, Leave, Hover, Down, Drag, Up };
     Kind kind=Hover;

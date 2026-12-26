@@ -34,7 +34,7 @@ use tokio::{
     time::{interval, sleep, timeout},
 };
 
-const CODE: &[u8] = b"fluxdesk/code/1";
+const CODE: &[u8] = b"novadesk/code/1";
 /// An identity of 32 bytes and a proof of 16.
 const SECRET: usize = 48;
 /// An invitation with a signature and the name of the computer.
@@ -161,7 +161,7 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
     let port = Arc::new(AtomicU16::new(0));
     let place = port.clone();
     let worker = thread::Builder::new()
-        .name("FluxDesk code".into())
+        .name("NovaDesk code".into())
         .spawn(move || {
             let Ok(rt) = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
@@ -434,11 +434,11 @@ mod tests {
 
     #[test]
     fn whoever_has_the_code_gets_the_invitation() {
-        let host = Host::new(1, Some(b"flux://auto/example"));
+        let host = Host::new(1, Some(b"nova://auto/example"));
         let go = AtomicU8::new(0);
         // Yesterday's secret is tried beside today's.
         let (size, text) = search(&[secret(9), secret(1)], &host.route(), &go);
-        assert_eq!((size, &text[..]), (19, &b"flux://auto/example"[..]));
+        assert_eq!((size, &text[..]), (19, &b"nova://auto/example"[..]));
         // It works again: the first attempt may have been a mistake.
         assert_eq!(search(&[secret(1)], &host.route(), &go).0, 19);
     }
@@ -457,7 +457,7 @@ mod tests {
 
     #[test]
     fn the_right_identity_without_the_proof_gets_nothing() {
-        let host = Host::new(3, Some(b"flux://auto/example"));
+        let host = Host::new(3, Some(b"nova://auto/example"));
         let mut half = secret(3);
         half[40] ^= 1;
         let cancel = AtomicU8::new(0);

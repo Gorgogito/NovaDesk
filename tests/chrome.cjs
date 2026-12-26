@@ -1,6 +1,6 @@
 // Real headless Chrome against the reference workspace on loopback: the browser guest page
-// with a host whose frames, sound, file checks and input checks come from FluxDesk's own
-// code in FluxBrowserCheck, the console's recording player, and every page under team/,
+// with a host whose frames, sound, file checks and input checks come from NovaDesk's own
+// code in NovaBrowserCheck, the console's recording player, and every page under team/,
 // each watched for console errors, uncaught exceptions and CSP violations. Chrome gets a fresh
 // temporary profile and opens only http://127.0.0.1. Its input reaches recorders, never the
 // desktop. Exits 77 when neither Chrome nor Chromium is installed.
@@ -22,15 +22,15 @@ if (!chrome) {
     process.exit(77);
 }
 if (!python || !tool) {
-    console.error("Usage: node chrome.cjs PYTHON FluxBrowserCheck");
+    console.error("Usage: node chrome.cjs PYTHON NovaBrowserCheck");
     process.exit(2);
 }
 const CLIPBOARD = 2, FILES = 4, CONTROL = 32, SOUND = 64;
 const SHIFT = 8, META = 4;
 const DAMAGED = "This recording is damaged or in a form the player does not support. Download it instead.";
 const team = join(__dirname, "../team");
-const root = fs.mkdtempSync(join(tmpdir(), "flux-chrome-"));
-const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("FLUX_")));
+const root = fs.mkdtempSync(join(tmpdir(), "nova-chrome-"));
+const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("NOVA_")));
 // Synchronous helpers block the event loop, including the suite watchdog.
 const helperLimits = {timeout: 30000, killSignal: "SIGKILL"};
 const children = [];
@@ -147,7 +147,7 @@ const pixels = (page, id, points) => page.evaluate((id, points) => {
     context.drawImage(canvas, 0, 0);
     return [[canvas.width, canvas.height], ...points.map(([x, y]) => Array.from(context.getImageData(x, y, 1, 1).data.slice(0, 3)))];
 }, id, points);
-// FluxBrowserCheck --screen: four quarters whose colors turn with each frame, under the watermark.
+// NovaBrowserCheck --screen: four quarters whose colors turn with each frame, under the watermark.
 const QUARTERS = [[214, 40, 40], [30, 170, 70], [30, 80, 220], [240, 200, 30]];
 async function screen(page, number) {
     const [size, ...found] = await pixels(page, "display", [[160, 90], [480, 90], [160, 270], [480, 270], [8, 352]]);
@@ -172,7 +172,7 @@ async function guest(ws, received, downloads) {
     const {policy} = await post(ws.origin, session, "directory");
     await post(ws.origin, session, "policy", {...policy, allow: policy.allow | CLIPBOARD | FILES | CONTROL | SOUND});
     const {id, token} = await post(ws.origin, session, "web-create");
-    // The link as the dialog builds it. FluxBrowserCheck seals with this key.
+    // The link as the dialog builds it. NovaBrowserCheck seals with this key.
     const key = Buffer.alloc(32, "z").toString("base64url");
     const {seen, act, wait, stop} = host(ws.origin, session, id);
     const page = await browser.page();
@@ -480,7 +480,7 @@ async function closing(ws) {
     await until(async () => (await request(ws.origin + "/v1/web-poll", session, {id})).status === 410, "the closed tab to end the share", 5000);
 }
 
-// FluxBrowserCheck --movie: ten pictures of these colors over a tone, one second in all.
+// NovaBrowserCheck --movie: ten pictures of these colors over a tone, one second in all.
 const PICTURE = k => [20 + k * 24, 230 - k * 22, 90];
 async function player(ws, archive) {
     const session = (await post(ws.origin, ws.owner, "login")).session;
@@ -578,12 +578,12 @@ async function pages(ws) {
     const logo = join(root, "logo.svg");
     fs.writeFileSync(logo, '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30" viewBox="0 0 120 30">' +
                            '<rect width="120" height="30" fill="#1556d9"/></svg>');
-    const brand = await workspace("brand", {FLUX_BRAND_NAME: "Northwind Help", FLUX_BRAND_ACCENT: "#1556d9", FLUX_BRAND_LOGO: logo,
-                                            FLUX_PUBLIC_SUPPORT: "1", FLUX_BROWSER_GUESTS: "1"});
+    const brand = await workspace("brand", {NOVA_BRAND_NAME: "Northwind Help", NOVA_BRAND_ACCENT: "#1556d9", NOVA_BRAND_LOGO: logo,
+                                            NOVA_PUBLIC_SUPPORT: "1", NOVA_BROWSER_GUESTS: "1"});
     const providerRoot = join(root, "provider");
     const operator = execFileSync(python, ["-B", join(team, "provider.py"), "--root", providerRoot, "--init", "Hosting"],
                                   {...helperLimits, env: clean, encoding: "utf8"}).trim();
-    const provider = await serve("provider.py", ["--root", providerRoot, "--serve", "--port", "0"], {FLUX_PROVIDER_DOMAIN: "127.0.0.1"});
+    const provider = await serve("provider.py", ["--root", providerRoot, "--serve", "--port", "0"], {NOVA_PROVIDER_DOMAIN: "127.0.0.1"});
     const operatorSession = (await request(provider + "/provider/v1/login", operator)).data.session;
     assert.equal((await request(provider + "/provider/v1/tenant-create", operatorSession, {slug: "alpha", title: "Alpha", owner: "Owner"})).status, 200);
     // A shop on another origin embeds the help widget. The workspace lists only https://shop.example.
@@ -606,7 +606,7 @@ async function pages(ws) {
              const after = await page.evaluate(() => document.documentElement.dataset.theme);
              assert.ok(["dark", "light"].includes(after) && after !== before, "theme " + before + " to " + after);
              await page.open(ws.origin + "/");
-             assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("fluxdesk.appearance")]),
+             assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("novadesk.appearance")]),
                               [after, after]);
          }],
         [ws.origin + "/support", "support portal", () => document.getElementById("brand").textContent === "Support"],
@@ -664,8 +664,8 @@ async function main() {
     const archive = join(root, "archive"), received = join(root, "received"), downloads = join(root, "downloads");
     for (const folder of [archive, received, downloads]) fs.mkdirSync(folder);
     console.log("Starting browser workspace");
-    const ws = await workspace("main", {FLUX_BROWSER_GUESTS: "1", FLUX_ARCHIVE_DIR: archive, FLUX_PUBLIC_SUPPORT: "1",
-                                        FLUX_PUBLIC_WORK: "12", FLUX_WIDGET_ORIGINS: "https://shop.example"});
+    const ws = await workspace("main", {NOVA_BROWSER_GUESTS: "1", NOVA_ARCHIVE_DIR: archive, NOVA_PUBLIC_SUPPORT: "1",
+                                        NOVA_PUBLIC_WORK: "12", NOVA_WIDGET_ORIGINS: "https://shop.example"});
     console.log("Launching headless browser");
     browser = await Browser.launch(chrome);
     const {product} = await browser.send("Browser.getVersion");

@@ -1,10 +1,10 @@
-// Run FluxIcons from the project root after changing the launcher mark.
+// Run NovaIcons from the project root after changing the launcher mark.
 #include "brand.h"
 #include <QBuffer>
 #include <QDataStream>
 #include <QSaveFile>
 
-using namespace flux;
+using namespace nova;
 static QByteArray png(int n,bool inset) {
     QByteArray bytes;QBuffer target(&bytes);target.open(QIODevice::WriteOnly);
     if(!ui::appTile(n,inset).save(&target,"PNG")) qFatal("Cannot encode native icon");
@@ -30,7 +30,7 @@ int main(int argc,char **argv) {
                <<quint32(6+16*sizes.size()+images.size());
         images+=bytes;
     }
-    writeFile("packaging/FluxDesk.ico",ico+images);
+    writeFile("packaging/NovaDesk.ico",ico+images);
     QByteArray content;
     for(const auto &[type,n]:QList<QPair<QByteArray,int>>{{"icp4",16},{"icp5",32},{"icp6",64},
             {"ic07",128},{"ic08",256},{"ic09",512},{"ic10",1024},{"ic11",32},{"ic12",64},{"ic13",256},{"ic14",512}}) {
@@ -39,5 +39,5 @@ int main(int argc,char **argv) {
         size<<quint32(bytes.size()+8);content+=bytes;
     }
     QByteArray header("icns");QDataStream size(&header,QIODevice::Append);size<<quint32(content.size()+8);
-    writeFile("packaging/FluxDesk.icns",header+content);
+    writeFile("packaging/NovaDesk.icns",header+content);
 }

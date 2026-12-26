@@ -26,7 +26,7 @@
 #include <X11/extensions/Xrandr.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace Rescue {
 QRect place(const QRect &window,const QRect &leaving,const QRect &home) {
     const auto size=window.size().boundedTo(home.size());

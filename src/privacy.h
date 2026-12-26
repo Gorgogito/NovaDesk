@@ -3,7 +3,7 @@
 #include <functional>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // Darkens the displays of this computer and ignores its own keyboard, mouse,
 // touch screen and pen while someone works on it from afar. The viewer's
 // picture and input are not affected.

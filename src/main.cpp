@@ -33,7 +33,7 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <memory>
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/avutil.h>
 #include <libavutil/log.h>
@@ -43,60 +43,60 @@ extern "C" {
 extern "C" int XInitThreads();
 #endif
 namespace {
-// macOS hands flux:// links to the running app as events, also the link that
+// macOS hands nova:// links to the running app as events, also the link that
 // started it. Only Home decides what to do with them.
 class LinkEvents final : public QObject {
 public:
-    explicit LinkEvents(flux::Home &home):home(home) {}
+    explicit LinkEvents(nova::Home &home):home(home) {}
 protected:
     bool eventFilter(QObject *object,QEvent *event) override {
         if (event->type()!=QEvent::FileOpen) return QObject::eventFilter(object,event);
         const auto url=static_cast<QFileOpenEvent *>(event)->url();
-        if (url.scheme().compare("flux",Qt::CaseInsensitive)) return QObject::eventFilter(object,event);
-        home.open(flux::Launch::parse({{},url.toString()}));
+        if (url.scheme().compare("nova",Qt::CaseInsensitive)) return QObject::eventFilter(object,event);
+        home.open(nova::Launch::parse({{},url.toString()}));
         return true;
     }
 private:
-    flux::Home &home;
+    nova::Home &home;
 };
 }
 int main(int argc,char **argv) {
-    const int crashes=flux::Revive::arrived(argc,argv);
+    const int crashes=nova::Revive::arrived(argc,argv);
 #ifdef Q_OS_LINUX
     XInitThreads();
 #endif
 #ifdef Q_OS_WIN
     // Started by the service that answers allowed devices before sign-in.
-    if (argc==3 && !qstrcmp(argv[1],"--agent")) return flux::runAgent(argc,argv);
+    if (argc==3 && !qstrcmp(argv[1],"--agent")) return nova::runAgent(argc,argv);
 #endif
 #ifdef Q_OS_MACOS
     // Access at the login window: the agent that macOS starts there, and the
     // steps that set it up and remove it. See loginwindow.h.
     if (argc>=2 && !strncmp(argv[1],"--login-window",14)) {
-        if (const int code=flux::LoginWindow::run(argc,argv);code>=0) return code;
+        if (const int code=nova::LoginWindow::run(argc,argv);code>=0) return code;
         fprintf(stderr,"Usage: --login-window-request | --login-window-setup <request> | --login-window-remove\n");
         return 2;
     }
 #endif
     // The administrator's part of an update in a protected folder. See update.h.
-    if (const int code=flux::Handover::run(argc,argv);code>=0) return code;
+    if (const int code=nova::Handover::run(argc,argv);code>=0) return code;
     // A branded build keeps its own settings, profile, log and single instance.
     // The names come before Qt starts, so that the log already holds what Qt
     // says while it starts, such as a platform plugin that does not load.
-    const QString product=QString::fromUtf8(flux::brand::name);
-    QCoreApplication::setOrganizationName(QString::fromUtf8(flux::brand::organization));
-#ifdef FLUX_LITE
+    const QString product=QString::fromUtf8(nova::brand::name);
+    QCoreApplication::setOrganizationName(QString::fromUtf8(nova::brand::organization));
+#ifdef NOVA_LITE
     QCoreApplication::setApplicationName(product+" Lite");
 #else
     QCoreApplication::setApplicationName(product);
 #endif
-    QCoreApplication::setApplicationVersion(FLUX_VERSION);
+    QCoreApplication::setApplicationVersion(NOVA_VERSION);
     // An AI agent's MCP connection over stdin and stdout, handed to the running
     // app. It writes no log and leaves the profile to the app. See mcp.h.
-    if (argc>=2 && !qstrcmp(argv[1],"--mcp")) return flux::runMcpBridge(argc,argv);
+    if (argc>=2 && !qstrcmp(argv[1],"--mcp")) return nova::runMcpBridge(argc,argv);
     // The connection for another SSH program to a saved computer, over stdin
     // and stdout. See SshHosts::configBlock.
-    if (argc==3 && !qstrcmp(argv[1],"--ssh-proxy")) return flux::SshHosts::proxy(argc,argv);
+    if (argc==3 && !qstrcmp(argv[1],"--ssh-proxy")) return nova::SshHosts::proxy(argc,argv);
     bool check=false;
     for (int i=1;i<argc;++i) check|=!qstrcmp(argv[i],"--check-runtime");
     // A runtime check leaves nothing behind.
@@ -106,8 +106,8 @@ int main(int argc,char **argv) {
 #else
         const bool companion=false;
 #endif
-        flux::Log::start(companion?flux::Log::Role::Companion:flux::Log::Role::App);
-        if (!flux::Handover::arriving(argc,argv)) return flux::Log::finish(0);
+        nova::Log::start(companion?nova::Log::Role::Companion:nova::Log::Role::App);
+        if (!nova::Handover::arriving(argc,argv)) return nova::Log::finish(0);
     }
     QSurfaceFormat format;
     format.setVersion(3,2); format.setProfile(QSurfaceFormat::CoreProfile);
@@ -115,36 +115,36 @@ int main(int argc,char **argv) {
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
-    flux::Language::start();
+    nova::Language::start();
 #ifdef Q_OS_LINUX
-    app.setDesktopFileName(QString::fromUtf8(flux::brand::id));
+    app.setDesktopFileName(QString::fromUtf8(nova::brand::id));
 #endif
     QSslSocket::setActiveBackend("openssl");
     if (QSslSocket::activeBackend()!="openssl" ||
         !QSslSocket::supportsSsl() || !QSslSocket::supportedProtocols().contains(QSsl::TlsV1_3)) {
-        const QString message=flux::tr("%1 needs the Qt OpenSSL plugin and OpenSSL 3 with TLS 1.3. Install the matching runtime for this processor or reinstall %2.").arg(product,product);
+        const QString message=nova::tr("%1 needs the Qt OpenSSL plugin and OpenSSL 3 with TLS 1.3. Install the matching runtime for this processor or reinstall %2.").arg(product,product);
         if (check) qCritical().noquote()<<message;
         else {
-            qCCritical(flux::lcApp).noquote()<<message<<"TLS backends found:"<<QSslSocket::availableBackends().join(", ")
+            qCCritical(nova::lcApp).noquote()<<message<<"TLS backends found:"<<QSslSocket::availableBackends().join(", ")
                                              <<"OpenSSL:"<<QSslSocket::sslLibraryVersionString();
             QMessageBox::critical(nullptr,product,message);
         }
-        return flux::Log::finish(2);
+        return nova::Log::finish(2);
     }
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     av_log_set_level(AV_LOG_ERROR);
 #endif
     if (!check) {
-        qCInfo(flux::lcNet).noquote()<<QSslSocket::sslLibraryVersionString()<<"through Qt's"<<QSslSocket::activeBackend()<<"backend.";
-#ifdef FLUX_LITE
-        qCInfo(flux::lcVideo)<<"Lossless codecs only, as in every Lite build.";
+        qCInfo(nova::lcNet).noquote()<<QSslSocket::sslLibraryVersionString()<<"through Qt's"<<QSslSocket::activeBackend()<<"backend.";
+#ifdef NOVA_LITE
+        qCInfo(nova::lcVideo)<<"Lossless codecs only, as in every Lite build.";
 #else
         const auto yes=[](bool b){return b?"yes":"no";};
-        qCInfo(flux::lcVideo).noquote()<<"FFmpeg"<<av_version_info()<<"· decodes H.264"<<yes(flux::Decoder::supportsAvc())
-            <<"· HEVC"<<yes(flux::Decoder::supportsDeep())<<"· HEVC 4:4:4"<<yes(flux::Decoder::supportsHevc444())
-            <<"· encodes HEVC 4:4:4"<<yes(flux::Encoder::supportsHevc444());
+        qCInfo(nova::lcVideo).noquote()<<"FFmpeg"<<av_version_info()<<"· decodes H.264"<<yes(nova::Decoder::supportsAvc())
+            <<"· HEVC"<<yes(nova::Decoder::supportsDeep())<<"· HEVC 4:4:4"<<yes(nova::Decoder::supportsHevc444())
+            <<"· encodes HEVC 4:4:4"<<yes(nova::Encoder::supportsHevc444());
 #endif
-        flux::Log::environment();
+        nova::Log::environment();
     }
     if (check) {
         // No invitation, capture, hardware enumeration or saved settings.
@@ -157,38 +157,38 @@ int main(int argc,char **argv) {
         }
         qInfo().noquote()<<app.applicationName()<<app.applicationVersion()<<QSysInfo::buildCpuArchitecture()
                          <<"Qt"<<qVersion()<<app.platformName()<<QSslSocket::sslLibraryVersionString()
-                         <<"H.264 decoder"<<flux::Decoder::supportsAvc();
+                         <<"H.264 decoder"<<nova::Decoder::supportsAvc();
         return 0;
     }
 #ifdef Q_OS_WIN
-    if (argc==3 && !qstrcmp(argv[1],"--companion")) return flux::Log::finish(flux::runCompanion(app,app.arguments().at(2)));
+    if (argc==3 && !qstrcmp(argv[1],"--companion")) return nova::Log::finish(nova::runCompanion(app,app.arguments().at(2)));
 #endif
     // Ends last, once everything below has let go of the profile. See update.h.
-    flux::Handover handover;
+    nova::Handover handover;
     // One owner per user profile and edition. A second process would
     // contend for the saved UDP port and displace the relay identity. It hands
     // an invitation or saved computer from its command line to the first.
-    const auto request=flux::Launch::parse(app.arguments());
+    const auto request=nova::Launch::parse(app.arguments());
     // Started at sign-in, see startup.h.
-    const bool background=app.arguments().contains(QString::fromLatin1(flux::Startup::background)) && request.empty() && !request.rejected;
+    const bool background=app.arguments().contains(QString::fromLatin1(nova::Startup::background)) && request.empty() && !request.rejected;
     QLocalServer activation;
     const auto profile=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    const auto name="FluxDesk-"+QCryptographicHash::hash(profile.toUtf8(),QCryptographicHash::Sha256).toHex().left(32);
+    const auto name="NovaDesk-"+QCryptographicHash::hash(profile.toUtf8(),QCryptographicHash::Sha256).toHex().left(32);
     QLockFile owner(QDir(profile).filePath("instance.lock"));
     if (!app.arguments().contains("--ui-check") && !profile.isEmpty() && QDir().mkpath(profile)) {
         if (owner.tryLock(0)) {
             activation.setSocketOptions(QLocalServer::UserAccessOption);
             QLocalServer::removeServer(name);
-            if (activation.listen(name)) flux::Log::claim();
+            if (activation.listen(name)) nova::Log::claim();
             else {
-                qCWarning(flux::lcApp).noquote()<<"Later launches can't reach this one:"<<activation.errorString();
+                qCWarning(nova::lcApp).noquote()<<"Later launches can't reach this one:"<<activation.errorString();
                 owner.unlock();
             }
         } else if (owner.error()==QLockFile::LockFailedError) {
             // The one that runs already answers allowed devices. Its window stays as it is.
             if (background) {
-                qCInfo(flux::lcApp)<<"Opened at sign-in while another launch already runs, so this one ends.";
-                return flux::Log::finish(0);
+                qCInfo(nova::lcApp)<<"Opened at sign-in while another launch already runs, so this one ends.";
+                return nova::Log::finish(0);
             }
             QLocalSocket client;
             client.connectToServer(name);
@@ -196,31 +196,31 @@ int main(int argc,char **argv) {
                 client.write(request.arguments().join('\n').toUtf8());
                 if (client.bytesToWrite()) client.waitForBytesWritten(1000);
                 client.disconnectFromServer();
-                qCInfo(flux::lcApp)<<"Handed this launch to the one that already runs.";
-                return flux::Log::finish(0);
+                qCInfo(nova::lcApp)<<"Handed this launch to the one that already runs.";
+                return nova::Log::finish(0);
             }
             qint64 pid=0;QString host,running;
             owner.getLockInfo(&pid,&host,&running);
-            qCWarning(flux::lcApp).noquote()<<"Another launch holds the profile, process"<<pid<<"on"<<host+", but did not answer:"
+            qCWarning(nova::lcApp).noquote()<<"Another launch holds the profile, process"<<pid<<"on"<<host+", but did not answer:"
                                             <<client.errorString();
-            QMessageBox::warning(nullptr,product,flux::tr("%1 is already running. Open it from the system tray or taskbar.").arg(product));
-            return flux::Log::finish(1);
-        } else qCWarning(flux::lcApp)<<"Running without the single-instance lock, error"<<owner.error();
+            QMessageBox::warning(nullptr,product,nova::tr("%1 is already running. Open it from the system tray or taskbar.").arg(product));
+            return nova::Log::finish(1);
+        } else qCWarning(nova::lcApp)<<"Running without the single-instance lock, error"<<owner.error();
     }
     // Only the owner of the profile changes files, so nobody else is at it.
-    if (!app.arguments().contains("--ui-check") && flux::Handover::recover()) return flux::Log::finish(0);
-    if (!app.arguments().contains("--ui-check")) flux::Handover::takeSecrets();
+    if (!app.arguments().contains("--ui-check") && nova::Handover::recover()) return nova::Log::finish(0);
+    if (!app.arguments().contains("--ui-check")) nova::Handover::takeSecrets();
     // A branded build suggests its Teams server until someone enters another.
-    if (*flux::brand::workspace && !flux::brand::lockWorkspace && !QSettings().contains("teamOrigin"))
-        QSettings().setValue("teamOrigin",QString::fromUtf8(flux::brand::workspace));
+    if (*nova::brand::workspace && !nova::brand::lockWorkspace && !QSettings().contains("teamOrigin"))
+        QSettings().setValue("teamOrigin",QString::fromUtf8(nova::brand::workspace));
     // Relays of a workspace settings profile. No transport runs yet, and it reads them from the environment.
-    flux::Managed::startRelays();
+    nova::Managed::startRelays();
     // Printers that an earlier run left behind go before a session can add one.
-    flux::cleanUpPrinters();
+    nova::cleanUpPrinters();
     // So does a virtual microphone, away from the window, as a sound server can be slow to answer.
-    QThreadPool::globalInstance()->start([]{flux::VirtualMicrophone::cleanUp();});
-    flux::styleApp();
-    auto home=std::make_unique<flux::Home>();
+    QThreadPool::globalInstance()->start([]{nova::VirtualMicrophone::cleanUp();});
+    nova::styleApp();
+    auto home=std::make_unique<nova::Home>();
     auto &window=*home;
     QObject::connect(&activation,&QLocalServer::newConnection,&window,[&]{
         while (auto *client=activation.nextPendingConnection()) {
@@ -232,7 +232,7 @@ int main(int argc,char **argv) {
             });
             QObject::connect(client,&QLocalSocket::disconnected,&window,[&window,client,text]{
                 client->deleteLater();
-                if (text->size()<=2048) window.open(flux::Launch::parse(QStringList{{}}+QString::fromUtf8(*text).split('\n')));
+                if (text->size()<=2048) window.open(nova::Launch::parse(QStringList{{}}+QString::fromUtf8(*text).split('\n')));
             });
             QTimer::singleShot(5000,client,[client]{client->abort();});
         }
@@ -243,18 +243,18 @@ int main(int argc,char **argv) {
     // Opens at sign-in unless the person turned that off. Not for the screenshots of a UI check,
     // and not without a screen, as tests and offscreen runs are.
     const bool offscreen=app.platformName()=="offscreen" || app.platformName()=="minimal";
-    if (!app.arguments().contains("--ui-check") && !offscreen) flux::Startup::applyDefault();
+    if (!app.arguments().contains("--ui-check") && !offscreen) nova::Startup::applyDefault();
     if (background && !app.arguments().contains("--ui-check")) window.startInBackground();
     else window.show();
     if (!request.empty() || request.rejected) window.open(request);
     if (!app.arguments().contains("--ui-check") && !offscreen) window.startStatistics();
     if (!app.arguments().contains("--ui-check")) window.startUpdates();
     if (!app.arguments().contains("--ui-check") && !offscreen) {
-        if (flux::Log::stumbled()) qCWarning(flux::lcApp)<<"The sessions of the last run stay closed, as it ended within a minute.";
+        if (nova::Log::stumbled()) qCWarning(nova::lcApp)<<"The sessions of the last run stay closed, as it ended within a minute.";
         else window.reopenSessions();
         // The sandbox of Flatpak ends with this process, and all in it.
-        if (!QFile::exists("/.flatpak-info")) flux::Revive::enable(flux::Startup::program(),crashes);
-        if (crashes) qCInfo(flux::lcApp)<<"Started again by itself after a crash, number"<<crashes<<"in a row.";
+        if (!QFile::exists("/.flatpak-info")) nova::Revive::enable(nova::Startup::program(),crashes);
+        if (crashes) qCInfo(nova::lcApp)<<"Started again by itself after a crash, number"<<crashes<<"in a row.";
     }
     if (app.arguments().contains("--ui-check")) {
         QTimer shots;shots.setInterval(180);
@@ -262,14 +262,14 @@ int main(int argc,char **argv) {
             if (!window.grab().save(QString("ui-%1.png").arg(i))) {qApp->exit(2);return;}
             if (++i==3) qApp->quit();else window.showPage(i);
         });
-        shots.start();return flux::Log::finish(app.exec());
+        shots.start();return nova::Log::finish(app.exec());
     }
     const int result=app.exec();
-    if (result==flux::Language::changed) {
+    if (result==nova::Language::changed) {
         app.removeEventFilter(&links);home.reset();
         activation.close();owner.unlock();
-        flux::Startup::reopen();
-        return flux::Log::finish(0);
+        nova::Startup::reopen();
+        return nova::Log::finish(0);
     }
-    return flux::Log::finish(result);
+    return nova::Log::finish(result);
 }

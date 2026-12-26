@@ -35,7 +35,7 @@ tar xzf "$tarball" -C "$work/src" --strip-components 1
 cd "$work/src"
 export ANDROID_NDK_ROOT="$ndk" PATH="$tools:$PATH"
 # API 28 is the first that Qt 6.8 supports. Devices with 16 KB pages need the alignment.
-./Configure --config="$here/openssl.conf" "fluxdesk-android-$target" -D__ANDROID_API__=28 \
+./Configure --config="$here/openssl.conf" "novadesk-android-$target" -D__ANDROID_API__=28 \
     shared no-tests no-apps no-docs no-engine no-legacy no-module \
     --prefix="$prefix" --libdir=lib -Wl,-z,max-page-size=16384
 make -j"${JOBS:-4}" build_libs

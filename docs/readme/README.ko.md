@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -12,23 +12,19 @@
 <p align="center">12자리 코드로 다른 컴퓨터를 보고 제어하세요. 종단 간 암호화되며 계정은 필요 없습니다.</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="다운로드: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="다운로드: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="다운로드: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="웹사이트: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="다운로드: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="다운로드: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="다운로드: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="웹사이트: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>웹사이트</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">기능</a> ·
-  <a href="https://fluxdeskk.github.io/security/">보안</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">속도</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">비교</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">문서</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDesk 사용 모습: 12자리 코드로 연결하고, 연결을 허용하고, 다른 컴퓨터에서 작업하고, 가상 화면을 추가한 다음 SSH, 파일 전송, AI 에이전트 사용"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>웹사이트</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">기능</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">보안</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">속도</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">비교</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">문서</a>
 </p>
 
 <div align="center">
@@ -63,7 +59,7 @@
 
 ## 두 컴퓨터 연결하기
 
-1. 두 컴퓨터에서 모두 FluxDesk를 여세요.
+1. 두 컴퓨터에서 모두 NovaDesk를 여세요.
 2. 접속하려는 컴퓨터에서 **코드 표시**를 선택하세요.
 3. 다른 컴퓨터에 코드를 입력하고 **연결**을 선택하세요.
 4. 두 화면에 같은 숫자가 표시되는지 확인한 다음 **허용**을 선택하세요.
@@ -78,7 +74,7 @@
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[화면과 제어](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[화면과 제어](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 선명한 텍스트, 짧은 지연 시간, 여러 모니터, [가상 화면](../../guides/desktop.md#add-a-virtual-screen). 누가 보기만 할 수 있는지는 직접 정합니다.
 
 </td>
@@ -86,7 +82,7 @@
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[파일, 클립보드, 소리](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[파일, 클립보드, 소리](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 파일을 끌어서 옮기고, 여기에서 복사해 저기에 붙여넣고, 상대 컴퓨터의 소리를 듣고, 대화와 채팅을 하세요.
 
 </td>
@@ -96,7 +92,7 @@
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[언제든 접속](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[언제든 접속](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 내 컴퓨터가 다시 시작된 후에도 접속할 수 있으며, Windows에서는 [누군가 로그인하기 전에도](../../guides/desktop.md#access-before-sign-in) 가능합니다.
 
 </td>
@@ -104,7 +100,7 @@
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [터미널, 파일, 터널](../../guides/desktop.md#ssh-terminals-files-and-tunnels). 열린 포트가 없는 저장된 컴퓨터에도 사용할 수 있습니다.
 
 </td>
@@ -114,7 +110,7 @@
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[프린터, USB, 게임](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[프린터, USB, 게임](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 집의 프린터로 인쇄하고, USB 장치를 빌려주고, Windows 호스트에서 게임패드, 펜, HDR을 사용하세요.
 
 </td>
@@ -122,8 +118,8 @@
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[AI 에이전트](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) 할 수 있습니다. 직접 켜기 전까지는 꺼져 있습니다.
+**[AI 에이전트](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Claude Code, Codex, Cursor가 MCP를 통해 [NovaDesk를 조작하도록](../../guides/desktop.md#let-ai-agents-operate-novadesk) 할 수 있습니다. 직접 켜기 전까지는 꺼져 있습니다.
 
 </td>
 </tr>
@@ -132,7 +128,7 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 구성원, 정책, 감사 로그를 갖춘 자체 [워크스페이스 서버](../../guides/teams.md)를 운영하세요.
 
 </td>
@@ -155,14 +151,14 @@ Claude Code, Codex, Cursor가 MCP를 통해 [FluxDesk를 조작하도록](../../
 
 ## 가이드(영어)
 
-- 설치 [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [첫 연결을 단계별로 알아보기](https://fluxdeskk.github.io/docs/getting-started/)
-- [아무도 없을 때 내 컴퓨터에 접속하기](https://fluxdeskk.github.io/docs/unattended-access/)
-- [포트 포워딩 없이 연결하기](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [느린 연결에서 작업하기](https://fluxdeskk.github.io/docs/slow-connection/)
-- [TeamViewer, AnyDesk, Parsec, RustDesk와 비교](https://fluxdeskk.github.io/compare/)
-- [직접 서버 운영하기](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [문제 해결](https://fluxdeskk.github.io/docs/troubleshooting/)
+- 설치 [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [첫 연결을 단계별로 알아보기](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [아무도 없을 때 내 컴퓨터에 접속하기](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [포트 포워딩 없이 연결하기](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [느린 연결에서 작업하기](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [TeamViewer, AnyDesk, Parsec, RustDesk와 비교](https://github.com/Gorgogito/NovaDesk)
+- [직접 서버 운영하기](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [문제 해결](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [데스크톱 안내서](../../guides/desktop.md) · [Teams 안내서](../../guides/teams.md)
 
 ## 1.0.1의 상태
@@ -171,9 +167,9 @@ Windows가 가장 많이 테스트되었습니다. Mac 또는 Linux 컴퓨터 �
 
 ## 라이선스
 
-[GNU AGPL 3.0](../../LICENSE)에 [추가 조항](../../NOTICE)이 적용됩니다. 업무용을 포함해 자유롭게 사용하세요. 변경한 버전을 배포하거나 서비스로 제공하는 경우에는 해당 소스를 공개하고 FluxDesk를 출처로 표시하세요. [이름과 로고](../../TRADEMARKS.md)에 대한 권리는 유보됩니다. 번역을 포함한 [기여](../../CONTRIBUTING.md)를 환영합니다.
+[GNU AGPL 3.0](../../LICENSE)에 [추가 조항](../../NOTICE)이 적용됩니다. 업무용을 포함해 자유롭게 사용하세요. 변경한 버전을 배포하거나 서비스로 제공하는 경우에는 해당 소스를 공개하고 NovaDesk를 출처로 표시하세요. [이름과 로고](../../TRADEMARKS.md)에 대한 권리는 유보됩니다. 번역을 포함한 [기여](../../CONTRIBUTING.md)를 환영합니다.
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

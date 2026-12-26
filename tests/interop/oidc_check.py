@@ -1,7 +1,7 @@
 """OpenID Connect sign-in against two Dex instances.
 
-Dex A is the single issuer of FLUX_OIDC_ISSUER. Dex B is a listed provider in
-FLUX_OIDC_PROVIDERS with email domains, accounts on first sign-in and a
+Dex A is the single issuer of NOVA_OIDC_ISSUER. Dex B is a listed provider in
+NOVA_OIDC_PROVIDERS with email domains, accounts on first sign-in and a
 group claim. A scripted browser keeps cookies and follows redirects through
 the workspace's /sso routes and Dex's password form, both over HTTPS."""
 import base64
@@ -49,7 +49,7 @@ class Dex:
             "web": {"https": f"{LOOPBACK}:{self.port}", "tlsCert": str(self.run.authority.server),
                     "tlsKey": str(self.run.authority.server_key)},
             "logger": {"level": "error"}, "oauth2": {"skipApprovalScreen": True, "responseTypes": ["code"]},
-            "staticClients": [{"id": self.client, "name": "FluxDesk", "secret": self.secret,
+            "staticClients": [{"id": self.client, "name": "NovaDesk", "secret": self.secret,
                                "redirectURIs": [self.redirect]}],
             "enablePasswordDB": True, "staticPasswords": users}))
 
@@ -82,20 +82,20 @@ class Dex:
 
 
 def check(run):
-    binary = tool("FLUX_INTEROP_DEX", TOOLS / "bin" / "dex")
+    binary = tool("NOVA_INTEROP_DEX", TOOLS / "bin" / "dex")
     if not binary:
         raise Skip("Dex is not built (go build -o build-tools/interop/bin/dex ./cmd/dex)")
     if importlib.util.find_spec("jwt") is None:
         raise Skip("PyJWT is missing")
     port = free_port()
     origin = f"https://{LOOPBACK}:{port}"
-    staff = Dex(run, binary, "dex-staff", "fluxdesk", "staff-client-secret-for-interop",
+    staff = Dex(run, binary, "dex-staff", "novadesk", "staff-client-secret-for-interop",
                 origin + "/sso/callback", [user("ada@corp.example", ADA, ["desk-admins"])])
     people = [user("kim@partner.example", "kim-0001", ["desk-support"]),
               user("lee@partner.example", "lee-0002", ["marketing"]),
               user("max@partner.example", "max-0003", ["desk-support"], verified=False),
               user("eve@partner.example", ADA, ["desk-all"])]  # The same subject as Ada at the other issuer.
-    partner = Dex(run, binary, "dex-partner", "fluxdesk-partner", "partner-client-secret-for-interop",
+    partner = Dex(run, binary, "dex-partner", "novadesk-partner", "partner-client-secret-for-interop",
                   origin + "/sso/partner/callback", people)
     run.step(f"two Dex issuers: {staff.issuer} and {partner.issuer}")
     endpoints = {}
@@ -107,11 +107,11 @@ def check(run):
         run.assertIn("RS256", found["id_token_signing_alg_values_supported"])
         endpoints[dex.name] = found
 
-    single = {"FLUX_PUBLIC_ORIGIN": origin, "FLUX_OIDC_ISSUER": staff.issuer,
-              "FLUX_OIDC_AUTHORIZE": endpoints["dex-staff"]["authorization_endpoint"],
-              "FLUX_OIDC_TOKEN": endpoints["dex-staff"]["token_endpoint"],
-              "FLUX_OIDC_JWKS": endpoints["dex-staff"]["jwks_uri"],
-              "FLUX_OIDC_CLIENT": staff.client, "FLUX_OIDC_SECRET": staff.secret}
+    single = {"NOVA_PUBLIC_ORIGIN": origin, "NOVA_OIDC_ISSUER": staff.issuer,
+              "NOVA_OIDC_AUTHORIZE": endpoints["dex-staff"]["authorization_endpoint"],
+              "NOVA_OIDC_TOKEN": endpoints["dex-staff"]["token_endpoint"],
+              "NOVA_OIDC_JWKS": endpoints["dex-staff"]["jwks_uri"],
+              "NOVA_OIDC_CLIENT": staff.client, "NOVA_OIDC_SECRET": staff.secret}
     front = types.SimpleNamespace(ws=run.workspace(single))
     owner = front.ws.call(front.ws.initialize("Studio", "Owner"), "login", {})["session"]
     ada = front.ws.call(owner, "issue", dict(name="Ada", role="admin", team="IT", days=0))
@@ -143,9 +143,9 @@ def check(run):
     location, query = authorize(browser, origin + "/sso/start")
     run.assertTrue(location.startswith(endpoints["dex-staff"]["authorization_endpoint"] + "?"))
     run.assertEqual((query["response_type"], query["client_id"], query["redirect_uri"], query["scope"],
-                     query["code_challenge_method"]), ("code", "fluxdesk", origin + "/sso/callback", "openid", "S256"))
+                     query["code_challenge_method"]), ("code", "novadesk", origin + "/sso/callback", "openid", "S256"))
     run.assertEqual([len(query[k]) for k in ("state", "nonce", "code_challenge")], [43, 43, 43])
-    run.assertTrue(browser.cookie("__Host-FluxLogin"))
+    run.assertTrue(browser.cookie("__Host-NovaLogin"))
     status, _, page = password(browser, location, "ada@corp.example")
     run.assertEqual((status, json.loads(page)["error"]), (403, "No active workspace account for this identity."))
 
@@ -158,7 +158,7 @@ def check(run):
     session = front.ws.call(key_of(page), "login", {})["session"]
     me = front.ws.call(session, "directory", {})
     run.assertEqual(me["members"][[m["id"] for m in me["members"]].index(me["me"])]["name"], "Ada")
-    run.assertIsNone(browser.cookie("__Host-FluxLogin"))  # Max-Age=0 removed it after use.
+    run.assertIsNone(browser.cookie("__Host-NovaLogin"))  # Max-Age=0 removed it after use.
 
     run.step("PKCE binds the code: Dex refuses it without the workspace's verifier; replays and lost cookies fail")
     browser = Browser(run.authority.ca)
@@ -169,7 +169,7 @@ def check(run):
     browser = Browser(run.authority.ca)
     location, _ = authorize(browser, origin + "/sso/start")
     _, callback, _ = password(browser, location, "ada@corp.example", stop=True)
-    cookie = "__Host-FluxLogin=" + browser.cookie("__Host-FluxLogin")
+    cookie = "__Host-NovaLogin=" + browser.cookie("__Host-NovaLogin")
     run.assertEqual(Browser(run.authority.ca).open(callback)[0], 401)  # Another browser without the cookie.
     status, _, page = browser.open(callback)
     run.assertEqual(status, 200, page)  # A stranger's attempt does not spend the state of the rightful browser.
@@ -188,13 +188,13 @@ def check(run):
         "id": "partner", "name": "Partner organization", "issuer": partner.issuer,
         "authorize": endpoints["dex-partner"]["authorization_endpoint"],
         "token": endpoints["dex-partner"]["token_endpoint"], "jwks": endpoints["dex-partner"]["jwks_uri"],
-        "client": partner.client, "secretEnv": "FLUX_OIDC_PARTNER_SECRET", "domains": ["partner.example"],
+        "client": partner.client, "secretEnv": "NOVA_OIDC_PARTNER_SECRET", "domains": ["partner.example"],
         "jit": True, "scopes": ["groups", "profile"], "groupClaim": "groups",
         "groups": {"desk-support": {"role": "member", "team": "Support"},
                    "desk-all": {"role": "viewer", "team": "Partners"}}}]))
     providers.chmod(0o600)
     front.ws.db.close()
-    several = dict(single, FLUX_OIDC_PROVIDERS=str(providers), FLUX_OIDC_PARTNER_SECRET=partner.secret)
+    several = dict(single, NOVA_OIDC_PROVIDERS=str(providers), NOVA_OIDC_PARTNER_SECRET=partner.secret)
     front.ws = run.workspace(several)
     owner = owner_session(front.ws)
     browser = Browser(run.authority.ca)

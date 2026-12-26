@@ -5,7 +5,7 @@
 class QDialog;
 class QPrinter;
 class QWidget;
-namespace flux {
+namespace nova {
 constexpr int printLimit=20*1024*1024;
 // Pages of a document that renders, and sheets that printing without asking
 // may use for one document, copies included.

@@ -5,7 +5,7 @@
 #include <QObject>
 #include <atomic>
 
-namespace flux {
+namespace nova {
 // Permission comes from the host's offer AND a viewer action. Only the
 // viewer can initiate a route. Device identifiers never leave this computer.
 class Microphones final : public QObject {

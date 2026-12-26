@@ -14,7 +14,7 @@ suffix=""
 if [[ "$lite" == ON ]]; then suffix+="-lite"; fi
 if [[ "$rdp" == ON ]]; then suffix+="-rdp"; fi
 arch=$(uname -m)
-build=${FLUX_BUILD_DIR:-"build-mac-$arch$suffix"}
+build=${NOVA_BUILD_DIR:-"build-mac-$arch$suffix"}
 qt=${QT_DIR:-$(brew --prefix qt)}
 ssl=${OPENSSL_ROOT_DIR:-$(brew --prefix openssl@3)}
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-13.0}
@@ -22,7 +22,7 @@ export PATH="$qt/bin:$PATH"
 export DYLD_FALLBACK_LIBRARY_PATH="$ssl/lib:${DYLD_FALLBACK_LIBRARY_PATH:-/usr/local/lib:/usr/lib}"
 cmake -S . -B "$build" -DCMAKE_PREFIX_PATH="$qt" -DOPENSSL_ROOT_DIR="$ssl" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" -DCMAKE_OSX_ARCHITECTURES="$arch" \
-    -DCMAKE_BUILD_TYPE=Release ${FFMPEG_ROOT:+"-DFFMPEG_ROOT=$FFMPEG_ROOT"} -DFLUX_LITE="$lite" -DFLUX_FREERDP="$rdp" -DBUILD_TESTING=ON
+    -DCMAKE_BUILD_TYPE=Release ${FFMPEG_ROOT:+"-DFFMPEG_ROOT=$FFMPEG_ROOT"} -DNOVA_LITE="$lite" -DNOVA_FREERDP="$rdp" -DBUILD_TESTING=ON
 cmake --build "$build" --parallel "${JOBS:-4}"
 if [[ ${GITHUB_ACTIONS:-} == true ]]; then
     ctest --test-dir "$build" --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
@@ -30,7 +30,7 @@ else
     ctest --test-dir "$build" --output-on-failure --repeat until-pass:2
 fi
 # A branded build (packaging/brand.py) names the bundle, the program and the archive.
-program=FluxDesk
+program=NovaDesk
 if [[ -f "$build/brand/program" ]]; then program=$(<"$build/brand/program"); fi
 [[ "$program" =~ ^[A-Za-z][A-Za-z0-9-]*$ ]]
 stage=$(mktemp -d "$build/stage.XXXXXXXX")
@@ -67,7 +67,7 @@ deploy=(-always-overwrite -no-strip)
 if [[ "$(macdeployqt 2>&1 || true)" == *-no-codesign* ]]; then deploy+=(-no-codesign); fi
 macdeployqt "$app" "${deploy[@]}"
 python3 -B packaging/mac-bundle.py "$app" "$arch"
-identity=${FLUX_MAC_IDENTITY:--}
+identity=${NOVA_MAC_IDENTITY:--}
 if [[ "$identity" == "-" ]]; then
     codesign --force --deep --sign - "$app"
     # An ad hoc signature names only its own code, so macOS would take every new
@@ -84,7 +84,7 @@ else
         codesign --force --sign "$identity" --timestamp --options runtime "$item"
     done < <(find "$app/Contents" -depth \( -name '*.framework' -o -name '*.dylib' -o -name '*.app' \) -print0)
     codesign --force --sign "$identity" --timestamp --options runtime \
-        --entitlements packaging/FluxDesk.entitlements "$app"
+        --entitlements packaging/NovaDesk.entitlements "$app"
 fi
 codesign --verify --deep --strict "$app"
 env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH \
@@ -96,10 +96,10 @@ if [[ "$rdp" == ON ]]; then
         ctest --test-dir "$build" -R '^rdp-session$' --no-tests=error --output-on-failure
 fi
 label=local
-if [[ -n "${FLUX_NOTARY_PROFILE:-}" ]]; then
-    [[ "$identity" != "-" ]] || { echo "Notarization needs FLUX_MAC_IDENTITY" >&2; exit 1; }
+if [[ -n "${NOVA_NOTARY_PROFILE:-}" ]]; then
+    [[ "$identity" != "-" ]] || { echo "Notarization needs NOVA_MAC_IDENTITY" >&2; exit 1; }
     ditto -c -k --keepParent "$app" "$stage/notary.zip"
-    xcrun notarytool submit "$stage/notary.zip" --keychain-profile "$FLUX_NOTARY_PROFILE" --wait
+    xcrun notarytool submit "$stage/notary.zip" --keychain-profile "$NOVA_NOTARY_PROFILE" --wait
     xcrun stapler staple "$app"
     xcrun stapler validate "$app"
     spctl --assess --type execute "$app"

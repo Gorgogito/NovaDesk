@@ -2,11 +2,11 @@
 #include "saveddevices.h"
 #include <optional>
 
-// Access before anyone signs in. A Windows service keeps one FluxDesk process
+// Access before anyone signs in. A Windows service keeps one NovaDesk process
 // on the screen that people would see here and serves the devices that an
 // administrator let in. Until it is turned off, this window leaves saved
 // devices to it.
-namespace flux::Unattended {
+namespace nova::Unattended {
 struct Settings {
     Mode mode=Mode::Weave;
     int fps=60, mbps=80, resolution=0;

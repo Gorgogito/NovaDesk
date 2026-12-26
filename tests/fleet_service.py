@@ -10,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from team.service import Workspace, Error
 from team import fleet, rollout
 
-PARENTS = {"FLUX_GROUP_PARENTS": '{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}'}
+PARENTS = {"NOVA_GROUP_PARENTS": '{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}'}
 HARDWARE = dict(cpu="Test CPU", cores=8, memoryMiB=16384, gpus=["Test GPU"],
                 disks=[dict(name="C:", totalMiB=1000, freeMiB=500)], displays=["1920x1080@60", "2560x1440@59.94"])
 UPDATES = dict(os="Windows", version="10.0.22631", build="22631.4602", lastInstalled=0, pending=0, automatic=True)
@@ -28,7 +28,7 @@ class Base(unittest.TestCase):
     def open(self, **config):
         self.count += 1
         self.ws = Workspace(pathlib.Path(self.temp.name) / f"w{self.count}.sqlite", lambda: self.now,
-                            dict(PARENTS, FLUX_FLEET_ALERTS="1", **config))
+                            dict(PARENTS, NOVA_FLEET_ALERTS="1", **config))
         self.addCleanup(self.ws.db.close)
         self.owner = dict(session=self.ws.call(self.ws.initialize("Studio", "Owner"), "login", {})["session"], id=1)
         self.admin = self.issue("Admin", "admin", "Studio")
@@ -163,11 +163,11 @@ class Fleet(Base):
 
     def test_alerts_and_signed_delivery(self):
         secret = "s" * 40
-        self.open(FLUX_ALERT_WEBHOOK="https://alerts.test/in", FLUX_ALERT_SECRET=secret)
-        self.assertRaises(Error, Workspace, ":memory:", config={"FLUX_ALERT_WEBHOOK": "http://alerts.test/in",
-                                                                "FLUX_ALERT_SECRET": secret})
-        self.assertRaises(Error, Workspace, ":memory:", config={"FLUX_ALERT_WEBHOOK": "https://alerts.test/in",
-                                                                "FLUX_ALERT_SECRET": "short"})
+        self.open(NOVA_ALERT_WEBHOOK="https://alerts.test/in", NOVA_ALERT_SECRET=secret)
+        self.assertRaises(Error, Workspace, ":memory:", config={"NOVA_ALERT_WEBHOOK": "http://alerts.test/in",
+                                                                "NOVA_ALERT_SECRET": secret})
+        self.assertRaises(Error, Workspace, ":memory:", config={"NOVA_ALERT_WEBHOOK": "https://alerts.test/in",
+                                                                "NOVA_ALERT_SECRET": "short"})
         sent = []
         self.ws.fleet.send = sent.append
         device = self.enroll(self.bob, "1" * 32)
@@ -183,9 +183,9 @@ class Fleet(Base):
         self.assertRaises(Error, self.call, self.bob, "fleet-alerts")
         self.assertEqual(len(sent), 1)
         request = sent[0]
-        stamp = request.get_header("X-flux-time")
+        stamp = request.get_header("X-nova-time")
         expected = hmac.new(secret.encode(), stamp.encode() + b"." + request.data, hashlib.sha256).hexdigest()
-        self.assertEqual(request.get_header("X-flux-signature"), "sha256=" + expected)
+        self.assertEqual(request.get_header("X-nova-signature"), "sha256=" + expected)
         self.assertEqual([a["state"] for a in json.loads(request.data)["alerts"]], ["opened", "opened"])
         mine = next(a for a in alerts if a["device"] == device)
         self.assertRaises(Error, self.call, self.lead, "fleet-resolve", id=next(a["id"] for a in alerts if a["device"] != device),
@@ -240,12 +240,12 @@ class Fleet(Base):
 
     def test_admission(self):
         self.assertEqual(fleet.admit(self.ws, self.bob["id"], None, None, self.now), (True, ""))
-        self.open(FLUX_VPN_NETWORKS="10.8.0.0/16, fd00::/8")
+        self.open(NOVA_VPN_NETWORKS="10.8.0.0/16, fd00::/8")
         for remote, allowed in (("10.8.1.5", True), ("::ffff:10.8.0.9", True), ("fd00::5", True),
                                 ("192.168.1.1", False), ("garbage", False), (None, False)):
             self.assertEqual(fleet.admit(self.ws, self.bob["id"], remote, None, self.now)[0], allowed, remote)
-        self.assertRaises(Error, Workspace, ":memory:", config={"FLUX_VPN_NETWORKS": "10.0.0.1/8"})
-        self.open(FLUX_REQUIRE_COMPLIANT="1")
+        self.assertRaises(Error, Workspace, ":memory:", config={"NOVA_VPN_NETWORKS": "10.0.0.1/8"})
+        self.open(NOVA_REQUIRE_COMPLIANT="1")
         admit = lambda installation, remote="10.0.0.2": fleet.admit(self.ws, self.bob["id"], remote, installation, self.now)
         self.assertFalse(admit(None)[0])
         self.assertFalse(admit("4" * 32)[0])

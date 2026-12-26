@@ -10,7 +10,7 @@
 #include <QStandardPaths>
 #include <QThreadPool>
 
-namespace flux::LastSeen {
+namespace nova::LastSeen {
 namespace {
 constexpr QSize largest(640,640);
 QString name(const QByteArray &key) {return QString::fromLatin1(QCryptographicHash::hash(key,QCryptographicHash::Sha256).toHex().left(24));}

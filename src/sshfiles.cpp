@@ -30,7 +30,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 // Sorts by what a column means instead of by its text. Folders stay on top.
 class Item final : public QTableWidgetItem {

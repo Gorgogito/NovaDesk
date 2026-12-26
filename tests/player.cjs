@@ -78,19 +78,19 @@ function clip(count, {width = 8, height = 4} = {}) {
 
 const box = {console};
 runInNewContext(read("player.js"), box);
-const {FluxPlayer} = box;
+const {NovaPlayer} = box;
 const bytes = buffer => new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.length);
-const refuses = (kind, buffer) => assert.throws(() => FluxPlayer.parse(kind, bytes(buffer)), {message: DAMAGED});
+const refuses = (kind, buffer) => assert.throws(() => NovaPlayer.parse(kind, bytes(buffer)), {message: DAMAGED});
 
 // AVI
 const avi = movie(12);
-const media = FluxPlayer.parse("avi", bytes(avi));
+const media = NovaPlayer.parse("avi", bytes(avi));
 assert.equal(media.kind, "avi");
 assert.deepEqual([media.width, media.height, media.fps, media.frames.length / 2, media.duration], [1280, 720, 10, 12, 1.2]);
 assert.deepEqual([media.audio.rate, media.audio.channels, media.audio.align, media.audio.samples, media.audio.chunks.length], [48000, 2, 4, 57600, 12]);
 for (let i = 0; i < 12; i++) assert.deepEqual(avi.subarray(media.frames[2 * i], media.frames[2 * i] + media.frames[2 * i + 1]), jpeg(i));
 assert.equal(avi.readInt16LE(media.audio.chunks[3].offset), 1003);
-assert.equal(FluxPlayer.parse("avi", bytes(movie(2, {sound: false, width: 640, height: 360, fps: 5}))).audio, null);
+assert.equal(NovaPlayer.parse("avi", bytes(movie(2, {sound: false, width: 640, height: 360, fps: 5}))).audio, null);
 const patch = (buffer, at, value) => { const copy = Buffer.from(buffer); copy.write(value, at, "latin1"); return copy; };
 const word = (buffer, at, value) => { const copy = Buffer.from(buffer); copy.writeUInt32LE(value >>> 0, at); return copy; };
 const short = (buffer, at, value) => { const copy = Buffer.from(buffer); copy.writeUInt16LE(value, at); return copy; };
@@ -104,7 +104,7 @@ for (const broken of [avi.subarray(0, avi.length - 1), Buffer.concat([avi, Buffe
 // The decoder allocates for the frame header, so every picture needs one baseline header with the stream's size
 // before its scan. The second picture of each copy is changed.
 const second = change => movie(3, {width: 640, height: 360, picture: (i, w, h) => i === 1 ? change(i, w, h) : jpeg(i, w, h)});
-assert.equal(FluxPlayer.parse("avi", bytes(second(jpeg))).frames.length, 6);
+assert.equal(NovaPlayer.parse("avi", bytes(second(jpeg))).frames.length, 6);
 const scan = jpeg(1).subarray(jpeg(1).indexOf(Buffer.from([0xff, 0xda])));
 for (const broken of [(i, w, h) => jpeg(i, 65500, 65500), (i, w, h) => jpeg(i, w, h, sof(w + 1, h)), (i, w, h) => jpeg(i, w, h, sof(w, h - 1)),
     (i, w, h) => jpeg(i, w, h, sof(w, 0)), (i, w, h) => jpeg(i, w, h, sof(w, h, {code: 0xc2})), (i, w, h) => jpeg(i, w, h, sof(w, h, {code: 0xc3})),
@@ -121,14 +121,14 @@ function fuzz(kind, original, rounds) {
     for (let round = 0; round < rounds; round++) {
         const copy = Buffer.from(original.subarray(0, round % 5 ? original.length : random(original.length)));
         for (let k = 0; k < 1 + random(3); k++) copy[random(Math.min(copy.length, 400))] = random(256);
-        try { FluxPlayer.parse(kind, bytes(copy)); } catch (error) { assert.equal(error.message, DAMAGED); }
+        try { NovaPlayer.parse(kind, bytes(copy)); } catch (error) { assert.equal(error.message, DAMAGED); }
     }
 }
 fuzz("avi", avi, 3000);
 
 // APNG
 const animation = clip(3);
-const frames = FluxPlayer.parse("apng", bytes(animation));
+const frames = NovaPlayer.parse("apng", bytes(animation));
 assert.deepEqual([frames.width, frames.height, frames.frames.length, frames.duration.toFixed(2)], [8, 4, 3, "0.60"]);
 for (let i = 0; i < 3; i++) {
     // Every frame is a complete PNG: valid chunks, the original IHDR and the frame's pixels.
@@ -161,14 +161,14 @@ for (const broken of [patch(animation, at("IDAT") + 10, "x"), control(1, d => d.
 fuzz("apng", animation, 2000);
 
 // WAV
-const sound = FluxPlayer.parse("wav", bytes(wave(4800)));
+const sound = NovaPlayer.parse("wav", bytes(wave(4800)));
 assert.deepEqual([sound.duration, sound.audio.rate, sound.audio.channels, sound.audio.samples, sound.audio.chunks[0].offset], [0.1, 48000, 2, 4800, 44]);
 const tone = wave(10);
 for (const broken of [short(tone, 20, 3), short(tone, 34, 24), short(tone, 22, 3), word(tone, 40, 39), tone.subarray(0, 44), patch(tone, 12, "data"),
     word(tone, 24, 4000), word(tone, 28, 1), word(tone, 40, 0xfffffff0)]) refuses("wav", broken);
 fuzz("wav", wave(100), 2000);
-assert.throws(() => FluxPlayer.parse("mp4", new Uint8Array(8)), /only after download/);
-assert.ok(FluxPlayer.playable("avi") && FluxPlayer.playable("wav") && !FluxPlayer.playable("mp4") && !FluxPlayer.playable("toString"));
+assert.throws(() => NovaPlayer.parse("mp4", new Uint8Array(8)), /only after download/);
+assert.ok(NovaPlayer.playable("avi") && NovaPlayer.playable("wav") && !NovaPlayer.playable("mp4") && !NovaPlayer.playable("toString"));
 
 // Playback and the console's archive views.
 class Element {

@@ -12,7 +12,7 @@
 #include <X11/Xlib.h>
 #include <X11/extensions/XTest.h>
 
-namespace flux {
+namespace nova {
 namespace {
 // Characters on spare keys, as xdotool types them. The mapping belongs to the
 // X server, so one set of keys serves every connection of this process.
@@ -110,7 +110,7 @@ struct Tablet {
         axis(ABS_TILT_X,-90,90,57);axis(ABS_TILT_Y,-90,90,57);
         uinput_setup setup{};
         setup.id={BUS_VIRTUAL,0,0,1};
-        qstrncpy(setup.name,"FluxDesk pen",sizeof(setup.name));
+        qstrncpy(setup.name,"NovaDesk pen",sizeof(setup.name));
         if (ioctl(file,UI_DEV_SETUP,&setup)<0 || ioctl(file,UI_DEV_CREATE)<0) {refused("create a uinput device");::close(file);return false;}
         if (std::exchange(failing,false)) qCInfo(lcInput)<<"The virtual pen device works again.";
         fd=file;

@@ -1,7 +1,7 @@
 #include "phonevideo.h"
 #include <algorithm>
 
-namespace flux {
+namespace nova {
 bool PhoneFrame::valid() const {
     if (width<=0 || height<=0 || lineY<width || lineC<(paired?(width+1)/2*2:(width+1)/2) || (paired && lineC%2)) return false;
     const auto rows=(height+1)/2;

@@ -4,7 +4,7 @@ set -euo pipefail
 from=$1 to=$2 package=$3 pictures=${4:-pictures}
 mkdir -p "$pictures" "$HOME/Applications"
 work=$(mktemp -d)
-curl -fsSL -o "$work/old.zip" "https://github.com/Fluxdeskk/FluxDesk/releases/download/v$from/$package"
+curl -fsSL -o "$work/old.zip" "https://github.com/Gorgogito/NovaDesk/releases/download/v$from/$package"
 ditto -x -k "$work/old.zip" "$work/app"
 name=$(basename "$(find "$work/app" -maxdepth 2 -name '*.app' | head -1)")
 app="$HOME/Applications/$name"; rm -rf "$app"
@@ -34,7 +34,7 @@ for ((i=0;i<150;++i)); do
 done
 sleep 12; shot updated; now=$(pids)
 echo "Version $(version), processes: $now"
-cp "$HOME"/Library/Logs/FluxDesk*/*.log "$pictures" 2>/dev/null || true
+cp "$HOME"/Library/Logs/NovaDesk*/*.log "$pictures" 2>/dev/null || true
 grep -hE "pdate|ersion|started as" "$pictures"/*.log | tail -25 | cut -c1-200
 [[ "$(version)" == "$to" && $(wc -w <<<"$now") -eq 1 && "$now" != *"${first% }"* ]] || { echo "It did not become $to"; exit 1; }
 codesign --verify --deep --strict "$app"

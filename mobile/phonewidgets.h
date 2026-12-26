@@ -11,7 +11,7 @@ class QLabel;
 class QScrollArea;
 class QVBoxLayout;
 
-namespace flux {
+namespace nova {
 // The parts that the screens of the phone app share.
 
 // Once, before the first style sheet. The typeface is that of the desktop, and
@@ -26,7 +26,7 @@ QPixmap phoneSymbol(PhoneIcon id,int size,QColor color);
 const ui::Colors &colorsOf(const QWidget *widget);
 
 QLabel *phoneText(const QString &name,const QString &text={},QWidget *parent=nullptr);
-// Who makes FluxDesk, at the foot of a page.
+// Who makes NovaDesk, at the foot of a page.
 QLabel *phoneMaker();
 // The same on one line, which ends in dots where there is no room for all.
 QLabel *phoneLine(const QString &name,const QString &text={});

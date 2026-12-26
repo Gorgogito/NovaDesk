@@ -2,7 +2,7 @@
 #include <QtEndian>
 #include <QSettings>
 
-namespace flux {
+namespace nova {
 namespace {
 // The setting as last read or chosen, -1 until then. Every microphone packet checks it.
 std::atomic<int> echoSetting{-1};

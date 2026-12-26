@@ -4,7 +4,7 @@
 #include "viewer.h"
 #include <QPointer>
 
-namespace flux {
+namespace nova {
 class ArrangeDialog;
 class Collaboration;
 // One outgoing connection owns one set of display windows. Frame, input and
@@ -53,7 +53,7 @@ public:
 signals:
     void sessionsRequested(QMenu *menu,Viewer *origin);
     void keyboardChanged(int profile);
-    void input(int id,flux::Input event);
+    void input(int id,nova::Input event);
     void stopMirroring();
 private:
     Viewer *addView(int index);

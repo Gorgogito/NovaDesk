@@ -10,15 +10,15 @@ void fx_ssh_close(void *);
 int fx_ssh_order(const void *,const uint8_t *order,size_t size);
 int fx_ssh_type(const void *,quint32 id,const uint8_t *data,size_t size);
 void fx_ssh_resize(const void *,quint32 id,quint16 columns,quint16 lines,quint16 width,quint16 height);
-int fx_ssh_picture(const void *,quint32 id,void *to,void (*take)(void *,const flux::TermPicture::Info *,const flux::TermPicture::Cell *,
-                                                                 const flux::TermPicture::Mark *,size_t));
+int fx_ssh_picture(const void *,quint32 id,void *to,void (*take)(void *,const nova::TermPicture::Info *,const nova::TermPicture::Cell *,
+                                                                 const nova::TermPicture::Mark *,size_t));
 void fx_ssh_act(const void *,quint32 id,int act,int a,int b,int c);
 void fx_ssh_text(const void *,quint32 id,int what,int line,int column,void *to,void (*take)(void *,const uint8_t *,size_t));
 int fx_ssh_find(const void *,quint32 id,const uint8_t *text,size_t size,int up);
 void fx_ssh_keygen(const uint8_t *order,size_t size,void *to,void (*take)(void *,const uint8_t *,size_t));
 }
 
-namespace flux {
+namespace nova {
 static_assert(sizeof(TermPicture::Cell)==16 && sizeof(TermPicture::Mark)==8 && sizeof(TermPicture::Info)==40);
 // Where the connection's thread leaves its events. It outlives the session
 // here until that thread has ended.

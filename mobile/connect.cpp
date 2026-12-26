@@ -36,11 +36,11 @@
 #include <QVBoxLayout>
 #include <QtConcurrent>
 
-namespace flux {
+namespace nova {
 namespace {
 RelayAccess relays() {
     if (!QSettings().value("publicRelays",true).toBool()) return RelayAccess::Disabled;
-    return qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")?RelayAccess::Configured:RelayAccess::Automatic;
+    return qEnvironmentVariableIsSet("NOVADESK_RELAY_URL")?RelayAccess::Configured:RelayAccess::Automatic;
 }
 constexpr int retryMs=1500;
 constexpr qint64 savedWait=15*60*1000000ll;
@@ -105,7 +105,7 @@ Connect::Connect(Stats::Service statistics) {
     qApp->installEventFilter(this);
     LastSeen::tidy(Saved::devices(false));
     dress();showComputers();
-    QDesktopServices::setUrlHandler("flux",this,"open");
+    QDesktopServices::setUrlHandler("nova",this,"open");
     stats->start(this,[]{return true;},[this]{
         return Page(pages->currentIndex())==Page::Computers && !link && !search && !session && !comeback && !Sheet::shown(this);
     });
@@ -120,7 +120,7 @@ void Connect::turn(Page page) {
     if (page==Page::Computers) checkPresence();
 }
 Connect::~Connect() {
-    QDesktopServices::unsetUrlHandler("flux");
+    QDesktopServices::unsetUrlHandler("nova");
     qApp->removeEventFilter(this);
     if (comeback) comeback->given->store(1);
     presence->cancel();delete std::exchange(search,nullptr);
@@ -187,7 +187,7 @@ void Connect::showComputers() {
     if (devices.isEmpty()) {
         auto *welcome=new Welcome;welcome->setMaximumWidth(460);split->addWidget(welcome);
         connect(welcome,&Welcome::started,this,[this]{turn(Page::Join);});
-        connect(welcome,&Welcome::downloadRequested,this,[]{QDesktopServices::openUrl(QUrl("https://fluxdeskk.github.io/"));});
+        connect(welcome,&Welcome::downloadRequested,this,[]{QDesktopServices::openUrl(QUrl("https://github.com/Gorgogito/NovaDesk"));});
         arrange();
         return;
     }
@@ -367,7 +367,7 @@ void Connect::join(const QString &input) {
     const auto plain=signedLink.link.isEmpty()?text:signedLink.link;
     if (!Invite::parse(plain).valid())
         return refuse(tr("Check the invitation"),text.isEmpty()?tr("Type the code that the other computer shows, or paste an invitation."):
-                      tr("Type the 12 digits of the code, or paste the complete invitation. It begins with flux://."));
+                      tr("Type the 12 digits of the code, or paste the complete invitation. It begins with nova://."));
     begin(plain,true);
 }
 // The digits lead to the invitation, on this network or over the internet.

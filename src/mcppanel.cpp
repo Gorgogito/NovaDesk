@@ -28,7 +28,7 @@
 
 // Settings, AI agents: the switch that lets agents in, and the one command
 // each kind of agent needs to connect. See mcp.h.
-namespace flux {
+namespace nova {
 namespace {
 struct Setup {
     QString url,key;

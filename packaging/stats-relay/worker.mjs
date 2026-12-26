@@ -1,4 +1,4 @@
-// Takes anonymous usage reports from FluxDesk and passes them to Aptabase, on
+// Takes anonymous usage reports from NovaDesk and passes them to Aptabase, on
 // Cloudflare Workers. It holds the Aptabase key as the secret APTABASE_KEY, so
 // the key is in no app, build or source file. The app only knows this address.
 //
@@ -55,7 +55,7 @@ export default {
     const body=JSON.stringify(report.names.map(eventName=>({
       timestamp:new Date(now).toISOString(),sessionId,eventName,
       systemProps:{isDebug:report.debug,osName:report.system,osVersion:report.systemVersion,
-                   appVersion:report.version,sdkVersion:"fluxdesk-relay@1"},
+                   appVersion:report.version,sdkVersion:"novadesk-relay@1"},
       props:{processor:report.processor,edition:report.edition,country}
     })));
     try {
@@ -64,7 +64,7 @@ export default {
         // Aptabase counts the day's users by address and this header. All reports come from
         // here, so a random part keeps them apart. The person's own address stays here.
         headers:{"Content-Type":"application/json","App-Key":env.APTABASE_KEY,
-                 "User-Agent":`FluxDesk/${report.version} (${report.system}) ${random[1].toString(16)}`}
+                 "User-Agent":`NovaDesk/${report.version} (${report.system}) ${random[1].toString(16)}`}
       });
       // An unknown key or a used-up plan also gets 200, with the reason under "error". That
       // reason can repeat the key, so it goes nowhere.

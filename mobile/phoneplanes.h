@@ -5,7 +5,7 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLWidget>
 
-namespace flux {
+namespace nova {
 // Draws decoded video with the graphics chip, in the current OpenGL context.
 // OpenGL ES 3 on phones, and OpenGL 3.2 where the tests run.
 class PhonePainter : protected QOpenGLExtraFunctions {

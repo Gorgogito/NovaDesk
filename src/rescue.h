@@ -3,7 +3,7 @@
 #include <QString>
 #include <functional>
 
-namespace flux {
+namespace nova {
 // The windows of other programs on a virtual screen that is about to go away.
 // The system may leave them where nobody sees them, minimise them, or keep one
 // in full screen in a space of its own, until a screen comes back.

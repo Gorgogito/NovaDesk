@@ -14,7 +14,7 @@ from team import jobs
 PARENTS = '{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}'
 PUBLIC = (b"-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=\n"
           b"-----END PUBLIC KEY-----\n")
-CLEANUP = b"Remove-Item $env:TEMP\\fluxdesk-test -Recurse -ErrorAction SilentlyContinue\n"
+CLEANUP = b"Remove-Item $env:TEMP\\novadesk-test -Recurse -ErrorAction SilentlyContinue\n"
 INVENTORY = b"#!/bin/sh\nuname -a\n"
 
 
@@ -50,8 +50,8 @@ class Base(unittest.TestCase):
         (self.library / "manifest.json.sig").write_bytes(b"signature bytes")
         key = root / "library.pem"
         key.write_bytes(PUBLIC)
-        self.config = {"FLUX_JOBS": "1", "FLUX_JOB_LIBRARY": str(self.library), "FLUX_JOB_PUBLIC_KEY": str(key),
-                       "FLUX_GROUP_PARENTS": PARENTS}
+        self.config = {"NOVA_JOBS": "1", "NOVA_JOB_LIBRARY": str(self.library), "NOVA_JOB_PUBLIC_KEY": str(key),
+                       "NOVA_GROUP_PARENTS": PARENTS}
         self.count = 0
         self.open()
 
@@ -102,7 +102,7 @@ class Base(unittest.TestCase):
 
 class Jobs(Base):
     def test_disabled_by_default(self):
-        self.open(FLUX_JOBS="0")
+        self.open(NOVA_JOBS="0")
         self.call(self.bob, "enroll", installation="a" * 32, name="Desk", platform="Windows", arch="x64",
                   version="1.0.0", cores=4, screens=1)
         with self.assertRaises(Error) as err:
@@ -110,7 +110,7 @@ class Jobs(Base):
         self.assertEqual(err.exception.status, 404)
         self.assertEqual(self.http("POST", "/device/v1/poll", "x" * 43, {})[0], 404)
         self.assertNotIn("jobs", self.call(self.bob, "directory")["features"])
-        self.assertRaises(Error, Workspace, ":memory:", config={"FLUX_JOBS": "1", "FLUX_JOB_LIBRARY": str(self.library)})
+        self.assertRaises(Error, Workspace, ":memory:", config={"NOVA_JOBS": "1", "NOVA_JOB_LIBRARY": str(self.library)})
 
     def test_device_keys(self):
         device, key = self.device(self.bob, "a" * 32, "diagnostics")
@@ -165,7 +165,7 @@ class Jobs(Base):
         self.assertEqual(self.http("POST", "/device/v1/poll", key, {})[0], 401)
 
     def test_four_eyes_and_departments(self):
-        self.open(FLUX_JOB_APPROVAL="1")
+        self.open(NOVA_JOB_APPROVAL="1")
         device, key = self.device(self.bob, "d" * 32)
         other, theirs = self.device(self.eve, "e" * 32)
         mac, apple = self.device(self.bob, "f" * 32, platform="macOS Sonoma (14.5)")
@@ -203,7 +203,7 @@ class Jobs(Base):
             self.assertIn(action, actions)
 
     def test_department_skips_administrators(self):
-        self.open(FLUX_JOB_APPROVAL="1")
+        self.open(NOVA_JOB_APPROVAL="1")
         boss = self.issue("Boss", "admin", "Mix")
         device, key = self.device(boss, "c" * 32)
         self.assertRaises(Error, self.call, self.lead, "jobs-run", devices=[device], job="cleanup", args={"days": 7})
@@ -413,7 +413,7 @@ class Packages(Base):
         self.assertEqual((err.exception.status, str(err.exception)), (409, "No selected device can run this job: device consent."))
         self.assertEqual(self.poll(key)["runs"], [{"id": run["runs"][0], "job": "firefox-win", "kind": "maintenance",
                                                    "args": {}, "timeout": 600, "type": "package"}])
-        # A package that asks for approval waits for another administrator, even without FLUX_JOB_APPROVAL.
+        # A package that asks for approval waits for another administrator, even without NOVA_JOB_APPROVAL.
         signed = self.call(self.admin, "jobs-run", devices=[mac], job="agent-pkg")
         self.assertEqual(signed["state"], "approval")
         self.assertRaises(Error, self.call, self.admin, "jobs-approve", batch=signed["batch"])

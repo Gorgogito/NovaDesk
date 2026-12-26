@@ -22,7 +22,7 @@
 #include <QTimer>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -101,12 +101,12 @@ QString refOf(const QString &snapshot,const QString &needle) {
 }
 struct Pattern final : Capture {
     QImage image;
-    explicit Pattern(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,120,200));}
+    explicit Pattern(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(30,120,200));}
     bool acquire(int) override {return true;}
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> pattern(const flux::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
+std::unique_ptr<Capture> pattern(const nova::Display &d,int,Sound) {return std::make_unique<Pattern>(d);}
 }
 
 int main(int argc,char **argv) {
@@ -121,7 +121,7 @@ int main(int argc,char **argv) {
 #endif
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("AgentsTest");app.setApplicationVersion(FLUX_VERSION);
+    app.setOrganizationName("NovaDesk");app.setApplicationName("AgentsTest");app.setApplicationVersion(NOVA_VERSION);
     QSslSocket::setActiveBackend("openssl");
     styleApp();
     try {
@@ -142,7 +142,7 @@ int main(int argc,char **argv) {
         panel->findChild<QCheckBox *>("agentsSwitch")->click();
         check(server->listening() && server->problem().isEmpty() && McpServer::port()==port,"AI agents did not start on the chosen port");
         key=McpServer::key();
-        check(key.startsWith("fdk_") && key.size()>=47,"the key is too short");
+        check(key.startsWith("ndk_") && key.size()>=47,"the key is too short");
         check(badge->isVisible(),"the toolbar does not show that AI agents are on");
         const auto setup=panel->findChild<QPlainTextEdit *>("agentSetup")->toPlainText();
         check(setup.contains("claude mcp add --transport http") && setup.contains(QString::number(port)) && setup.contains(key),
@@ -153,7 +153,7 @@ int main(int argc,char **argv) {
         // Only programs here, with the key.
         const auto ping=message("ping");
         check(exchange(post(ping,{},false)).status==401,"a request without the key was answered");
-        check(exchange(post(ping,{"Authorization: Bearer fdk_wrong"},false)).status==401,"a wrong key was accepted");
+        check(exchange(post(ping,{"Authorization: Bearer ndk_wrong"},false)).status==401,"a wrong key was accepted");
         check(exchange(post(ping,{},true,"attacker.example:"+QByteArray::number(port))).status==403,"another host name was accepted");
         check(exchange(post(ping,{"Origin: https://attacker.example"})).status==403,"a web page was answered");
         const auto local=exchange(post(ping,{"Origin: http://localhost:6274"}));
@@ -209,8 +209,8 @@ int main(int argc,char **argv) {
         call("ui_act",{{"steps",QJsonArray{QJsonObject{{"ref",connectTab}}}}});
         snapshot=words(call("ui_snapshot"));
         const auto field=refOf(snapshot,"text field \"Code from the other computer\"");
-        call("ui_act",{{"ref",field},{"action","set_text"},{"value","flux://typed"}});
-        check(home.findChild<QLineEdit *>()->text()=="flux://typed" || words(call("ui_snapshot")).contains("flux://typed"),"set_text did not write");
+        call("ui_act",{{"ref",field},{"action","set_text"},{"value","nova://typed"}});
+        check(home.findChild<QLineEdit *>()->text()=="nova://typed" || words(call("ui_snapshot")).contains("nova://typed"),"set_text did not write");
         call("ui_act",{{"ref",field},{"action","set_text"},{"value",""}});
         check(call("screenshot").value("isError").toBool(),"a screenshot without a session did not fail");
         check(call("ui_screenshot",{{"window","main"}}).value("content").toArray().last().toObject().value("type")=="image",
@@ -219,7 +219,7 @@ int main(int argc,char **argv) {
 
         // A whole session with a synthetic host on this computer.
         QList<Input> received;
-        Link host{&pattern,{},[&](const flux::Display &,Input e){received.append(e);}};
+        Link host{&pattern,{},[&](const nova::Display &,Input e){received.append(e);}};
         QObject::connect(&host,&Link::pending,&host,&Link::approve);
         QString invitation;
         QObject::connect(&host,&Link::invitation,&host,[&](const QString &text){invitation=text;});

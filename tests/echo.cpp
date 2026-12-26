@@ -22,7 +22,7 @@
 #undef far
 #endif
 
-using flux::EchoCanceller;
+using nova::EchoCanceller;
 namespace {
 constexpr int rate=EchoCanceller::rate;
 constexpr int lag=EchoCanceller::latency;

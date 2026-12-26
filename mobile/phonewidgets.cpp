@@ -19,7 +19,7 @@
 #include <QVariantAnimation>
 #include <QApplication>
 
-namespace flux {
+namespace nova {
 namespace {
 class Frames final : public QObject {
 public:

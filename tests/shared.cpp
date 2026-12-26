@@ -30,7 +30,7 @@
 #include <stdexcept>
 #include <thread>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const QByteArray &why) {if (!ok) throw std::runtime_error(why.toStdString());}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -76,7 +76,7 @@ void contents() {
     check(take(files).empty() && why==Kept::Files,"a file's path left as text");
     // Invitations and workspace keys. Text that merely holds such a run of characters is no key.
     const QString key(43,'k');
-    for (const auto &secret:{QString("flux://join/abc"),QString("see https://x/watch#1"),key," "+key+"\n"}) {
+    for (const auto &secret:{QString("nova://join/abc"),QString("see https://x/watch#1"),key," "+key+"\n"}) {
         mime.clear();mime.setText(secret);
         check(take(mime,true,true).empty() && why==Kept::Private,"an invitation left by itself");
         check(ClipboardText::encode(&mime,false,true).isEmpty(),"an invitation left by itself for an older version");
@@ -128,7 +128,7 @@ void contents() {
     check(ClipboardContents::unpack(section(3,bomb+size+zeros)).empty(),"a packed bomb");
     check(ClipboardContents::unpack(good+good).empty() && ClipboardContents::pictured(good) && !ClipboardContents::pictured(section(1,"ok")),"several images in one");
     check(ClipboardContents::unpack(section(1,"\xff\xfe")).empty() && ClipboardContents::unpack(section(1,QByteArray("a\0b",3))).empty() &&
-          ClipboardContents::unpack("\1\xff\xff\xff\xff").empty() && ClipboardContents::unpack(section(1,"flux://join/x")).empty(),"bad text");
+          ClipboardContents::unpack("\1\xff\xff\xff\xff").empty() && ClipboardContents::unpack(section(1,"nova://join/x")).empty(),"bad text");
     check(ClipboardContents::unpack(section(1,"ok")+section(99,"later")).text.text=="ok","a later version's addition");
     check(ClipboardContents::unpack(section(1,"ok")+section(2,"[[1,\"other\"]]")).text.html.isEmpty(),"emphasis for another text");
 }
@@ -318,7 +318,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("SharedTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("SharedTest");
     const auto args=app.arguments();
     try {
         if (args.contains("--host")) return pairHost();

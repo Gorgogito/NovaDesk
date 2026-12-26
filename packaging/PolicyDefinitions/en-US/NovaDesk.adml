@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>NovaDesk</displayName>
+  <description>Managed team access for NovaDesk on Windows.</description>
+  <resources>
+    <stringTable>
+      <string id="NovaDesk">NovaDesk</string>
+      <string id="DirectTitle">Disable public and private media relays</string>
+      <string id="DirectHelp">NovaDesk will accept only direct desktop connections. This overrides relay settings and environment variables. Workspace HTTPS and browser guest features have separate policies. Restart NovaDesk after a change.</string>
+      <string id="PolicyTitle">Require a team workspace</string>
+      <string id="PolicyHelp">Enter one HTTPS origin such as https://team.example.org. NovaDesk reads this machine setting at startup. When enabled, the desktop app requires sign-in at that origin and disables Personal connections. An invalid value blocks sign-in. Remove the setting and restart NovaDesk to restore Personal access.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="RequireWorkspace">
+        <textBox refId="Origin"><label>Workspace HTTPS origin</label></textBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

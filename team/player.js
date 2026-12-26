@@ -1,9 +1,9 @@
 "use strict";
 // Plays archived recordings in the console under its strict content security policy: no media
-// elements, blob URLs or plug-ins. FluxDesk writes AVI with Motion JPEG pictures and 16-bit PCM
+// elements, blob URLs or plug-ins. NovaDesk writes AVI with Motion JPEG pictures and 16-bit PCM
 // sound, silent APNG and WAV. Another member uploaded these bytes, so every size and field is
 // checked before use, and anything this player does not expect is refused instead of guessed.
-var FluxPlayer = (() => {
+var NovaPlayer = (() => {
     const LIMIT = 1024 ** 3, MAX_FRAMES = 36000, MAX_PICTURE = 16 * 1048576;
     const TYPES = {avi: "video/x-msvideo", apng: "image/apng", wav: "audio/wav"};
     const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -96,7 +96,7 @@ var FluxPlayer = (() => {
     // Segments that libjpeg may write before the first scan: DHT, DQT, DRI, COM and APPn. Each has a length,
     // so this walk and the decoder find the same frame header. Any other marker there is refused.
     const SEGMENTS = new Set([0xc4, 0xdb, 0xdd, 0xfe, ...Array.from({length: 16}, (_, n) => 0xe0 + n)]);
-    // The decoder allocates for the size in the frame header. FluxDesk writes baseline pictures at the
+    // The decoder allocates for the size in the frame header. NovaDesk writes baseline pictures at the
     // stream's size, so a header that claims anything else never reaches the decoder. It checks the scans.
     function picture(b, at, size, media) {
         const end = at + size;
@@ -138,7 +138,7 @@ var FluxPlayer = (() => {
                 if (!control || control > MAX_FRAMES) fail();
             } else if (type === "fcTL") {
                 if (size !== 26 || !control || d.getUint32(data) !== sequence++ || (current && !current.parts.length)) fail();
-                // Only whole pictures, as FluxDesk writes them, so any frame can be shown on its own.
+                // Only whole pictures, as NovaDesk writes them, so any frame can be shown on its own.
                 const blend = b[data + 25], den = d.getUint16(data + 22) || 100;
                 if (d.getUint32(data + 4) !== png.width || d.getUint32(data + 8) !== png.height || d.getUint32(data + 12) ||
                     d.getUint32(data + 16) || b[data + 24] > 2 || blend > 1) fail();

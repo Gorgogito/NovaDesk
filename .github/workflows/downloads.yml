@@ -1,10 +1,8 @@
 name: Download counts
 
-# GitHub keeps only running totals. This adds each week's to packaging/downloads.csv.
+# GitHub keeps only running totals. Run this by hand to add today's to packaging/downloads.csv.
 # See packaging/downloads.py.
 on:
-  schedule:
-    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions: {}

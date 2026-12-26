@@ -13,7 +13,7 @@
 #include <QUrl>
 #include <memory>
 
-namespace flux {
+namespace nova {
 namespace HelpAssistant {
 namespace {
 // Text from the workspace stays text. Line breaks survive and nothing else becomes markup.

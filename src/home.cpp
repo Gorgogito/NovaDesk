@@ -73,7 +73,7 @@
 #include <shlguid.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 using namespace parts;
 const QString product=QString::fromUtf8(brand::name);
@@ -103,7 +103,7 @@ bool windowsShortcut(const QString &path,const QString &program,const QString &a
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
 // Adding a virtual screen can take most of a minute, and Windows shows other
 // layouts on the way. A Mac without a monitor swaps its only display for one
-// that FluxDesk puts in its place. Look at the displays only once it is done.
+// that NovaDesk puts in its place. Look at the displays only once it is done.
 void afterScreensSettle(QObject *context,std::function<void()> then) {
     QTimer::singleShot(4000,context,[context,then=std::move(then)]() mutable {
         if (changingVirtualScreen()) afterScreensSettle(context,std::move(then));
@@ -171,7 +171,7 @@ protected:
 // Leave room for the edition beside it.
 static QPixmap sidebarLogo(bool compact) {
     if constexpr (brand::branded) {
-        // A renamed build shows its own icon and name, never the FluxDesk logo.
+        // A renamed build shows its own icon and name, never the NovaDesk logo.
         const int side=compact?22:28;
         QFont f=QApplication::font();f.setPixelSize(compact?15:18);f.setWeight(QFont::Bold);
         const QFontMetrics metrics(f);
@@ -184,7 +184,7 @@ static QPixmap sidebarLogo(bool compact) {
         p.drawText(QRect(side+8,0,width-side-8,side),Qt::AlignVCenter|Qt::AlignLeft,name);
         return pm;
     }
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return ui::logo(qRound((compact?21:27)*(1+(ui::textSize()-100)*.003)),true);
 #else
     return ui::logo(qRound((compact?24:30)*(1+(ui::textSize()-100)*.003)),true);
@@ -200,7 +200,7 @@ QFrame *Home::sidebar() {
     auto *identity=row(v,5);identity->setContentsMargins(6,0,0,0);
     auto *logo=label("","logo");logo->setAccessibleName(product);
     logo->setPixmap(sidebarLogo(false));identity->addWidget(logo);
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     identity->addWidget(label(tr("LITE"),"edition"),0,Qt::AlignVCenter);
 #endif
     identity->addStretch();
@@ -418,7 +418,7 @@ Home::Home() {
     if (team->managed() || Managed::deniedTools()) updateWorkspace();
     refreshDevices();
     // A resolution a session changed comes back if the app ended without that.
-    if (!ModeRecord::entries().isEmpty()) if (auto modes=flux::resolutions()) ModeRecord::restore(*modes,displays());
+    if (!ModeRecord::entries().isEmpty()) if (auto modes=nova::resolutions()) ModeRecord::restore(*modes,displays());
     listenForSaved();
     watchSessions();
     if (served && !Unattended::status().current)
@@ -580,8 +580,8 @@ void Home::applyProfile() {
     stopListeners();refreshDevices();listenForSaved();
 }
 void Home::updateInternetAccess() {
-    const bool custom=qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") && !Managed::profileRelays();
-    const auto overrideValue=qgetenv("FLUXDESK_PUBLIC_RELAYS");
+    const bool custom=qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") && !Managed::profileRelays();
+    const auto overrideValue=qgetenv("NOVADESK_PUBLIC_RELAYS");
     const bool locked=Link::directOnly() || (!custom && overrideValue=="0");
     const bool forced=overrideValue=="1";
     // A workspace settings profile can fix this choice as well.
@@ -626,7 +626,7 @@ void Home::updateMorePermissions() {
     morePermissions->setText(pads+cover+usb>1?tr("%1 more").arg(pads+cover+usb):pads?tr("Gamepads"):cover?tr("Privacy mode"):usb?tr("USB devices"):tr("More"));
     summarizeShare();
 }
-// Covering every window, also the taskbar, takes a part of FluxDesk that
+// Covering every window, also the taskbar, takes a part of NovaDesk that
 // Windows starts itself. Ask before adding it, and add no device to it.
 void Home::preparePrivacy() {
 #ifdef Q_OS_MACOS
@@ -675,7 +675,7 @@ void Home::offerGamepads() {
 }
 RelayAccess Home::relayAccess() const {
     if (!internetAccess->isChecked()) return RelayAccess::Disabled;
-    return qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") ? RelayAccess::Configured : RelayAccess::Automatic;
+    return qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") ? RelayAccess::Configured : RelayAccess::Automatic;
 }
 void Home::updateConnection() {
     const auto choice=addresses->currentData().toString();
@@ -954,9 +954,8 @@ void Home::showHelp(QString query) {
     v->addStretch();v->addSpacing(9);
     // NOTICE asks a modified version to say so and to keep this line.
     const QString terms=tr("Free software you may share under AGPL 3.0, without warranty. See LICENSE and NOTICE.");
-    layout->addWidget(label(brand::branded?tr("%1 is a modified version of FluxDesk.").arg(product)+" "+terms+
-        "\nBased on FluxDesk, Copyright (C) 2026 The FluxDesk authors,\nhttps://github.com/Fluxdeskk/FluxDesk":
-        tr("© 2026 The FluxDesk authors. %1").arg(terms),"note"));
+    layout->addWidget(label(tr("%1 is a modified version of FluxDesk.").arg(product)+" "+terms+
+        "\nBased on FluxDesk, Copyright (C) 2026 The FluxDesk authors,\nhttps://github.com/Fluxdeskk/FluxDesk","note"));
     auto *actions=row(layout);
     auto *check=action(tr("Check my connection"),Icon::Wifi,"soft");actions->addWidget(check);actions->addStretch();
     connect(check,&QPushButton::clicked,dialog,[this,dialog]{dialog->accept();checkConnection();});
@@ -1015,7 +1014,7 @@ void Home::host() {
         if (Team::permissions(cfg)) return showNotice(tr("Turn off control, audio, microphones and all collaboration tools for advance approval."));
         auto name=team->member(recipient)["name"].toString();
         if (QMessageBox::question(this,tr("Preapprove one visit"),
-            tr("Allow %1 to view %2 selected display(s) without another prompt? They have %3 minutes to join with an authenticator. Viewing ends after at most 15 minutes. Keep FluxDesk open.").arg(name).arg(cfg.screens.size()).arg(cfg.options.invitationSeconds/60),
+            tr("Allow %1 to view %2 selected display(s) without another prompt? They have %3 minutes to join with an authenticator. Viewing ends after at most 15 minutes. Keep NovaDesk open.").arg(name).arg(cfg.screens.size()).arg(cfg.options.invitationSeconds/60),
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
         cfg.options.durationSeconds=cfg.options.durationSeconds?qMin(900,cfg.options.durationSeconds):900;
         cfg.options.watermark=name+" · "+team->title();
@@ -1124,7 +1123,7 @@ void Home::joinInvitation(const QString &text) {
         static const QRegularExpression address("^[0-9]{1,3}(\\.[0-9]{1,3}){3}(:[0-9]+)?$");
         setError(text.isEmpty()?tr("Type the code from the other computer first."):
                  address.match(text).hasMatch()?tr("%1 connects with a code instead of an address. Choose Show code on the other computer.").arg(product):
-                 text.startsWith("flux:")?tr("This link is not complete. Copy all of it."):tr("This is not a code. A code has 12 digits."));
+                 text.startsWith("nova:")?tr("This link is not complete. Copy all of it."):tr("This is not a code. A code has 12 digits."));
         field->setFocus();field->selectAll();return;
     }
     online=!invitation.internet.isEmpty();
@@ -1757,7 +1756,7 @@ Launch Launch::parse(const QStringList &arguments) {
     for (qsizetype i=1;i<arguments.size();++i) {
         const auto &value=arguments[i];
         if ((value=="--connect" || value=="--saved") && i+1<arguments.size()) (value=="--saved"?request.saved:given)=arguments[++i].trimmed();
-        else if (value.startsWith("flux:",Qt::CaseInsensitive)) given=value.trimmed();
+        else if (value.startsWith("nova:",Qt::CaseInsensitive)) given=value.trimmed();
     }
     const auto hex=[](QChar c){return (c>='0' && c<='9') || (c>='a' && c<='f');};
     if (request.saved.size()!=20 || !std::all_of(request.saved.cbegin(),request.saved.cend(),hex)) {
@@ -1781,7 +1780,7 @@ QStringList Launch::arguments() const {
     return {};
 }
 QString Launch::savedId(const QByteArray &key) {
-    return QString::fromLatin1(QCryptographicHash::hash("flux saved computer\n"+key,QCryptographicHash::Sha256).toHex().left(20));
+    return QString::fromLatin1(QCryptographicHash::hash("nova saved computer\n"+key,QCryptographicHash::Sha256).toHex().left(20));
 }
 QString Launch::shortcut(const QString &folder,const QString &name,const QByteArray &key) {
     if (key.size()!=32 || folder.isEmpty()) return {};

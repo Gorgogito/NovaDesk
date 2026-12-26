@@ -37,16 +37,16 @@
 #include <QTimer>
 #include <cstdio>
 #include <stdexcept>
-#ifndef FLUX_RELEASE_PACKAGES
-#define FLUX_RELEASE_PACKAGES "packaging/release-packages.json"
+#ifndef NOVA_RELEASE_PACKAGES
+#define NOVA_RELEASE_PACKAGES "packaging/release-packages.json"
 #endif
-using namespace flux;
+using namespace nova;
 using State=Update::State;
 namespace {
 #ifdef Q_OS_WIN
-const QString programName="FluxDesk.exe";
+const QString programName="NovaDesk.exe";
 #else
-const QString programName="bin/FluxDesk";
+const QString programName="bin/NovaDesk";
 #endif
 void check(bool ok,const QString &why) {if (!ok) throw std::runtime_error(why.toStdString());}
 void pass(int ms) {QEventLoop loop;QTimer::singleShot(ms,&loop,&QEventLoop::quit);loop.exec();}
@@ -67,7 +67,7 @@ QMap<QString,QByteArray> contents(const QString &root) {
     for (QDirIterator it(root,QDir::Files|QDir::Hidden|QDir::System,QDirIterator::Subdirectories);it.hasNext();) {
         const QFileInfo f=it.nextFileInfo();
         const auto name=QDir(root).relativeFilePath(f.filePath());
-        if (!name.startsWith(".fluxdesk-update/")) all[name]=f.isSymLink()?"-> "+f.readSymLink().toUtf8():QCryptographicHash::hash(read(f.filePath()),QCryptographicHash::Md5);
+        if (!name.startsWith(".novadesk-update/")) all[name]=f.isSymLink()?"-> "+f.readSymLink().toUtf8():QCryptographicHash::hash(read(f.filePath()),QCryptographicHash::Md5);
     }
     return all;
 }
@@ -79,16 +79,16 @@ void install(const QString &root,const QByteArray &version,const QByteArray &rol
     check(QFile::copy(QCoreApplication::applicationFilePath(),program),"could not copy this program");
     write(QFileInfo(program).path()+"/role.txt",version+"\n"+role);
     write(root+"/share/doc/readme.txt","readme "+version);
-    write(root+"/lib/libflux.so",version);
+    write(root+"/lib/libnova.so",version);
 }
 // What the last update says it brought.
 void brought(const QString &root,const QList<QByteArray> &files) {
     QByteArray list;
     for (const auto &file:files) list+=file+'\0';
-    write(root+"/.fluxdesk-files",list);
+    write(root+"/.novadesk-files",list);
 }
 QByteArray packed(const QString &folder,const QByteArray &role,const QByteArray &version="1.1.0") {
-    const auto top="FluxDesk-"+version;
+    const auto top="NovaDesk-"+version;
     install(folder+"/"+top,version,role);
     write(folder+"/"+top+"/lib/libadded.so","only in the new version");
     const auto file=folder+"/package";
@@ -180,7 +180,7 @@ struct Copy {
         install(root,"1.0.0","old");
         write(root+"/lib/libgone.so","only in the old version");
         write(root+"/lib/mine.dll","a library of someone else beside it");
-        brought(root,{"lib/libflux.so","lib/libgone.so","lib/libnever.so","../outside.so"});
+        brought(root,{"lib/libnova.so","lib/libgone.so","lib/libnever.so","../outside.so"});
         write(folder.path()+"/outside.so","not in the folder at all");
         write(root+"/my notes.txt","mine");
         write(root+"/share/mine/data.bin","mine too");
@@ -191,14 +191,14 @@ void versions() {
     check(Update::newer("v1.1.0","1.0.0") && Update::newer("1.0.10","1.0.9") && Update::newer("v2.0.0","1.9.9"),"a newer version was missed");
     for (const char *no:{"v1.0.0","0.9.9","v1.1.0-rc1","v1.1","latest","","v1.1.0\n2"}) check(!Update::newer(no,"1.0.0"),QString("offered ")+no);
     // Exactly the packages of the release format. packaging/release-check.py holds every release to it.
-    const auto format=QJsonDocument::fromJson(read(QStringLiteral(FLUX_RELEASE_PACKAGES))).object().value("packages").toObject();
+    const auto format=QJsonDocument::fromJson(read(QStringLiteral(NOVA_RELEASE_PACKAGES))).object().value("packages").toObject();
     check(format.size()==14,"the release format is not there");
     for (const auto &key:format.keys()) {
         const auto part=key.split('-');
         const bool flatpak=part[2]=="flatpak";
         QStringList names;
         for (const auto &name:format.value(key).toArray()) names<<name.toString().replace("{version}","1.2.3");
-        const Update::Build build{"FluxDesk",flatpak?"flatpak":part[0]=="macos"?"mac":part[0],part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
+        const Update::Build build{"NovaDesk",flatpak?"flatpak":part[0]=="macos"?"mac":part[0],part[1]=="x64"?"x86_64":part[1],part[2]=="lite",false};
         check(build.packages("1.2.3")==names,"the app looks for "+build.packages("1.2.3").join(", ")+" as "+key);
     }
     const QByteArray a(64,'a'),b(64,'b');
@@ -215,7 +215,7 @@ void fileChanges() {
         install(fresh,"1.1.0","good");
         write(fresh+"/lib/libadded.so","new");write(fresh+"/extra/deep/file","new");
 #ifndef Q_OS_WIN
-        QFile::link("bin/FluxDesk",fresh+"/FluxDesk");
+        QFile::link("bin/NovaDesk",fresh+"/NovaDesk");
 #endif
     };
     prepare();
@@ -229,7 +229,7 @@ void fileChanges() {
     check(read(copy.root+"/my notes.txt")=="mine" && read(copy.root+"/share/mine/data.bin")=="mine too" &&
           after.contains("lib/mine.dll") && QFile::exists(copy.folder.path()+"/outside.so"),"a file of the person changed");
     check(!after.contains("lib/libgone.so") && after.contains("lib/libadded.so") && after.contains("extra/deep/file"),"the new version is not complete");
-    check(read(copy.root+"/lib/libflux.so")=="1.1.0" && !UpdateFiles::interrupted(stage),"the files are not the new ones");
+    check(read(copy.root+"/lib/libnova.so")=="1.1.0" && !UpdateFiles::interrupted(stage),"the files are not the new ones");
     check(running.state()==QProcess::Running,"the running program ended");
     check(UpdateFiles::restore(stage,copy.root,&why),why);
     check(contents(copy.root)==before,"the way back differs from the start");
@@ -245,7 +245,7 @@ void fileChanges() {
     prepare();
     write(stage+"/added",QByteArray("lib/libadded.so",15)+'\0');write(stage+"/moving","");
     QDir().mkpath(stage+"/old/lib");
-    check(QFile::rename(copy.root+"/lib/libflux.so",stage+"/old/lib/libflux.so") && QFile::rename(fresh+"/lib/libflux.so",copy.root+"/lib/libflux.so") &&
+    check(QFile::rename(copy.root+"/lib/libnova.so",stage+"/old/lib/libnova.so") && QFile::rename(fresh+"/lib/libnova.so",copy.root+"/lib/libnova.so") &&
           QFile::rename(copy.root+"/lib/libgone.so",stage+"/old/lib/libgone.so") && QFile::rename(fresh+"/lib/libadded.so",copy.root+"/lib/libadded.so"),"setup");
     check(UpdateFiles::interrupted(stage) && UpdateFiles::restore(stage,copy.root,&why),"no way back: "+why);
     check(contents(copy.root)==before && !UpdateFiles::interrupted(stage),"an interrupted change stayed");
@@ -267,12 +267,12 @@ void fileChanges() {
     check(!QFileInfo::exists(stage+".left-1"),"leftovers stay for ever");
     // A whole folder, such as a Mac app.
     QTemporaryDir apps;
-    const auto app=apps.path()+"/Flux.app",hidden=apps.path()+"/.Flux-update";
-    write(app+"/Contents/v","1.0.0");write(hidden+"/new/Flux.app/Contents/v","1.1.0");
+    const auto app=apps.path()+"/Nova.app",hidden=apps.path()+"/.Nova-update";
+    write(app+"/Contents/v","1.0.0");write(hidden+"/new/Nova.app/Contents/v","1.1.0");
     check(UpdateFiles::replaceWhole(hidden,app,&why) && read(app+"/Contents/v")=="1.1.0",why);
     check(UpdateFiles::restoreWhole(hidden,app,&why) && read(app+"/Contents/v")=="1.0.0",why);
     UpdateFiles::removeTree(app);UpdateFiles::removeTree(hidden);
-    write(hidden+"/new/Flux.app/Contents/v","1.1.0");
+    write(hidden+"/new/Nova.app/Contents/v","1.1.0");
     check(UpdateFiles::replaceWhole(hidden,app,&why) && read(app+"/Contents/v")=="1.1.0",why);
     check(UpdateFiles::restoreWhole(hidden,app,&why) && !QFileInfo::exists(app),"the first copy in a new place stayed");
 }
@@ -314,10 +314,10 @@ void wholeUpdate(const QString &pictures) {
     check(update.state()==State::Ready && !ended && contents(copy.root)==before,"did not wait for the end of a session");
     quiet=true;
     wait([&]{return ended;},"never restarted: "+update.problem());
-    check(read(copy.root+"/lib/libflux.so")=="1.1.0" && read(copy.root+"/my notes.txt")=="mine","the new version is not in place");
+    check(read(copy.root+"/lib/libnova.so")=="1.1.0" && read(copy.root+"/my notes.txt")=="mine","the new version is not in place");
     check(QSettings().value("somebody's setting").toInt()==42 && QSettings().value("updateFrom").toString()=="1.0.0","settings changed");
     check(states==QList<State>{State::Checking,State::Available,State::Downloading,State::Verifying,State::Preparing,State::Ready,State::Installing,State::Restarting},"unexpected steps");
-    for (const auto &agent:server.agents) check(agent==QString::fromUtf8(brand::name)+"/" FLUX_VERSION,"a request says more than the version: "+agent);
+    for (const auto &agent:server.agents) check(agent==QString::fromUtf8(brand::name)+"/" NOVA_VERSION,"a request says more than the version: "+agent);
     // The next start knows what happened, once.
     check(Update(nullptr,server.source(),copy.place).outcome().updatedFrom.isEmpty(),"this version was not updated from itself");
     check(!QSettings().contains("updateFrom"),"the note stayed");
@@ -473,7 +473,7 @@ QByteArray handOver(const QByteArray &role,int patience,bool hidden=false,bool w
     const auto before=contents(copy.root);
     check(UpdateFiles::replace(copy.place.stage(),copy.root,programName,&why),why);
     const auto diary=copy.folder.path()+"/diary";
-    qputenv("FLUX_UPDATE_DIARY",diary.toUtf8());
+    qputenv("NOVA_UPDATE_DIARY",diary.toUtf8());
     QSettings().setValue("updateFrom","1.0.0");QSettings().sync();
     Handover::setPatience(patience);
     {
@@ -482,7 +482,7 @@ QByteArray handOver(const QByteArray &role,int patience,bool hidden=false,bool w
         Handover::arm(place,"1.1.0",hidden);
         check(Handover::armed(),"not armed");
     }
-    const bool back=!read(copy.root+"/lib/libflux.so").startsWith("1.1");
+    const bool back=!read(copy.root+"/lib/libnova.so").startsWith("1.1");
     if (!writable) {
         // Not back in its place, but it runs, and the files wait for an administrator.
         check(!back && QSettings().value("updateFailed").toString()=="1.1.0" && !QSettings().contains("updateFrom"),"nobody hears about it");
@@ -514,9 +514,9 @@ void live() {
     QTemporaryDir folder;
     Update::Place place;
 #ifdef Q_OS_MACOS
-    place.way=Update::Way::App;place.root=folder.path()+"/FluxDesk.app";place.program="Contents/MacOS/FluxDesk";
+    place.way=Update::Way::App;place.root=folder.path()+"/NovaDesk.app";place.program="Contents/MacOS/NovaDesk";
 #else
-    place.way=Update::Way::Files;place.root=folder.path()+"/FluxDesk";place.program=programName;
+    place.way=Update::Way::Files;place.root=folder.path()+"/NovaDesk";place.program=programName;
 #endif
     write(place.root+"/mine","mine");
     for (bool api:{true,false}) {
@@ -550,7 +550,7 @@ int play(int argc,char **argv,const QString &version,const QString &role) {
     if (!Handover::arriving(argc,argv)) return 0;
     QByteArray line=version.toUtf8();
     for (int i=1;i<argc;++i) if (!qstrcmp(argv[i],Startup::background)) line+=" hidden";
-    QFile diary(qEnvironmentVariable("FLUX_UPDATE_DIARY"));
+    QFile diary(qEnvironmentVariable("NOVA_UPDATE_DIARY"));
     if (diary.open(QIODevice::WriteOnly|QIODevice::Append)) diary.write(line+"\n");
     diary.close();
     if (role=="crash") return 3;
@@ -562,14 +562,14 @@ int play(int argc,char **argv,const QString &version,const QString &role) {
 }
 }
 int main(int argc,char **argv) {
-    QCoreApplication::setOrganizationName("FluxDesk");
+    QCoreApplication::setOrganizationName("NovaDesk");
     // Each run has its own profile, so that several can go on at once. Copies get its name from the environment.
-    if (!qEnvironmentVariableIsSet("FLUX_UPDATE_RUN")) qputenv("FLUX_UPDATE_RUN",QByteArray::number(QCoreApplication::applicationPid()));
-    QCoreApplication::setApplicationName("FluxDesk Update Check "+qEnvironmentVariable("FLUX_UPDATE_RUN"));
+    if (!qEnvironmentVariableIsSet("NOVA_UPDATE_RUN")) qputenv("NOVA_UPDATE_RUN",QByteArray::number(QCoreApplication::applicationPid()));
+    QCoreApplication::setApplicationName("NovaDesk Update Check "+qEnvironmentVariable("NOVA_UPDATE_RUN"));
     QCoreApplication::setApplicationVersion("1.0.0");
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
-    if (const auto home=qEnvironmentVariable("FLUX_UPDATE_HOME");!home.isEmpty()) QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,home);
+    if (const auto home=qEnvironmentVariable("NOVA_UPDATE_HOME");!home.isEmpty()) QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,home);
     {   // A copy that plays a version?
         QCoreApplication probe(argc,argv);
         const auto role=read(QCoreApplication::applicationDirPath()+"/role.txt").split('\n');
@@ -577,7 +577,7 @@ int main(int argc,char **argv) {
     }
     try {
         QTemporaryDir home;
-        qputenv("FLUX_UPDATE_HOME",home.path().toUtf8());
+        qputenv("NOVA_UPDATE_HOME",home.path().toUtf8());
         QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,home.path());
         // Copies of this program find its libraries here.
         qputenv("PATH",QDir::toNativeSeparators(QFileInfo(argv[0]).absolutePath()).toUtf8()+(QDir::listSeparator().toLatin1())+qgetenv("PATH"));
@@ -585,7 +585,7 @@ int main(int argc,char **argv) {
         styleApp();
         if (app.arguments().contains("--live")) {
             // The release says who it is, and this has to match.
-            QCoreApplication::setApplicationName(Update::Build::current(Update::Way::Files).lite?"FluxDesk Lite":"FluxDesk");
+            QCoreApplication::setApplicationName(Update::Build::current(Update::Way::Files).lite?"NovaDesk Lite":"NovaDesk");
             QCoreApplication::setApplicationVersion("0.9.0");
             live();
             QDir(Update::folder()).removeRecursively();

@@ -21,7 +21,7 @@ from team import directory
 
 BASE = "dc=corp,dc=example"
 GROUPS = {"svcaccts": 6000, "desk-support": 6001, "desk-all": 6002, "marketing": 6003, "rotation": 6004}
-PASSWORDS = {"svc-flux": "service-account-secret", "ada": "ada-directory-secret", "bob": "bob-directory-secret",
+PASSWORDS = {"svc-nova": "service-account-secret", "ada": "ada-directory-secret", "bob": "bob-directory-secret",
              "eve": "eve-directory-secret", "dan": "dan-directory-secret", "carol": "carol-directory-secret"}
 MAPPING = {f"ou=desk-support,ou=groups,{BASE}": {"role": "member", "team": "Support"},
            f"ou=desk-all,ou=groups,{BASE}": {"role": "viewer", "team": "Staff"}}
@@ -41,7 +41,7 @@ def glauth_config(run, ports, groups_of, cert=None, key=None):
                   f'  passsha256 = "{hashlib.sha256(password.encode()).hexdigest()}"']
         if name == "dan":
             lines.append("  disabled = true")
-        if name == "svc-flux":
+        if name == "svc-nova":
             lines += ["  [[users.capabilities]]", '    action = "search"', '    object = "*"']
     for name, number in GROUPS.items():
         lines += ["[[groups]]", f'  name = "{name}"', f"  gidnumber = {number}"]
@@ -62,7 +62,7 @@ def post(ws, path, body, remote="127.0.0.1"):
 
 def slapd_binary():
     """An upstream slapd. Not /usr/libexec/slapd of macOS, whose simple binds always fail."""
-    return tool("FLUX_INTEROP_SLAPD", TOOLS / "openldap" / "libexec" / "slapd", "/usr/sbin/slapd",
+    return tool("NOVA_INTEROP_SLAPD", TOOLS / "openldap" / "libexec" / "slapd", "/usr/sbin/slapd",
                 "/usr/local/libexec/slapd", "/opt/homebrew/opt/openldap/libexec/slapd")
 
 
@@ -73,22 +73,22 @@ def schema_folder(slapd):
 
 
 def check(run):
-    binary = tool("FLUX_INTEROP_GLAUTH", TOOLS / "bin" / "glauth")
+    binary = tool("NOVA_INTEROP_GLAUTH", TOOLS / "bin" / "glauth")
     if not binary:
         raise Skip("GLAuth is not built (go build -o build-tools/interop/bin/glauth . in glauth/v2)")
     if importlib.util.find_spec("ldap3") is None:
         raise Skip("ldap3 is missing")
     ports = {"ldap": free_port(), "ldaps": free_port()}
-    groups_of = {"svc-flux": "svcaccts", "ada": "desk-support", "bob": "desk-all", "eve": "marketing",
+    groups_of = {"svc-nova": "svcaccts", "ada": "desk-support", "bob": "desk-all", "eve": "marketing",
                  "dan": "desk-support", "carol": "rotation"}
     glauth = run.server("glauth", [binary, "-c", glauth_config(run, ports, groups_of)], [ports["ldap"], ports["ldaps"]])
     version = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.split("\n")[0]
     run.step(f"{version} with LDAPS on {ports['ldaps']} and StartTLS on {ports['ldap']}")
 
-    settings = {"FLUX_LDAP_URL": f"ldaps://{LOOPBACK}:{ports['ldaps']}", "FLUX_LDAP_CA": str(run.authority.ca),
-                "FLUX_LDAP_BASE": BASE, "FLUX_LDAP_BIND_DN": f"cn=svc-flux,ou=svcaccts,{BASE}",
-                "FLUX_LDAP_BIND_PASSWORD_ENV": "LDAP_SERVICE_PASSWORD", "LDAP_SERVICE_PASSWORD": PASSWORDS["svc-flux"],
-                "FLUX_LDAP_GROUPS": json.dumps(MAPPING), "FLUX_LDAP_JIT": "1", "FLUX_LDAP_SYNC_MINUTES": "5"}
+    settings = {"NOVA_LDAP_URL": f"ldaps://{LOOPBACK}:{ports['ldaps']}", "NOVA_LDAP_CA": str(run.authority.ca),
+                "NOVA_LDAP_BASE": BASE, "NOVA_LDAP_BIND_DN": f"cn=svc-nova,ou=svcaccts,{BASE}",
+                "NOVA_LDAP_BIND_PASSWORD_ENV": "LDAP_SERVICE_PASSWORD", "LDAP_SERVICE_PASSWORD": PASSWORDS["svc-nova"],
+                "NOVA_LDAP_GROUPS": json.dumps(MAPPING), "NOVA_LDAP_JIT": "1", "NOVA_LDAP_SYNC_MINUTES": "5"}
 
     run.step("the defaults objectClass=person and entryUUID find nobody in GLAuth, as its schema differs")
     ws = run.workspace(settings, path="defaults.sqlite")
@@ -96,8 +96,8 @@ def check(run):
     run.assertEqual(post(ws, "/ldap/login", {"username": "ada", "password": PASSWORDS["ada"]})[0], 401)
 
     clock = Clock()
-    glauth_settings = dict(settings, FLUX_LDAP_FILTER="(&(objectClass=posixAccount)(uid={username}))",
-                           FLUX_LDAP_ID_ATTRIBUTE="uidNumber")
+    glauth_settings = dict(settings, NOVA_LDAP_FILTER="(&(objectClass=posixAccount)(uid={username}))",
+                           NOVA_LDAP_ID_ATTRIBUTE="uidNumber")
     ws = run.workspace(glauth_settings, clock)
     owner = ws.call(ws.initialize("Studio", "Owner"), "login", {})["session"]
 
@@ -132,7 +132,7 @@ def check(run):
     run.assertEqual(me(sign_in("bob")), ("Bob Local", "member", "Audio"))
 
     run.step("StartTLS on the plain LDAP port works the same way")
-    start_tls = dict(glauth_settings, FLUX_LDAP_URL=f"ldap://{LOOPBACK}:{ports['ldap']}", FLUX_LDAP_STARTTLS="1")
+    start_tls = dict(glauth_settings, NOVA_LDAP_URL=f"ldap://{LOOPBACK}:{ports['ldap']}", NOVA_LDAP_STARTTLS="1")
     other = run.workspace(start_tls, clock, path="starttls.sqlite")
     other.initialize("StartTLS", "Owner")
     run.assertEqual(me(sign_in("ada", workspace=other), other), ("ada", "member", "Support"))
@@ -161,7 +161,7 @@ def check(run):
     run.assertEqual(me(sign_in("ada")), ("ada", "member", "Support"))
 
     run.step("IP addresses and DNS names are both verified against the certificate, on any Python version")
-    by_name = run.workspace(dict(glauth_settings, FLUX_LDAP_URL=f"ldaps://localhost:{ports['ldaps']}"), clock,
+    by_name = run.workspace(dict(glauth_settings, NOVA_LDAP_URL=f"ldaps://localhost:{ports['ldaps']}"), clock,
                             path="by-name.sqlite")
     by_name.initialize("By name", "Owner")
     run.assertEqual(me(sign_in("ada", workspace=by_name), by_name), ("ada", "member", "Support"))
@@ -178,7 +178,7 @@ def check(run):
     stranger = run.folder / "stranger.pem"
     from cryptography.hazmat.primitives.serialization import Encoding
     stranger.write_bytes(run.authority.stranger()[0].public_bytes(Encoding.PEM))
-    other = run.workspace(dict(glauth_settings, FLUX_LDAP_CA=str(stranger)), clock, path="untrusted.sqlite")
+    other = run.workspace(dict(glauth_settings, NOVA_LDAP_CA=str(stranger)), clock, path="untrusted.sqlite")
     other.initialize("Untrusted", "Owner")
     run.assertEqual(post(other, "/ldap/login", {"username": "ada", "password": PASSWORDS["ada"]}),
                     (503, {"error": "Directory unavailable."}))
@@ -260,8 +260,8 @@ def rotation(run, glauth_ports):
                "glauth": {"url": f"ldap://{LOOPBACK}:{glauth_ports['ldap']}", "starttls": True, "kind": "ldap",
                           "ca": str(run.authority.ca)}}
     bases = {name: [f"ou=people,{BASE}"] for name in targets} | {"glauth": [f"ou=rotation,{BASE}"]}
-    ws = run.workspace({"FLUX_VAULT_KEY": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip("="),
-                        "FLUX_VAULT_LDAP": json.dumps(targets), "FLUX_VAULT_LDAP_BASES": json.dumps(bases),
+    ws = run.workspace({"NOVA_VAULT_KEY": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip("="),
+                        "NOVA_VAULT_LDAP": json.dumps(targets), "NOVA_VAULT_LDAP_BASES": json.dumps(bases),
                         "ROTATION_PASSWORD": service["rotation"], "READER_PASSWORD": service["reader"]}, path="vault.sqlite")
     owner = ws.call(ws.initialize("Vault", "Owner"), "login", {})["session"]
 
@@ -312,7 +312,7 @@ def rotation(run, glauth_ports):
     run.assertIn("insufficientAccessRights", rotate(kai_reader, 409))
     run.assertTrue(binds("kai", accounts["kai"]))
 
-    run.step("the service account may write every password, but accounts outside FLUX_VAULT_LDAP_BASES are refused")
+    run.step("the service account may write every password, but accounts outside NOVA_VAULT_LDAP_BASES are refused")
     for dn in (f"cn=reader,ou=service,{BASE}", f"cn=reader\\,ou=people,ou=service,{BASE}"):
         with run.assertRaises(Exception) as outside:
             entry("reader via reset", "openldap-reset", dn, "unknown-to-the-vault")

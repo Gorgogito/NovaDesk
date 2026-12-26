@@ -7,7 +7,7 @@
 #include <QSysInfo>
 
 // Where Qt alone has to do: iOS, and the test build on a Mac.
-namespace flux::Phone {
+namespace nova::Phone {
 namespace {QString testFolder;}
 void setDownloads(const QString &folder) {testFolder=folder;}
 void start() {}

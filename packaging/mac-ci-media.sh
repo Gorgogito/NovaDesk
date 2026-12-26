@@ -1,8 +1,8 @@
 #!/bin/bash
 # Intel Homebrew builds the entire FFmpeg dependency tree from source,
-# including another Python. Build only the libraries used by FluxDesk.
+# including another Python. Build only the libraries used by NovaDesk.
 set -euo pipefail
-prefix="${RUNNER_TEMP:?}/flux-media"
+prefix="${RUNNER_TEMP:?}/nova-media"
 mkdir -p "$prefix/src"
 cd "$prefix/src"
 export MACOSX_DEPLOYMENT_TARGET=13.0

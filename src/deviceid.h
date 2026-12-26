@@ -1,7 +1,7 @@
 #pragma once
 #include <QString>
 
-namespace flux::DeviceId {
+namespace nova::DeviceId {
 // The signature binds a stable host identity to an entire, short-lived
 // invitation. The transport still verifies its ephemeral key and needs consent.
 struct Invitation {

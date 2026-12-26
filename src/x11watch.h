@@ -4,7 +4,7 @@
 #include <vector>
 
 struct _XDisplay;
-namespace flux {
+namespace nova {
 // The pictures of an X server, read only where something changed. Copying a
 // whole screen many times each second to find that nothing did is most of the
 // work that a slow computer has with sharing.

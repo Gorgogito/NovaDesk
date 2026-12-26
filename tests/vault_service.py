@@ -40,12 +40,12 @@ class Base(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.path = pathlib.Path(temp.name) / "vault.sqlite"
         self.key = new_key()
-        self.ws = self.open(FLUX_VAULT_KEY=self.key)
+        self.ws = self.open(NOVA_VAULT_KEY=self.key)
         self.master = self.ws.initialize("Studio", "Owner")
         self.owner = self.login(self.master)
 
     def open(self, **config):
-        ws = Workspace(self.path, lambda: self.now, dict(FLUX_GROUP_PARENTS=GROUPS, **config))
+        ws = Workspace(self.path, lambda: self.now, dict(NOVA_GROUP_PARENTS=GROUPS, **config))
         self.addCleanup(ws.db.close)
         return ws
 
@@ -65,8 +65,8 @@ class Configuration(Base):
     def test_settings(self):
         self.ws.db.close()
         for bad in ("short", self.key[:-2], new_key() + "!", base64.b64encode(os.urandom(31)).decode()):
-            self.assertRaises(Error, Workspace, self.path, config=dict(FLUX_VAULT_KEY=bad))
-        self.assertRaises(Error, Workspace, self.path, config=dict(FLUX_VAULT_OLD_KEYS=self.key))
+            self.assertRaises(Error, Workspace, self.path, config=dict(NOVA_VAULT_KEY=bad))
+        self.assertRaises(Error, Workspace, self.path, config=dict(NOVA_VAULT_OLD_KEYS=self.key))
         ws = Workspace(self.path, lambda: self.now, {})
         self.addCleanup(ws.db.close)
         owner = ws.call(self.master, "login", {})["session"]
@@ -143,10 +143,10 @@ class Vault(Base):
         self.assertRaises(Error, self.checkout, self.owner, other)
 
     def test_entries_stay_in_their_workspace(self):
-        # The workspaces of a provider share FLUX_VAULT_KEY and number their entries from 1. A value copied from
+        # The workspaces of a provider share NOVA_VAULT_KEY and number their entries from 1. A value copied from
         # another workspace's database must not open here.
         eid = self.entry("this workspace")
-        other = Workspace(self.path.with_name("other.sqlite"), lambda: self.now, dict(FLUX_VAULT_KEY=self.key))
+        other = Workspace(self.path.with_name("other.sqlite"), lambda: self.now, dict(NOVA_VAULT_KEY=self.key))
         self.addCleanup(other.db.close)
         boss = other.call(other.initialize("Other", "Owner"), "login", {})["session"]
         self.assertEqual(other.call(boss, "vault-save", dict(name="Router", kind="password", secret="elsewhere"))["id"], eid)
@@ -168,14 +168,14 @@ class Vault(Base):
                                                 (second, 2, "secret", "second rotated"), (broken, 1, "secret", "lost")):
                 nonce = os.urandom(12)
                 blob = nonce + AESGCM(key).encrypt(nonce, value.encode(),
-                                                   f"fluxdesk-vault-v1|{eid}|{version}|{vault.key_id(key)}".encode())
+                                                   f"novadesk-vault-v1|{eid}|{version}|{vault.key_id(key)}".encode())
                 blob = blob[:-1] + bytes([blob[-1] ^ (eid == broken)])
                 self.ws.db.execute(f"UPDATE vault_entries SET {column}=? WHERE id=?", (blob, eid))
             self.ws.db.execute("DELETE FROM vault_scope")
 
         def restart():
             self.ws.db.close()
-            self.ws = self.open(FLUX_VAULT_KEY=self.key)
+            self.ws = self.open(NOVA_VAULT_KEY=self.key)
             self.owner = self.login(self.master)
             return [e["detail"] for e in self.call(self.owner, "audit")["events"] if e["action"] == "vault entries resealed"]
 
@@ -374,8 +374,8 @@ class Vault(Base):
         self.call(self.owner, "vault-rotate", id=second, secret="second rotated")
         self.ws.db.close()
         newer = new_key()
-        self.assertRaises(Error, Workspace, self.path, config=dict(FLUX_VAULT_KEY=newer))
-        self.ws = self.open(FLUX_VAULT_KEY=newer, FLUX_VAULT_OLD_KEYS=" " + self.key + " ")
+        self.assertRaises(Error, Workspace, self.path, config=dict(NOVA_VAULT_KEY=newer))
+        self.ws = self.open(NOVA_VAULT_KEY=newer, NOVA_VAULT_OLD_KEYS=" " + self.key + " ")
         self.owner = self.login(self.master)
         self.assertEqual(self.checkout(self.owner, first)["secret"], "first secret")
         member = self.issue("Member")
@@ -383,7 +383,7 @@ class Vault(Base):
         self.assertEqual(self.call(self.owner, "vault-rekey"), {"updated": 2})
         self.assertEqual(self.call(self.owner, "vault-rekey"), {"updated": 0})
         self.ws.db.close()
-        self.ws = self.open(FLUX_VAULT_KEY=newer)
+        self.ws = self.open(NOVA_VAULT_KEY=newer)
         self.owner = self.login(self.master)
         self.call(self.owner, "vault-checkin", id=first)
         self.assertEqual(self.checkout(self.owner, first)["secret"], "first secret")
@@ -402,7 +402,7 @@ class Directory(Base):
 
     def setUp(self):
         super().setUp()
-        self.reopen(FLUX_VAULT_LDAP_BASES=json.dumps(self.BASES))
+        self.reopen(NOVA_VAULT_LDAP_BASES=json.dumps(self.BASES))
         self.server = ldap3.Server("dc.test", get_info=ldap3.NONE)
         seed = ldap3.Connection(self.server, client_strategy=ldap3.MOCK_SYNC)
         seed.strategy.add_entry("cn=rotator,dc=test", {"userPassword": "rotator-secret", "objectClass": ["person"]})
@@ -413,7 +413,7 @@ class Directory(Base):
 
     def reopen(self, **config):
         self.ws.db.close()
-        self.ws = self.open(FLUX_VAULT_KEY=self.key, FLUX_VAULT_LDAP=json.dumps(self.SPEC), ROTATOR="rotator-secret",
+        self.ws = self.open(NOVA_VAULT_KEY=self.key, NOVA_VAULT_LDAP=json.dumps(self.SPEC), ROTATOR="rotator-secret",
                             **config)
         self.owner = self.login(self.master)
         for target in self.ws.vault.targets.values():
@@ -566,7 +566,7 @@ class Directory(Base):
 
     def test_base_dns(self):
         # The service account may reset any password, a domain administrator's too. The vault changes only accounts
-        # at or below a base in FLUX_VAULT_LDAP_BASES, compared RDN by RDN rather than as a string suffix.
+        # at or below a base in NOVA_VAULT_LDAP_BASES, compared RDN by RDN rather than as a string suffix.
         administrator = "cn=Administrator,cn=Users,dc=test"
         for dn in (administrator, "cn=Backup\\,ou=Service,dc=test", "cn=Backup,ou=Fakeou=Service,dc=test",
                    "cn=Backup,ou=Service,dc=test,dc=evil", "cn=Backup,ou=Service+l=x,dc=test", "cn=#0402,ou=Service,dc=test",
@@ -589,7 +589,7 @@ class Directory(Base):
         with self.assertRaises(Error) as refused:
             self.call(self.owner, "vault-rotate-target", id=admin)
         self.assertEqual(refused.exception.status, 409)
-        self.reopen(FLUX_VAULT_LDAP_BASES=json.dumps({"corp": ["ou=Other,dc=test"]}))
+        self.reopen(NOVA_VAULT_LDAP_BASES=json.dumps({"corp": ["ou=Other,dc=test"]}))
         self.assertRaises(Error, self.call, self.owner, "vault-rotate-target", id=eid)
         # Without the setting no account can be linked or changed.
         self.reopen()
@@ -618,7 +618,7 @@ class Directory(Base):
             self.assertEqual(missing.exception.status, 503)
         self.assertIsNone(self.ws.db.execute("SELECT staged FROM vault_entries WHERE id=?", (eid,)).fetchone()[0])
         self.assertRaises(Error, self.call, member, "vault-rotate-target", id=eid)
-        key = dict(FLUX_VAULT_KEY=new_key(), ROTATOR="x")
+        key = dict(NOVA_VAULT_KEY=new_key(), ROTATOR="x")
         corp = self.SPEC["corp"]
         for bad in ("not json", "[]", "{}", json.dumps({"bad name!": corp}), json.dumps({f"d{i}": corp for i in range(21)}),
                     json.dumps({"x": dict(corp, url="http://dc.test")}), json.dumps({"x": dict(corp, url="ldap://dc.test")}),
@@ -628,20 +628,20 @@ class Directory(Base):
                     json.dumps({"x": {"url": "ldaps://dc.test", "kind": "ad", "passwordEnv": "ROTATOR"}}),
                     json.dumps({"x": dict(corp, extra=1)}), json.dumps({"x": dict(corp, starttls="yes")})):
             with self.subTest(bad=bad):
-                self.assertRaises(Error, Workspace, ":memory:", config=dict(key, FLUX_VAULT_LDAP=bad))
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(FLUX_VAULT_LDAP=json.dumps(self.SPEC)))
+                self.assertRaises(Error, Workspace, ":memory:", config=dict(key, NOVA_VAULT_LDAP=bad))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(NOVA_VAULT_LDAP=json.dumps(self.SPEC)))
         spec, bases = json.dumps(self.SPEC), json.dumps(self.BASES)
         for bad in ("not json", "[]", json.dumps({"other": ["dc=test"]}), json.dumps({"corp": []}), json.dumps({"corp": "dc=test"}),
                     json.dumps({"corp": [5]}), json.dumps({"corp": ["no equals"]}), json.dumps({"corp": ["dc=test,"]}),
                     json.dumps({"corp": ["ou=#0101,dc=test"]}), json.dumps({"corp": ["ou=" + "a" * 1022]}),
                     json.dumps({"corp": [f"ou={i},dc=test" for i in range(21)]})):
             with self.subTest(bases=bad):
-                self.assertRaises(Error, Workspace, ":memory:", config=dict(key, FLUX_VAULT_LDAP=spec, FLUX_VAULT_LDAP_BASES=bad))
-        for config in (dict(key, FLUX_VAULT_LDAP_BASES=bases), dict(FLUX_VAULT_LDAP_BASES=bases)):
+                self.assertRaises(Error, Workspace, ":memory:", config=dict(key, NOVA_VAULT_LDAP=spec, NOVA_VAULT_LDAP_BASES=bad))
+        for config in (dict(key, NOVA_VAULT_LDAP_BASES=bases), dict(NOVA_VAULT_LDAP_BASES=bases)):
             self.assertRaises(Error, Workspace, ":memory:", config=config)
         # The workspaces of a provider (provider.py) belong to its customers, so none may change directory passwords.
-        hosted = dict(key, FLUX_PROVIDER_TENANT="alpha")
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(hosted, FLUX_VAULT_LDAP=spec, FLUX_VAULT_LDAP_BASES=bases))
+        hosted = dict(key, NOVA_PROVIDER_TENANT="alpha")
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(hosted, NOVA_VAULT_LDAP=spec, NOVA_VAULT_LDAP_BASES=bases))
         ws = Workspace(":memory:", config=hosted)
         self.addCleanup(ws.db.close)
         self.assertEqual(ws.vault.targets, {})

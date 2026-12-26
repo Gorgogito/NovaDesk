@@ -5,7 +5,7 @@
 #include <QThread>
 #include <limits>
 
-namespace flux {
+namespace nova {
 namespace Arrange {
 namespace {
 // QRect names the last pixel. Edges are easier to compare as the next one.

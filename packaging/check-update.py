@@ -46,8 +46,8 @@ def verify(source, public_key, current, package):
         subprocess.run(["openssl","dgst","-sha256","-verify",str(public_key.resolve(strict=True)),
                         "-signature",str(path)],input=body,check=True,stdout=subprocess.DEVNULL,timeout=15)
     data = json.loads(body)
-    if not isinstance(data,dict) or data.get("product")!="FluxDesk" or not isinstance(data.get("sha256"),dict):
-        raise ValueError("Invalid FluxDesk release manifest.")
+    if not isinstance(data,dict) or data.get("product")!="NovaDesk" or not isinstance(data.get("sha256"),dict):
+        raise ValueError("Invalid NovaDesk release manifest.")
     latest = version(data.get("version"))
     if latest < version(current):
         raise ValueError("Refusing a release older than the supplied installed version.")

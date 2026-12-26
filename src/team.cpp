@@ -16,11 +16,11 @@
 #include <QSslSocket>
 #include <QDateTime>
 
-namespace flux {
+namespace nova {
 namespace {
 QString workspacePolicy() {
 #ifdef Q_OS_WIN
-    QSettings settings("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\FluxDesk",QSettings::Registry64Format);
+    QSettings settings("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\NovaDesk",QSettings::Registry64Format);
     if (settings.contains("WorkspaceOrigin")) {
         const auto url=settings.value("WorkspaceOrigin").toString().trimmed();
         return url.isEmpty()?QStringLiteral(""):url;
@@ -73,7 +73,7 @@ QJsonObject Team::deviceHealth() {
     const QStorageInfo disk(QDir::homePath());
     constexpr qint64 mib=1024*1024;
     if (!disk.isValid() || !disk.isReady() || disk.bytesTotal()<mib || disk.bytesAvailable()<0) return {};
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     const auto edition="Lite";
 #else
     const auto edition="Full";

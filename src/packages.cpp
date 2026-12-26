@@ -11,7 +11,7 @@
 #include <unistd.h>
 #endif
 
-namespace flux::Packages {
+namespace nova::Packages {
 namespace {
 QRegularExpression exact(const QString &pattern) {return QRegularExpression(QRegularExpression::anchoredPattern(pattern));}
 // The same rules as team/jobs.py. Every name starts with a letter or digit.
@@ -70,7 +70,7 @@ QList<Command> commands(const QJsonObject &entry,const QString &file,bool root,Q
         if (path.isEmpty() && problem->isEmpty()) *problem=program+" is not available on this device.";
         return path;
     };
-    // sudo -n fails at once instead of asking for a password, so a user-level FluxDesk installs system
+    // sudo -n fails at once instead of asking for a password, so a user-level NovaDesk installs system
     // packages only where an administrator allowed exactly that in sudoers.
     auto elevated=[&](Command command) {
         if (root) return command;
@@ -104,7 +104,7 @@ QList<Command> commands(const QJsonObject &entry,const QString &file,bool root,Q
     } else if (manager=="dnf") {
         list<<elevated({tool("dnf"),{action,"-y","-q",name},{}});
     } else if (manager=="flatpak") {
-        // A system-wide flatpak asks polkit for a password, so a user-level FluxDesk installs for the user.
+        // A system-wide flatpak asks polkit for a password, so a user-level NovaDesk installs for the user.
         const QString scope=root?"--system":"--user";
         list<<(action=="install"?Command{tool("flatpak"),{"install",scope,"-y","--noninteractive",entry["remote"].toString(),name},{}}
                                 :Command{tool("flatpak"),{"update",scope,"-y","--noninteractive",name},{}});
@@ -166,7 +166,7 @@ void setLocator(std::function<QString(const QString &)> find) {locator=std::move
 QString locate(const QString &tool) {
     if (locator) return locator(tool);
 #ifdef Q_OS_WIN
-    // Folders from Windows, not %SystemRoot% or %LOCALAPPDATA%, which whoever starts FluxDesk
+    // Folders from Windows, not %SystemRoot% or %LOCALAPPDATA%, which whoever starts NovaDesk
     // chooses. Nothing runs when Windows cannot tell, and PATH is never searched.
     if (tool=="msiexec") {
         wchar_t folder[MAX_PATH]{};

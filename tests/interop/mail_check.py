@@ -25,8 +25,8 @@ SECRET = "interop-mail-secret-of-at-least-32-characters"
 
 
 def greenmail_jar():
-    if os.environ.get("FLUX_INTEROP_GREENMAIL"):
-        return os.environ["FLUX_INTEROP_GREENMAIL"]
+    if os.environ.get("NOVA_INTEROP_GREENMAIL"):
+        return os.environ["NOVA_INTEROP_GREENMAIL"]
     found = sorted((TOOLS / "greenmail").glob("greenmail-standalone-*.jar"))
     return str(found[-1]) if found else None
 
@@ -127,12 +127,12 @@ def check(run):
         "$message\n\n$respond\n$link\n", encoding="utf-8")
     (templates / "ticket-reply.txt").write_text(
         "$token Antwort: $subject\n\n$author schrieb zu #$ticket:\n\n$message\n\n$respond\n$link\n", encoding="utf-8")
-    settings = {"FLUX_SMTP_HOST": LOOPBACK, "FLUX_SMTP_PORT": str(ports["smtp"]), "FLUX_SMTP_SECURITY": "starttls",
-                "FLUX_SMTP_USER": "desk@desk.example", "FLUX_SMTP_PASSWORD": USERS["desk@desk.example"],
-                "FLUX_SMTP_FROM": "desk@desk.example", "FLUX_MAIL_BRAND": "Studio Desk", "FLUX_MAIL_SECRET": SECRET,
-                "FLUX_MAIL_TEMPLATES": str(templates), "FLUX_IMAP_HOST": LOOPBACK, "FLUX_IMAP_PORT": str(ports["imaps"]),
-                "FLUX_IMAP_USER": "desk@desk.example", "FLUX_IMAP_PASSWORD": USERS["desk@desk.example"],
-                "FLUX_PUBLIC_SUPPORT": "1", "FLUX_PUBLIC_ORIGIN": "https://desk.example"}
+    settings = {"NOVA_SMTP_HOST": LOOPBACK, "NOVA_SMTP_PORT": str(ports["smtp"]), "NOVA_SMTP_SECURITY": "starttls",
+                "NOVA_SMTP_USER": "desk@desk.example", "NOVA_SMTP_PASSWORD": USERS["desk@desk.example"],
+                "NOVA_SMTP_FROM": "desk@desk.example", "NOVA_MAIL_BRAND": "Studio Desk", "NOVA_MAIL_SECRET": SECRET,
+                "NOVA_MAIL_TEMPLATES": str(templates), "NOVA_IMAP_HOST": LOOPBACK, "NOVA_IMAP_PORT": str(ports["imaps"]),
+                "NOVA_IMAP_USER": "desk@desk.example", "NOVA_IMAP_PASSWORD": USERS["desk@desk.example"],
+                "NOVA_PUBLIC_SUPPORT": "1", "NOVA_PUBLIC_ORIGIN": "https://desk.example"}
     ws = run.workspace(settings)
     owner = ws.call(ws.initialize("Studio", "Ada"), "login", {})["session"]
     issued = ws.call(owner, "issue", dict(name="Sam", role="member", team="Audio", days=0))
@@ -244,7 +244,7 @@ def check(run):
     ics = ics.decode() if isinstance(ics, bytes) else ics
     host = calsync.State("https://desk.example", {}).host
     for when in (start, start + 7 * 86400):
-        run.assertIn(f"UID:{host}-{rid}-{calsync.stamp(when)}@fluxdesk", ics)
+        run.assertIn(f"UID:{host}-{rid}-{calsync.stamp(when)}@novadesk", ics)
     run.assertEqual(str(scheduled["In-Reply-To"]), root)
     ws.call(owner, "close", {"id": rid})
     flush()
@@ -275,7 +275,7 @@ def check(run):
     run.assertTrue(all("\\Seen" in m.flags for m in client.inbox("desk@desk.example")))
 
     run.step("intake reads a folder whose name has a space, such as one a mail rule files support mail into")
-    filed = run.workspace(dict(settings, FLUX_IMAP_FOLDER="Support Requests"), path="folder.sqlite")
+    filed = run.workspace(dict(settings, NOVA_IMAP_FOLDER="Support Requests"), path="folder.sqlite")
     filed.initialize("Filed", "Fay")
     client.file("desk@desk.example", "Support Requests",
                 compose("Pat Public <pat@public.example>", "Printer jam", "Filed by a rule."))
@@ -283,11 +283,11 @@ def check(run):
     run.assertEqual(filed.mailer.error, "")
     run.assertEqual(outcome, ["request"])
     with run.assertRaises(Exception):  # imaplib sends ASCII only, so other names are refused at startup.
-        run.workspace(dict(settings, FLUX_IMAP_FOLDER="Rückfragen"), path="umlaut.sqlite")
+        run.workspace(dict(settings, NOVA_IMAP_FOLDER="Rückfragen"), path="umlaut.sqlite")
 
-    run.step("with FLUX_IMAP_REQUIRE_DMARC only the receiving server's dmarc=pass is trusted")
+    run.step("with NOVA_IMAP_REQUIRE_DMARC only the receiving server's dmarc=pass is trusted")
     ws.db.close()
-    ws = run.workspace(dict(settings, FLUX_IMAP_REQUIRE_DMARC="1", FLUX_IMAP_AUTHSERV="mx.desk.example"))
+    ws = run.workspace(dict(settings, NOVA_IMAP_REQUIRE_DMARC="1", NOVA_IMAP_AUTHSERV="mx.desk.example"))
     owner = owner_session(ws)
     client.send("mallory@evil.example", compose("pat@public.example", f"Re: {ws.mailer.token(public)}", "Forged."))
     client.send("mallory@evil.example", compose("pat@public.example", f"Re: {ws.mailer.token(public)}", "Forged.",
@@ -301,7 +301,7 @@ def check(run):
     flush()
 
     run.step("SMTPS works, and STARTTLS never falls back to plain text or an untrusted certificate")
-    tls = run.workspace(dict(settings, FLUX_SMTP_SECURITY="tls", FLUX_SMTP_PORT=str(ports["smtps"])), path="tls.sqlite")
+    tls = run.workspace(dict(settings, NOVA_SMTP_SECURITY="tls", NOVA_SMTP_PORT=str(ports["smtps"])), path="tls.sqlite")
     tls_owner = tls.call(tls.initialize("Studio TLS", "Tia"), "login", {})["session"]
     run.assertEqual(tls.call(tls_owner, "mail-test", {"address": "ada@corp.example"}), {"sent": True})
     server.args = [str(a) for a in greenmail(starttls=False)]

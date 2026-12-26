@@ -25,7 +25,7 @@ assert.equal(view.toggle.textContent,"Dark theme");
 view.toggle.onclick();
 assert.equal(view.root.dataset.theme,"dark");
 view.toggle.onclick();
-assert.deepEqual([...prefs],[["fluxdesk.appearance","light"]]);
+assert.deepEqual([...prefs],[["novadesk.appearance","light"]]);
 assert.equal(loadTheme(storage).root.dataset.theme,"light");
 const ephemeral=loadTheme(undefined);
 ephemeral.toggle.onclick();

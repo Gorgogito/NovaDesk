@@ -3,7 +3,7 @@
 #include "keymapper.h"
 #include <windows.h>
 
-namespace flux {
+namespace nova {
 HKL frontLayout() {return GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(),nullptr));}
 // Whether a lock key is on. A thread learns about it when it looks for messages.
 bool lockOn(int key) {

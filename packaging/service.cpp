@@ -1,13 +1,13 @@
-// The part of FluxDesk that Windows starts by itself. It keeps one FluxDesk
+// The part of NovaDesk that Windows starts by itself. It keeps one NovaDesk
 // process on whichever screen people would see at this computer, also before
 // anyone signs in, and starts it again after a restart, a sign-out, a change of
 // user or a crash. Everything here that needs an administrator takes a process
 // number and a random token, and nothing a viewer could choose.
-//   FluxService                          Started by Windows.
-//   FluxService install <pid> <token>    Copy this version and set it up.
-//   FluxService update <pid> <token>     Replace its settings.
-//   FluxService remove                   Take everything away again.
-//   FluxService curtain <pid> <token> [name]  Cover the displays for that process.
+//   NovaService                          Started by Windows.
+//   NovaService install <pid> <token>    Copy this version and set it up.
+//   NovaService update <pid> <token>     Replace its settings.
+//   NovaService remove                   Take everything away again.
+//   NovaService curtain <pid> <token> [name]  Cover the displays for that process.
 #include "servicelink.h"
 #include "curtain.h"
 #include <winsvc.h>
@@ -23,13 +23,13 @@
 #include <vector>
 
 // A branded build (packaging/brand.py) renames the program the service starts.
-#ifndef FLUX_PROGRAM
-#define FLUX_PROGRAM L"FluxDesk.exe"
+#ifndef NOVA_PROGRAM
+#define NOVA_PROGRAM L"NovaDesk.exe"
 #endif
 
 using Microsoft::WRL::ComPtr;
 namespace {
-using fluxservice::folder;
+using novaservice::folder;
 struct Handle {
     HANDLE value=nullptr;
     Handle(HANDLE h=nullptr):value(h==INVALID_HANDLE_VALUE?nullptr:h) {}
@@ -54,7 +54,7 @@ bool set(HKEY key,const wchar_t *name,DWORD type,const void *data,DWORD size) {
 // A copy of the registry on another computer must not hold usable keys.
 bool seal(HKEY key,const wchar_t *name,const BYTE *data,DWORD size) {
     DATA_BLOB plain{size,const_cast<BYTE *>(data)},result{};
-    if (!CryptProtectData(&plain,L"FluxDesk unattended access",nullptr,nullptr,nullptr,
+    if (!CryptProtectData(&plain,L"NovaDesk unattended access",nullptr,nullptr,nullptr,
                           CRYPTPROTECT_LOCAL_MACHINE|CRYPTPROTECT_UI_FORBIDDEN,&result)) return false;
     const bool ok=set(key,name,REG_BINARY,result.pbData,result.cbData);
     LocalFree(result.pbData);
@@ -67,9 +67,9 @@ bool restrict(HKEY devices,const wchar_t *name,BYTE keep) {
     if (RegQueryValueExW(devices,name,nullptr,&type,data,&size)!=ERROR_SUCCESS || type!=REG_BINARY) return false;
     DATA_BLOB sealed{size,data},plain{};
     if (!CryptUnprotectData(&sealed,nullptr,nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&plain)) return false;
-    bool ok=plain.cbData>=sizeof(fluxservice::Grant);
+    bool ok=plain.cbData>=sizeof(novaservice::Grant);
     if (ok) {
-        reinterpret_cast<fluxservice::Grant *>(plain.pbData)->flags&=keep;
+        reinterpret_cast<novaservice::Grant *>(plain.pbData)->flags&=keep;
         ok=seal(devices,name,plain.pbData,plain.cbData);
     }
     LocalFree(plain.pbData);
@@ -77,7 +77,7 @@ bool restrict(HKEY devices,const wchar_t *name,BYTE keep) {
 }
 HKEY openStore(REGSAM access,const wchar_t *part=L"") {
     HKEY key=nullptr;
-    const auto path=std::wstring(fluxservice::store)+(*part?L"\\":L"")+part;
+    const auto path=std::wstring(novaservice::store)+(*part?L"\\":L"")+part;
     return RegOpenKeyExW(HKEY_LOCAL_MACHINE,path.c_str(),0,access|KEY_WOW64_64KEY,&key)==ERROR_SUCCESS?key:nullptr;
 }
 DWORD allowedDevices() {
@@ -91,7 +91,7 @@ DWORD allowedDevices() {
 std::wstring storedText(const wchar_t *name) {
     wchar_t text[512]{};
     DWORD size=sizeof(text);
-    return RegGetValueW(HKEY_LOCAL_MACHINE,fluxservice::store,name,RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,nullptr,text,&size)==ERROR_SUCCESS ? text : L"";
+    return RegGetValueW(HKEY_LOCAL_MACHINE,novaservice::store,name,RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,nullptr,text,&size)==ERROR_SUCCESS ? text : L"";
 }
 std::vector<std::wstring> deviceKeys() {
     std::vector<std::wstring> list;
@@ -110,7 +110,7 @@ std::vector<std::wstring> deviceKeys() {
 // process that asked for this and is readable by administrators only.
 std::vector<BYTE> received(DWORD parent,const std::wstring &token) {
     std::vector<BYTE> data;
-    const auto path=L"\\\\.\\pipe\\FluxDesk.Setup."+token;
+    const auto path=L"\\\\.\\pipe\\NovaDesk.Setup."+token;
     Handle pipe(CreateFileW(path.c_str(),GENERIC_READ,0,nullptr,OPEN_EXISTING,SECURITY_SQOS_PRESENT|SECURITY_IDENTIFICATION,nullptr));
     DWORD owner=0;
     if (!pipe || !GetNamedPipeServerProcessId(pipe,&owner) || owner!=parent) return data;
@@ -127,13 +127,13 @@ bool writeStore(const std::vector<BYTE> &data) {
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(systemOnly,SDDL_REVISION_1,&access,nullptr)) return false;
     SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
     // Start over, so that nothing of an earlier setup or its access remains.
-    RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    RegDeleteTreeW(HKEY_LOCAL_MACHINE,novaservice::store);
     HKEY key=nullptr,devices=nullptr;
-    bool ok=RegCreateKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,nullptr,0,KEY_ALL_ACCESS|KEY_WOW64_64KEY,&security,&key,nullptr)==ERROR_SUCCESS &&
+    bool ok=RegCreateKeyExW(HKEY_LOCAL_MACHINE,novaservice::store,0,nullptr,0,KEY_ALL_ACCESS|KEY_WOW64_64KEY,&security,&key,nullptr)==ERROR_SUCCESS &&
             RegCreateKeyExW(key,L"Devices",0,nullptr,0,KEY_ALL_ACCESS,&security,&devices,nullptr)==ERROR_SUCCESS;
     LocalFree(access);
     for (size_t at=0;ok && at<data.size();) {
-        fluxservice::Record head;
+        novaservice::Record head;
         if (data.size()-at<sizeof(head)) {ok=false;break;}
         memcpy(&head,data.data()+at,sizeof(head));
         at+=sizeof(head);
@@ -149,13 +149,13 @@ bool writeStore(const std::vector<BYTE> &data) {
         else if (is({L"RelayUrl",L"Owner"})) {
             std::wstring text(reinterpret_cast<const wchar_t *>(value),head.value/2);
             ok=set(key,name.c_str(),REG_SZ,text.c_str(),DWORD((text.size()+1)*2));
-        } else if (name.size()==71 && name.compare(0,7,L"Device.")==0 && fluxservice::hex(name.substr(7),64))
-            ok=head.value>=sizeof(fluxservice::Grant) && seal(devices,name.c_str()+7,value,head.value);
+        } else if (name.size()==71 && name.compare(0,7,L"Device.")==0 && novaservice::hex(name.substr(7),64))
+            ok=head.value>=sizeof(novaservice::Grant) && seal(devices,name.c_str()+7,value,head.value);
         else ok=false;
     }
     if (devices) RegCloseKey(devices);
     if (key) RegCloseKey(key);
-    if (!ok) RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    if (!ok) RegDeleteTreeW(HKEY_LOCAL_MACHINE,novaservice::store);
     return ok;
 }
 
@@ -201,7 +201,7 @@ bool copyProgram() {
     removeFolder(to);
     const auto made=SHCreateDirectoryExW(nullptr,to.c_str(),nullptr);
     if (made!=ERROR_SUCCESS && made!=ERROR_ALREADY_EXISTS) return false;
-    for (const wchar_t *file:{FLUX_PROGRAM,L"FluxService.exe",L"FluxScreen.exe",L"*.dll"}) if (!copyMatching(from,to,file)) return false;
+    for (const wchar_t *file:{NOVA_PROGRAM,L"NovaService.exe",L"NovaScreen.exe",L"*.dll"}) if (!copyMatching(from,to,file)) return false;
     copyMatching(from,to,L"qt.conf");
     for (const wchar_t *part:{L"platforms",L"tls",L"imageformats",L"multimedia"}) {
         CreateDirectoryW((to+L"\\"+part).c_str(),nullptr);
@@ -212,7 +212,7 @@ bool copyProgram() {
 // A build without its libraries would otherwise fail where nobody sees it.
 bool runs() {
     SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOOPENFILEERRORBOX);
-    auto line=L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --check-runtime";
+    auto line=L"\""+folder()+L"\\" NOVA_PROGRAM L"\" --check-runtime";
     const auto path=folder();
     STARTUPINFOW start{};
     start.cb=sizeof(start);
@@ -229,15 +229,15 @@ bool firewall(bool allow) {
     ComPtr<INetFwRules> rules;
     if (FAILED(CoCreateInstance(__uuidof(NetFwPolicy2),nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&policy))) ||
         FAILED(policy->get_Rules(&rules))) return false;
-    const Bstr name(fluxservice::title);
+    const Bstr name(novaservice::title);
     rules->Remove(name);
     if (!allow) return true;
     ComPtr<INetFwRule> rule;
     if (FAILED(CoCreateInstance(__uuidof(NetFwRule),nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&rule)))) return false;
     rule->put_Name(name);
-    rule->put_Grouping(Bstr(L"FluxDesk"));
-    rule->put_Description(Bstr(L"Direct connections from devices that are allowed in FluxDesk. Every connection proves its saved key."));
-    rule->put_ApplicationName(Bstr(folder()+L"\\" FLUX_PROGRAM));
+    rule->put_Grouping(Bstr(L"NovaDesk"));
+    rule->put_Description(Bstr(L"Conexiones directas de dispositivos permitidos en NovaDesk. Cada conexi\u00f3n demuestra su clave guardada."));
+    rule->put_ApplicationName(Bstr(folder()+L"\\" NOVA_PROGRAM));
     rule->put_Protocol(NET_FW_IP_PROTOCOL_UDP);
     rule->put_Direction(NET_FW_RULE_DIR_IN);
     rule->put_Action(NET_FW_ACTION_ALLOW);
@@ -261,15 +261,15 @@ bool stopService(SC_HANDLE service) {
 }
 bool startService() {
     Manager manager;
-    const auto path=L"\""+folder()+L"\\FluxService.exe\"";
-    auto service=OpenServiceW(manager.value,fluxservice::name,SERVICE_ALL_ACCESS);
+    const auto path=L"\""+folder()+L"\\NovaService.exe\"";
+    auto service=OpenServiceW(manager.value,novaservice::name,SERVICE_ALL_ACCESS);
     if (service) ChangeServiceConfigW(service,SERVICE_WIN32_OWN_PROCESS,SERVICE_AUTO_START,SERVICE_ERROR_NORMAL,path.c_str(),
-                                      nullptr,nullptr,nullptr,nullptr,nullptr,fluxservice::title);
-    else service=CreateServiceW(manager.value,fluxservice::name,fluxservice::title,SERVICE_ALL_ACCESS,SERVICE_WIN32_OWN_PROCESS,
+                                      nullptr,nullptr,nullptr,nullptr,nullptr,novaservice::title);
+    else service=CreateServiceW(manager.value,novaservice::name,novaservice::title,SERVICE_ALL_ACCESS,SERVICE_WIN32_OWN_PROCESS,
                                 SERVICE_AUTO_START,SERVICE_ERROR_NORMAL,path.c_str(),nullptr,nullptr,nullptr,nullptr,nullptr);
     if (!service) return false;
-    wchar_t about[]=L"Lets devices that are allowed in FluxDesk connect before anyone signs in, and covers the displays in privacy mode. "
-                    L"Turn it off in FluxDesk under Settings, Startup and sign-in.";
+    wchar_t about[]=L"Permite que los dispositivos autorizados en NovaDesk se conecten antes de iniciar sesi\u00f3n y oscurece las pantallas en el modo de privacidad. "
+                    L"Se desactiva en NovaDesk, en Ajustes, Arranque e inicio de sesi\u00f3n.";
     SERVICE_DESCRIPTIONW description{about};
     ChangeServiceConfig2W(service,SERVICE_CONFIG_DESCRIPTION,&description);
     SC_ACTION again[]{{SC_ACTION_RESTART,2000},{SC_ACTION_RESTART,10000},{SC_ACTION_RESTART,60000}};
@@ -290,7 +290,7 @@ bool startService() {
 }
 void stopExisting(bool forget) {
     Manager manager;
-    if (auto service=OpenServiceW(manager.value,fluxservice::name,SERVICE_ALL_ACCESS)) {
+    if (auto service=OpenServiceW(manager.value,novaservice::name,SERVICE_ALL_ACCESS)) {
         stopService(service);
         if (forget) DeleteService(service);
         CloseServiceHandle(service);
@@ -310,10 +310,10 @@ int remove() {
     stopExisting(true);
     firewall(false);
     // Safe mode without the service would leave nobody a way back in.
-    fluxservice::endSafeBoot(fluxservice::bootStore());
-    RegDeleteTreeW(HKEY_LOCAL_MACHINE,fluxservice::store);
+    novaservice::endSafeBoot(novaservice::bootStore());
+    RegDeleteTreeW(HKEY_LOCAL_MACHINE,novaservice::store);
     // The key around it goes too, unless something else is in there.
-    std::wstring around=fluxservice::store;
+    std::wstring around=novaservice::store;
     around.resize(around.rfind(L'\\'));
     DWORD keys=1,values=1;
     HKEY key=nullptr;
@@ -380,7 +380,7 @@ bool launch(HANDLE owner,std::wstring line,const wchar_t *desktop,bool above,PRO
     if (environment) DestroyEnvironmentBlock(environment);
     return ok;
 }
-// The FluxDesk process that answers allowed devices, on one session's screen.
+// The NovaDesk process that answers allowed devices, on one session's screen.
 struct Host {
     HANDLE process=nullptr,leave=nullptr,job=nullptr;
     DWORD session=0xffffffff;
@@ -390,10 +390,10 @@ struct Host {
         GUID id{};
         wchar_t text[40]{};
         if (!OpenProcessToken(GetCurrentProcess(),TOKEN_ALL_ACCESS,&own) || FAILED(CoCreateGuid(&id)) || !StringFromGUID2(id,text,40)) return false;
-        const auto name=std::wstring(L"Global\\FluxDesk.Leave.")+text;
+        const auto name=std::wstring(L"Global\\NovaDesk.Leave.")+text;
         leave=CreateEventW(nullptr,TRUE,FALSE,name.c_str());
         PROCESS_INFORMATION info{};
-        const auto line=L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --agent "+text;
+        const auto line=L"\""+folder()+L"\\" NOVA_PROGRAM L"\" --agent "+text;
         if (!leave || !launch(own,line,L"winsta0\\default",true,info,&where)) {clear();return false;}
         // It ends with this service, however that happens.
         if (!job) {
@@ -451,11 +451,11 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
     const auto space=request.find(L' ');
     const auto word=request.substr(0,space),rest=space==std::wstring::npos ? L"" : request.substr(space+1);
     if (word==L"status") {
-        auto text=L"" FLUX_VERSION L"\n"+storedText(L"Owner");
+        auto text=L"" NOVA_VERSION L"\n"+storedText(L"Owner");
         for (const auto &key:deviceKeys()) text+=L"\n"+key;
         return text;
     }
-    if ((word==L"revoke" || word==L"restrict") && (here || host) && fluxservice::hex(rest.substr(0,64),64)) {
+    if ((word==L"revoke" || word==L"restrict") && (here || host) && novaservice::hex(rest.substr(0,64),64)) {
         const auto device=rest.substr(0,64);
         auto key=openStore(KEY_QUERY_VALUE|KEY_SET_VALUE,L"Devices");
         const bool known=key && RegQueryValueExW(key,device.c_str(),nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
@@ -480,12 +480,12 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
         Handle thread(CreateThread(nullptr,0,&attention,nullptr,0,nullptr));
         return thread ? L"ok" : L"error";
     }
-    if (word==L"curtain" && (here || host) && rest.size()>=32 && fluxservice::hex(rest.substr(0,32),32)) {
+    if (word==L"curtain" && (here || host) && rest.size()>=32 && novaservice::hex(rest.substr(0,32),32)) {
         std::wstring who;
         for (auto c:rest.substr(32,60)) if (iswalnum(c) || wcschr(L" ._-",c)) who+=c;
         Handle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,client)),token;
         if (!process || !OpenProcessToken(process,TOKEN_DUPLICATE|TOKEN_QUERY|TOKEN_ASSIGN_PRIMARY,&token)) return L"error";
-        const auto line=L"\""+folder()+L"\\FluxService.exe\" curtain "+std::to_wstring(client)+L" "+rest.substr(0,32)+who;
+        const auto line=L"\""+folder()+L"\\NovaService.exe\" curtain "+std::to_wstring(client)+L" "+rest.substr(0,32)+who;
         std::wstring reply=L"ok";
         // The host works on the sign-in screen as well, which needs its own.
         for (const wchar_t *desktop:{L"winsta0\\default",L"winsta0\\winlogon"}) {
@@ -497,11 +497,11 @@ std::wstring answer(HANDLE pipe,const std::wstring &request) {
         }
         return reply;
     }
-    if (word==L"companion" && host && fluxservice::hex(rest,32)) {
+    if (word==L"companion" && host && novaservice::hex(rest,32)) {
         Handle user;
         if (!WTSQueryUserToken(session,&user)) return L"nobody";
         PROCESS_INFORMATION info{};
-        if (!launch(user,L"\""+folder()+L"\\" FLUX_PROGRAM L"\" --companion "+rest,L"winsta0\\default",false,info)) return L"error";
+        if (!launch(user,L"\""+folder()+L"\\" NOVA_PROGRAM L"\" --companion "+rest,L"winsta0\\default",false,info)) return L"error";
         CloseHandle(info.hThread);CloseHandle(info.hProcess);
         return L"ok "+std::to_wstring(info.dwProcessId);
     }
@@ -526,7 +526,7 @@ DWORD WINAPI talk(void *) {
         return GetOverlappedResult(pipe,&state,&size,TRUE)!=FALSE;
     };
     for (DWORD first=FILE_FLAG_FIRST_PIPE_INSTANCE;WaitForSingleObject(stopping,0)==WAIT_TIMEOUT;) {
-        Handle pipe(CreateNamedPipeW(fluxservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_OVERLAPPED|first,
+        Handle pipe(CreateNamedPipeW(novaservice::pipe,PIPE_ACCESS_DUPLEX|FILE_FLAG_OVERLAPPED|first,
             PIPE_TYPE_MESSAGE|PIPE_READMODE_MESSAGE|PIPE_REJECT_REMOTE_CLIENTS,1,8192,1024,0,&security));
         if (!pipe) {WaitForSingleObject(stopping,1000);continue;}
         OVERLAPPED state{};
@@ -555,7 +555,7 @@ DWORD WINAPI talk(void *) {
     return 0;
 }
 void WINAPI serve(DWORD,wchar_t **) {
-    control=RegisterServiceCtrlHandlerExW(fluxservice::name,&receive,nullptr);
+    control=RegisterServiceCtrlHandlerExW(novaservice::name,&receive,nullptr);
     if (!control) return;
     CoInitializeEx(nullptr,COINIT_MULTITHREADED);
     stopping=CreateEventW(nullptr,TRUE,FALSE,nullptr);
@@ -564,8 +564,8 @@ void WINAPI serve(DWORD,wchar_t **) {
     report(SERVICE_RUNNING);
     // After a restart in safe mode, the next normal start takes its copy of the
     // boot entry and the registration for safe mode away.
-#ifdef FLUX_SAFE_MODE
-    fluxservice::settleSafeBoot();
+#ifdef NOVA_SAFE_MODE
+    novaservice::settleSafeBoot();
 #endif
     Host host;
     int failures=0;
@@ -597,9 +597,9 @@ void WINAPI serve(DWORD,wchar_t **) {
 }
 int coverFor(DWORD parent,const std::wstring &rest) {
     const auto token=rest.substr(0,32);
-    if (!fluxservice::hex(token,32)) return 1;
+    if (!novaservice::hex(token,32)) return 1;
     Handle owner(OpenProcess(SYNCHRONIZE,FALSE,parent));
-    const auto base=L"Local\\FluxDesk.Curtain."+token;
+    const auto base=L"Local\\NovaDesk.Curtain."+token;
     const auto open=[&](DWORD access,const wchar_t *name){return OpenEventW(access,FALSE,(base+name).c_str());};
     const bool signIn=curtain::desktopName(GetThreadDesktop(GetCurrentThreadId()))!=L"Default";
     Handle lift(open(SYNCHRONIZE,L".lift")),lock(open(SYNCHRONIZE,L".lock")),pen(open(SYNCHRONIZE,L".pen")),
@@ -616,7 +616,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
     const std::wstring line=args;
     if (line.empty()) {
-        SERVICE_TABLE_ENTRYW table[]{{const_cast<wchar_t *>(fluxservice::name),&serve},{nullptr,nullptr}};
+        SERVICE_TABLE_ENTRYW table[]{{const_cast<wchar_t *>(novaservice::name),&serve},{nullptr,nullptr}};
         return StartServiceCtrlDispatcherW(table) ? 0 : 1;
     }
     if (FAILED(CoInitializeEx(nullptr,COINIT_MULTITHREADED))) return 1;
@@ -629,6 +629,6 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     if (!pid || *end!=L' ') return 1;
     const std::wstring rest(end+1);
     if (word==L"curtain" && rest.size()>=32) return coverFor(pid,rest);
-    if ((word==L"install" || word==L"update") && fluxservice::hex(rest,32)) return install(pid,rest,word==L"install");
+    if ((word==L"install" || word==L"update") && novaservice::hex(rest,32)) return install(pid,rest,word==L"install");
     return 1;
 }

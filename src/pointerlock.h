@@ -4,7 +4,7 @@
 #include <QPoint>
 class QWidget;
 
-namespace flux {
+namespace nova {
 // Keeps this computer's pointer in one place and reports how far the mouse
 // travels, without the acceleration of the desktop. Programs on the other
 // computer that turn a view with the mouse need the distance, not a position.

@@ -1,10 +1,10 @@
 <div dir="rtl">
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -14,23 +14,19 @@
 <p align="center">شاهد كمبيوترًا آخر وتحكم فيه برمز من 12 رقمًا. تشفير من طرف إلى طرف، دون الحاجة إلى حساب.</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="تنزيل: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="تنزيل: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="تنزيل: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="الموقع: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="تنزيل: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="تنزيل: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="تنزيل: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="الموقع: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>الموقع</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">الميزات</a> ·
-  <a href="https://fluxdeskk.github.io/security/">الأمان</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">السرعة</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">المقارنة</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">التوثيق</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="عرض FluxDesk: الاتصال برمز من 12 رقمًا، والسماح بالاتصال، والعمل على الكمبيوتر الآخر، وإضافة شاشة افتراضية، ثم SSH ونقل الملفات ووكلاء الذكاء الاصطناعي"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>الموقع</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">الميزات</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">الأمان</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">السرعة</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">المقارنة</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">التوثيق</a>
 </p>
 
 <div align="center">
@@ -65,7 +61,7 @@
 
 ## توصيل جهازي كمبيوتر
 
-1. افتح FluxDesk على كليهما.
+1. افتح NovaDesk على كليهما.
 2. على الكمبيوتر الذي تريد الوصول إليه، اختر **إظهار الرمز**.
 3. اكتب الرمز على الكمبيوتر الآخر واختر **اتصال**.
 4. تأكد من أن كليهما يعرض الأرقام نفسها، ثم اختر **سماح**.
@@ -80,7 +76,7 @@
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[الشاشة والتحكم](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[الشاشة والتحكم](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 نص واضح، وتأخير منخفض، وعدة شاشات، و[شاشات افتراضية](../../guides/desktop.md#add-a-virtual-screen). أنت تقرر من يمكنه المشاهدة فقط.
 
 </td>
@@ -88,7 +84,7 @@
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[الملفات والحافظة والصوت](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[الملفات والحافظة والصوت](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 اسحب الملفات من جهاز إلى آخر، وانسخ هنا والصق هناك، واسمع الكمبيوتر الآخر، وتحدث ودردش.
 
 </td>
@@ -98,7 +94,7 @@
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[الوصول في أي وقت](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[الوصول في أي وقت](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 صِل إلى أجهزتك بعد إعادة التشغيل، وعلى Windows [قبل أن يسجّل أحد الدخول](../../guides/desktop.md#access-before-sign-in).
 
 </td>
@@ -106,7 +102,7 @@
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [طرفيات وملفات وأنفاق](../../guides/desktop.md#ssh-terminals-files-and-tunnels)، وأيضًا إلى أجهزة الكمبيوتر المحفوظة دون منفذ مفتوح.
 
 </td>
@@ -116,7 +112,7 @@
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[الطابعات وUSB والألعاب](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[الطابعات وUSB والألعاب](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 اطبع في منزلك، وأعِر أجهزة USB، واستخدم أذرع الألعاب والأقلام وHDR مع مضيف Windows.
 
 </td>
@@ -124,8 +120,8 @@
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[وكلاء الذكاء الاصطناعي](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-دع Claude Code أو Codex أو Cursor [يشغّل FluxDesk](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) عبر MCP. يبقى متوقفًا حتى تشغّله.
+**[وكلاء الذكاء الاصطناعي](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+دع Claude Code أو Codex أو Cursor [يشغّل NovaDesk](../../guides/desktop.md#let-ai-agents-operate-novadesk) عبر MCP. يبقى متوقفًا حتى تشغّله.
 
 </td>
 </tr>
@@ -134,7 +130,7 @@
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 شغّل [خادم مساحة العمل](../../guides/teams.md) الخاص بك مع الأعضاء والسياسات وسجل التدقيق.
 
 </td>
@@ -157,14 +153,14 @@
 
 ## أدلة (بالإنجليزية)
 
-- التثبيت على [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [اتصالك الأول خطوة بخطوة](https://fluxdeskk.github.io/docs/getting-started/)
-- [الوصول إلى جهازك عندما لا يوجد أحد أمامه](https://fluxdeskk.github.io/docs/unattended-access/)
-- [الاتصال دون إعادة توجيه المنافذ](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [العمل عبر اتصال بطيء](https://fluxdeskk.github.io/docs/slow-connection/)
-- [مقارنة مع TeamViewer وAnyDesk وParsec وRustDesk](https://fluxdeskk.github.io/compare/)
-- [تشغيل خادمك الخاص](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [حل مشكلة](https://fluxdeskk.github.io/docs/troubleshooting/)
+- التثبيت على [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [اتصالك الأول خطوة بخطوة](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [الوصول إلى جهازك عندما لا يوجد أحد أمامه](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [الاتصال دون إعادة توجيه المنافذ](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [العمل عبر اتصال بطيء](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [مقارنة مع TeamViewer وAnyDesk وParsec وRustDesk](https://github.com/Gorgogito/NovaDesk)
+- [تشغيل خادمك الخاص](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [حل مشكلة](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md)
 
 ## حالة الإصدار 1.0.1
@@ -173,11 +169,11 @@
 
 ## الترخيص
 
-[GNU AGPL 3.0](../../LICENSE) مع [شروط إضافية](../../NOTICE). استخدمه بحرية، وفي العمل أيضًا. إذا وزّعت نسخة معدّلة أو قدّمتها على أنها خدمة، فانشر شفرتها المصدرية وانسب الفضل إلى FluxDesk. [الاسم والشعار](../../TRADEMARKS.md) محفوظان. نرحب بـ[المساهمات](../../CONTRIBUTING.md)، والترجمات أيضًا.
+[GNU AGPL 3.0](../../LICENSE) مع [شروط إضافية](../../NOTICE). استخدمه بحرية، وفي العمل أيضًا. إذا وزّعت نسخة معدّلة أو قدّمتها على أنها خدمة، فانشر شفرتها المصدرية وانسب الفضل إلى NovaDesk. [الاسم والشعار](../../TRADEMARKS.md) محفوظان. نرحب بـ[المساهمات](../../CONTRIBUTING.md)، والترجمات أيضًا.
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>
 
 </div>

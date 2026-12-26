@@ -10,15 +10,15 @@
 #include <cmath>
 #include <random>
 #include <thread>
-#if defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
+#if defined(Q_OS_LINUX) && !defined(NOVA_X11_ONLY)
 #include "portal.h"
 #endif
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/log.h>
 }
 #endif
-using namespace flux;
+using namespace nova;
 
 void verify(bool ok,const char *message) { if (!ok) throw std::runtime_error(message); }
 struct Synthetic : Capture {
@@ -354,8 +354,8 @@ void loopback(Mode mode,bool real) {
                    "A portal display must be view only");
         }
         cfg.screens << list.first();
-    } else cfg.screens << flux::Display{"fake","Test",{0,0,800,600},{800,600}};
-    auto pattern=[](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+    } else cfg.screens << nova::Display{"fake","Test",{0,0,800,600},{800,600}};
+    auto pattern=[](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<Synthetic>(d.pixels);
     };
     Link host(real?&capture:+pattern),viewer,wrong;
@@ -430,7 +430,7 @@ void testTickets() {
     remote.internet.truncate(49);
     remote.internet[48]=56;
     verify(!Invite::parse(remote.text()).valid(),"Unknown relay accepted");
-    verify(!Invite::parse("flux://internet/../../host").valid(),"Invalid ticket accepted");
+    verify(!Invite::parse("nova://internet/../../host").valid(),"Invalid ticket accepted");
     qInfo()<<"Internet invitation syntax and relay allowlist passed";
 }
 // Never capture a real screen, cursor, sound or input during an Internet test.
@@ -455,9 +455,9 @@ void interruptedSession() {
     cfg.screens.append({{}, {}, {}, QSize(160,90)});
     QEventLoop loop;
     bool held=false,released=false,stalled=false,resumed=false,stale=false,fresh=false,newFrame=false;
-    Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+    Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<TestPattern>(d.pixels);
-    },{},[&](const flux::Display &,Input input){
+    },{},[&](const nova::Display &,Input input){
         if (input.action==Action::Release) {released=held;held=false;}
         if (input.action!=Action::KeyDown) return;
         if (input.code=='A') held=true;
@@ -505,9 +505,9 @@ void busyComputer() {
     QEventLoop loop;
     bool held=false,released=false,busy=false,after=false;
     QStringList warnings;
-    Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+    Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<TestPattern>(d.pixels);
-    },{},[&](const flux::Display &,Input input){
+    },{},[&](const nova::Display &,Input input){
         if (input.action==Action::KeyDown) held=true;
         if (input.action==Action::Release && held && !after) released=true;
     }),viewer;
@@ -542,9 +542,9 @@ void liveControls() {
     verify(portrait.streamSize(0)==QSize(1280,534),"Ultrawide resolution");
     QList<int> typed;
     bool securityRequest=false;
-    Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+    Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<TestPattern>(d.pixels);
-    },{},[&](const flux::Display &,Input in){
+    },{},[&](const nova::Display &,Input in){
         if (in.action==Action::Text) typed.append(in.code);
         if (in.action==Action::WindowsSecurity) securityRequest=true;
     }),viewer;
@@ -653,9 +653,9 @@ void micTest(bool remote=false) {
     Config tooMany=cfg;
     tooMany.screens.fill(cfg.screens.first(),maxDisplays+1);
     verify(!tooMany.supportedDisplays(),"Display count not bounded");
-    tooMany.screens.fill(flux::Display{{},{},{},{4096,2304}},9);
+    tooMany.screens.fill(nova::Display{{},{},{},{4096,2304}},9);
     verify(!tooMany.supportedDisplays(),"Aggregate display budget not bounded");
-    Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+    Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<TestPattern>(d.pixels);
     },a.factory()),viewer(&capture,b.factory());
     int stage=0,frames=0;
@@ -722,7 +722,7 @@ void micTest(bool remote=false) {
     qInfo()<<"Stereo playback, mute, recording, duplex microphone consent, output selection and revocation passed";
 }
 void internetTest(bool forceRelay,bool motion=false) {
-    if (forceRelay) qputenv("FLUXDESK_RELAY_ONLY","1");
+    if (forceRelay) qputenv("NOVADESK_RELAY_ONLY","1");
     Config cfg;cfg.mode=Mode::Weave;cfg.fps=30;
     cfg.automaticNetwork=true;cfg.control=true;
     int controls=0;
@@ -731,11 +731,11 @@ void internetTest(bool forceRelay,bool motion=false) {
     if (motion) {
         cfg.mode=Mode::Motion;cfg.fps=forceRelay?30:120;
         if (forceRelay) cfg.mbps=4;
-        cfg.screens << flux::Display{"test","Motion",{},{1920,1080}};
-    } else for (int i=0;i<4;++i) cfg.screens << flux::Display{"test","Pattern",{},{192+i*32,128}};
-    Link host([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{
+        cfg.screens << nova::Display{"test","Motion",{},{1920,1080}};
+    } else for (int i=0;i<4;++i) cfg.screens << nova::Display{"test","Pattern",{},{192+i*32,128}};
+    Link host([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{
         return std::make_unique<TestPattern>(d.pixels);
-    },{},[&](const flux::Display &,Input event){
+    },{},[&](const nova::Display &,Input event){
         if (event.action==Action::KeyDown && event.code==Qt::Key_Space) ++controls;
     }),client,wrong;
     QObject::connect(&client,&Link::controlRevoked,&client,[&]{revoked=true;client.input(0,{Action::KeyDown,0,0,Qt::Key_Space});});
@@ -822,11 +822,11 @@ void internetTest(bool forceRelay,bool motion=false) {
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     QSslSocket::setActiveBackend("openssl");
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     av_log_set_level(AV_LOG_ERROR);
 #endif
     try {
-#if defined(Q_OS_LINUX) && !defined(FLUX_X11_ONLY)
+#if defined(Q_OS_LINUX) && !defined(NOVA_X11_ONLY)
         QImage portrait(90,160,QImage::Format_RGBA8888);
         portrait.fill(Qt::green);
         auto canvas=fitPortalFrame(portrait,{320,160});

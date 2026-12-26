@@ -9,7 +9,7 @@
 #include <windows.h>
 #endif
 
-namespace flux {
+namespace nova {
 PointerLock::PointerLock(QWidget *widget):QObject(widget),area(widget) {}
 PointerLock::~PointerLock() {release();}
 QPoint PointerLock::middle() const {return area->mapToGlobal(area->rect().center());}

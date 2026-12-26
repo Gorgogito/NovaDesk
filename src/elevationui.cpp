@@ -19,7 +19,7 @@
 // What the host shows of administrator access: the question for the person
 // there, and a notice in front of everything while it is on. The viewer's side
 // is in elevationmenu.cpp. See elevation.h.
-namespace flux {
+namespace nova {
 namespace {
 namespace W=ElevationWire;
 // Nobody should overlook it. Closing it ends administrator access.
@@ -70,7 +70,7 @@ QString Home::viewerName(bool start) const {
     name=name.simplified().left(60);
     return !name.isEmpty()?name:start?tr("The viewer"):tr("the viewer");
 }
-// With keyboard and mouse control, from a FluxDesk without administrator
+// With keyboard and mouse control, from a NovaDesk without administrator
 // rights. Everyone's input would go through the helper, so it ends when
 // another viewer joins, or a browser guest gains control (see ElevationBar).
 void Home::offerElevation(const Config &cfg) {
@@ -142,7 +142,7 @@ void Home::watchElevation() {
         dismiss(elevationNotice,l);
         alert->setText(answer==W::Declined?tr("Administrator access was not allowed."):
             answer==W::Cancelled?tr("The Windows prompt was cancelled. Administrator access is off."):
-            answer==W::Failed?tr("Administrator access could not start. Keep FluxScreen.exe beside FluxDesk."):
+            answer==W::Failed?tr("Administrator access could not start. Keep NovaScreen.exe beside NovaDesk."):
             answer==W::Released?tr("%1 ended administrator access.").arg(viewerName(true)):
             answer==W::Lost?tr("Administrator access ended because its helper stopped."):
             tr("Administrator access has ended."));

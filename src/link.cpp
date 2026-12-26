@@ -18,7 +18,7 @@
 #include <openssl/x509.h>
 #include <algorithm>
 #include <mutex>
-namespace flux {
+namespace nova {
 extern "C" {
 Net *fx_open_v3(int host,const uint8_t *ticket,size_t size,int options,uintptr_t owner,
              int (*callback)(uintptr_t,quint32,const uint8_t *,size_t));
@@ -173,14 +173,14 @@ bool Invite::valid() const {
         && !address.isMulticast() && address!=QHostAddress::AnyIPv4 && port && pin.size()==16 && key.size()==16;
 }
 QString Invite::text() const {
-    if (!internet.isEmpty()) return (internet.size()==49?"flux://internet/":"flux://auto/")+QString::fromLatin1(internet.toBase64(encoding));
-    return QStringLiteral("flux://%1:%2/%3").arg(address.toString()).arg(port)
+    if (!internet.isEmpty()) return (internet.size()==49?"nova://internet/":"nova://auto/")+QString::fromLatin1(internet.toBase64(encoding));
+    return QStringLiteral("nova://%1:%2/%3").arg(address.toString()).arg(port)
         .arg(QString::fromLatin1((pin+key).toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals)));
 }
 Invite Invite::parse(const QString &text) {
     const auto valueText=text.trimmed();
-    const bool automatic=valueText.startsWith("flux://auto/");
-    if (automatic || valueText.startsWith("flux://internet/")) {
+    const bool automatic=valueText.startsWith("nova://auto/");
+    if (automatic || valueText.startsWith("nova://internet/")) {
         if (valueText.size()>110) return {};
         Invite result;
         result.internet=QByteArray::fromBase64(valueText.mid(automatic?12:16).toLatin1(),decoding);
@@ -189,7 +189,7 @@ Invite Invite::parse(const QString &text) {
         return result;
     }
     QUrl url(text.trimmed(),QUrl::StrictMode);
-    if (!url.isValid() || url.scheme()!="flux" || url.port()<=0 || !url.userInfo().isEmpty()
+    if (!url.isValid() || url.scheme()!="nova" || url.port()<=0 || !url.userInfo().isEmpty()
         || url.hasQuery() || url.hasFragment() || url.path().size()!=44) return {};
     auto value = QByteArray::fromBase64(url.path().mid(1).toLatin1(),
                     QByteArray::Base64UrlEncoding|QByteArray::AbortOnBase64DecodingErrors);
@@ -242,7 +242,7 @@ bool Link::identity() {
     X509_set_pubkey(x.get(),key.get());
     // A separate name: OpenSSL 4 returns the certificate's own one as const.
     std::unique_ptr<X509_NAME,decltype(&X509_NAME_free)> name(X509_NAME_new(),X509_NAME_free);
-    if (!name || !X509_NAME_add_entry_by_txt(name.get(),"CN",MBSTRING_ASC,reinterpret_cast<const unsigned char *>("FluxDesk"),-1,-1,0)
+    if (!name || !X509_NAME_add_entry_by_txt(name.get(),"CN",MBSTRING_ASC,reinterpret_cast<const unsigned char *>("NovaDesk"),-1,-1,0)
         || !X509_set_subject_name(x.get(),name.get()) || !X509_set_issuer_name(x.get(),name.get())) return false;
     if (!X509_sign(x.get(),key.get(),EVP_sha256()) || !PEM_write_bio_X509(c.get(),x.get())
         || !PEM_write_bio_PrivateKey(k.get(),key.get(),nullptr,nullptr,0,nullptr,nullptr)) return false;
@@ -275,7 +275,7 @@ void Link::joinWithOptions(const QString &text,RelayAccess relays) {
     if (phase!=Phase::Idle) return;
     cfg.relays=relays;
     invite = Invite::parse(text);
-    if (!invite.valid()) return stop(tr("Paste a complete FluxDesk invitation."));
+    if (!invite.valid()) return stop(tr("Paste a complete NovaDesk invitation."));
     if (!invite.internet.isEmpty()) return openInternet();
     if (!invite.address.isLoopback() && !onLocalNetwork(invite.address))
         return stop(tr("This local invitation requires the same network. Ask for an Automatic link to connect over the internet."));
@@ -315,7 +315,7 @@ Link::DoorRoute Link::doorRoute(const QByteArray &door,const QByteArray &routes,
 bool Link::directOnly() {
 #ifdef Q_OS_WIN
     static const bool required=[]{
-        QSettings policy("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\FluxDesk",QSettings::Registry64Format);
+        QSettings policy("HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\NovaDesk",QSettings::Registry64Format);
         if (!policy.contains("DirectOnly")) return false;
         bool valid=false;
         int value=policy.value("DirectOnly").toInt(&valid);
@@ -382,15 +382,15 @@ void Link::openInternet() {
     // never contact a server, even on a device with a private relay list.
     const bool local=directOnly() || cfg.relays==RelayAccess::Disabled || (!hosting && invite.localOnly());
     if (local && ((hosting && !cfg.automaticNetwork) || (!hosting && routes.size()==49) ||
-                  qgetenv("FLUXDESK_RELAY_ONLY")=="1")) {
+                  qgetenv("NOVADESK_RELAY_ONLY")=="1")) {
         if (!hosting && invite.localOnly())
             return stop(tr("This link only works on the same network. Join that network or ask for a new Automatic link."));
         if (directOnly()) return stop(tr("Your administrator only allows connections on the same network."));
         return stop(tr("Internet connections are off. Turn them on in Settings or join the same network."));
     }
-    const bool allowPublic=cfg.relays==RelayAccess::Automatic || qgetenv("FLUXDESK_PUBLIC_RELAYS")=="1";
+    const bool allowPublic=cfg.relays==RelayAccess::Automatic || qgetenv("NOVADESK_PUBLIC_RELAYS")=="1";
     const int options=int(cfg.automaticNetwork) | (local?4:allowPublic?2:0) | (hosting && cfg.guests>0?8:0);
-    const QString relayText=local?"off":allowPublic?"public or bundled":qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")?"configured":"none";
+    const QString relayText=local?"off":allowPublic?"public or bundled":qEnvironmentVariableIsSet("NOVADESK_RELAY_URL")?"configured":"none";
     qCInfo(lcSession).noquote()<<tag()<<(hosting?"prepares an internet invitation":"connects over the internet")
         <<QString("with %1 local route(s), relays %2.").arg((routes.size()-49)/6).arg(relayText);
     net=fx_open_v3(int(hosting),reinterpret_cast<const uint8_t *>(routes.constData()),size_t(routes.size()),options,
@@ -439,7 +439,7 @@ void Link::internetEvent(quint32 type,QByteArray data) {
         const bool unreachable=saved && !hosting && phase!=Phase::Live;
         // The person only learns that the computer can't be reached. The log keeps why.
         if (unreachable) qCWarning(lcNet).noquote()<<tag()<<"transport ended:"<<QString::fromUtf8(data);
-        return stop(unreachable ? tr("Can’t reach this computer. Make sure FluxDesk is open and you still have access.") : translated(QString::fromUtf8(data)));
+        return stop(unreachable ? tr("Can’t reach this computer. Make sure NovaDesk is open and you still have access.") : translated(QString::fromUtf8(data)));
     }
     if (type==8 && data.size()==8) {
         const auto guest=qFromBigEndian<quint64>(data.constData());
@@ -1174,7 +1174,7 @@ quint32 Link::abilities() const {
 #ifdef __APPLE__
     if (hosting && cfg.control && source==&capture) result|=HostPointer;
 #endif
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     if (!hosting) result|=HostPointer; // A phone has no pointer of its own to give this shape.
 #endif
     // Studio as H.265 4:4:4: a host with an encoder that may make it, and a
@@ -1182,7 +1182,7 @@ quint32 Link::abilities() const {
     if (cfg.mode==Mode::Studio && (hosting ? Encoder::supportsHevc444() : Decoder::supportsHevc444())) result|=StudioHevc;
     if (hosting) result&=~hostWithheld();
     if (hosting) {
-#if !(defined(_WIN32) || defined(__APPLE__)) || defined(FLUX_LITE)
+#if !(defined(_WIN32) || defined(__APPLE__)) || defined(NOVA_LITE)
         result&=~quint32(DeepColor);
 #endif
         if (cfg.mode!=Mode::Motion) result&=~quint32(DeepColor);
@@ -1454,7 +1454,7 @@ void Link::begin() {
 // The viewer draws the host's own pointer at the position of its mouse, so
 // the pointer itself never waits for the network.
 void Link::sendShape() {
-    const auto shape=flux::pointerShape(pointerKey);
+    const auto shape=nova::pointerShape(pointerKey);
     if (!shape.key || shape.key==pointerKey) return;
     pointerKey=shape.key;
     tellShape(shape);

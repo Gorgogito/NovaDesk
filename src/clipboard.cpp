@@ -10,7 +10,7 @@
 #include <QUrl>
 #include <QtEndian>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int limit=16384, maxRuns=512;
 class LocalDocument final : public QTextDocument {
@@ -19,7 +19,7 @@ class LocalDocument final : public QTextDocument {
 // One-use invitations and workspace keys never leave by themselves. A key is
 // copied alone. Code and logs may hold 43 such characters in a row too.
 bool invites(const QString &text) {
-    static const QRegularExpression secret(QStringLiteral("flux://|/watch#|^\\s*[A-Za-z0-9_-]{43}\\s*$"),
+    static const QRegularExpression secret(QStringLiteral("nova://|/watch#|^\\s*[A-Za-z0-9_-]{43}\\s*$"),
                                            QRegularExpression::CaseInsensitiveOption);
     return secret.match(text).hasMatch();
 }

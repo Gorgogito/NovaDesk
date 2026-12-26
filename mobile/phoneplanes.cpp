@@ -20,7 +20,7 @@
 #define GL_RG8 0x822B
 #endif
 
-namespace flux {
+namespace nova {
 QString PhonePainter::prepare() {
     initializeOpenGLFunctions();
     const auto *context=QOpenGLContext::currentContext();

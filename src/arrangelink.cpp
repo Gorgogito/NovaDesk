@@ -7,7 +7,7 @@
 // the system's settings or from the viewer, and clicks and captures have to
 // follow. The system can take tens of milliseconds to answer, so it is asked
 // on another thread and never holds up the transport.
-namespace flux {
+namespace nova {
 namespace {
 namespace W=HostWire;
 constexpr int lookEvery=500;

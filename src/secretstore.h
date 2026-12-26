@@ -7,7 +7,7 @@
 // user's settings on Windows. Linux and other systems keep an owner-only file
 // (mode 0600) under the app data folder. That file stops other accounts, not
 // programs that run as the same user.
-namespace flux::Secrets {
+namespace nova::Secrets {
 enum class State {Found,Missing,Failed};
 struct Item {
     State state=State::Missing;

@@ -55,10 +55,10 @@ def snapshot(db, now, days):
 
 def export(db, folder, now, days, keep):
     day = dt.datetime.fromtimestamp(now,dt.timezone.utc).date()
-    path = folder/("flux-report-"+day.isoformat()+".json")
+    path = folder/("nova-report-"+day.isoformat()+".json")
     atomic(path,snapshot(db,now,days))
     if keep:
-        for old in folder.glob("flux-report-????-??-??.json"):
+        for old in folder.glob("nova-report-????-??-??.json"):
             try:
                 stamp = dt.date.fromisoformat(old.stem[12:])
             except ValueError:
@@ -75,7 +75,7 @@ def deliver(request):
 
 
 def forward(db, folder, now, env, send=deliver):
-    url, secret = env.get("FLUX_WEBHOOK",""),env.get("FLUX_WEBHOOK_SECRET","")
+    url, secret = env.get("NOVA_WEBHOOK",""),env.get("NOVA_WEBHOOK_SECRET","")
     if not https(url) or len(secret)<32:
         raise ValueError("Set an HTTPS webhook and an independent 32+ character signing secret.")
     cursor = folder/("cursor-"+hashlib.sha256(url.encode()).hexdigest()[:16]+".json")
@@ -85,8 +85,8 @@ def forward(db, folder, now, env, send=deliver):
         return 0
     payload = json.dumps({"events":batch},separators=(",",":")).encode()
     signature = hmac.new(secret.encode(),str(now).encode()+b"."+payload,"sha256").hexdigest()
-    request = Request(url,payload,{"Content-Type":"application/json","X-Flux-Time":str(now),
-                                  "X-Flux-Signature":"sha256="+signature})
+    request = Request(url,payload,{"Content-Type":"application/json","X-Nova-Time":str(now),
+                                  "X-Nova-Signature":"sha256="+signature})
     send(request)
     atomic(cursor,batch[-1]["id"])
     return len(batch)

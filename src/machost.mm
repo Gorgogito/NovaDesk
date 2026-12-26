@@ -7,7 +7,7 @@
 
 // Display modes through CoreGraphics, and restart or shutdown through the
 // system's own login window, which lets programs save their work first.
-namespace flux {
+namespace nova {
 namespace {
 CGDirectDisplayID displayOf(const Display &d) {
     const auto id=macDisplay(d.id);
@@ -74,7 +74,7 @@ public:
         else qCWarning(lcCapture).noquote()<<"macOS did not change"<<wanted+": CGError"<<int(error);
         return ok;
     }
-    QVector<Display> displays() override {return flux::displays();}
+    QVector<Display> displays() override {return nova::displays();}
 };
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -99,7 +99,7 @@ public:
     int actions() override {return Restart|ShutDown;}
     void act(PowerAction action,std::function<void(QString)> done) override {
         if (action!=Restart && action!=ShutDown) return done("Safe mode is only available on Windows.");
-        if (!qApp) return done("FluxDesk is not ready.");
+        if (!qApp) return done("NovaDesk is not ready.");
         QMetaObject::invokeMethod(qApp,[action,done]{
             const auto error=tellSystem(action==Restart?AEEventID(kAERestart):AEEventID(kAEShutDown));
             // The login window asks this app to quit next, on this thread.
@@ -109,7 +109,7 @@ public:
             }
             qCWarning(lcAccess).noquote()<<"macOS did not accept the request to"<<powerName(action)<<"this Mac: AppleEvent error"<<error;
             done(error==errAEEventNotPermitted ?
-                 "macOS did not let FluxDesk "+powerName(action)+" this Mac. Allow it under Privacy & Security, Automation." :
+                 "macOS did not let NovaDesk "+powerName(action)+" this Mac. Allow it under Privacy & Security, Automation." :
                  QString("macOS did not %1 this Mac (error %2).").arg(powerName(action)).arg(error));
         },Qt::QueuedConnection);
     }
@@ -117,7 +117,7 @@ public:
 // What someone does under Displays in System Settings.
 class MacArranger final : public Arranger {
 public:
-    QVector<Display> displays() override {return flux::displays();}
+    QVector<Display> displays() override {return nova::displays();}
     bool place(const QVector<Display> &wanted) override {
         CGDisplayConfigRef config=nullptr;
         CGError error=CGBeginDisplayConfiguration(&config);

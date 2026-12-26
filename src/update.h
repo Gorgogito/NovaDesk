@@ -13,14 +13,14 @@ class QNetworkReply;
 class QProcess;
 // New versions from this project's GitHub releases. The app looks for one now
 // and then. Once someone chooses Update, everything up to the last step happens
-// while FluxDesk keeps working: the download, its checksum, unpacking, and a
-// trial start of the new version. Then the files change places and FluxDesk
+// while NovaDesk keeps working: the download, its checksum, unpacking, and a
+// trial start of the new version. Then the files change places and NovaDesk
 // restarts, as soon as nobody is connected or when the person says so.
 //
 // Settings, saved devices and keys are never in the program's folder, so an
 // update does not touch them. The old version stays until the new one has
 // started, and comes back by itself when that fails. See Handover.
-namespace flux {
+namespace nova {
 class Update final : public QObject {
     Q_OBJECT
 public:
@@ -55,7 +55,7 @@ public:
     };
     struct Source {
         QString api,web;     // Empty: this build has no updates.
-        static Source built(); // From FLUX_UPDATE_REPO. Empty in a branded build.
+        static Source built(); // From NOVA_UPDATE_REPO. Empty in a branded build.
     };
     explicit Update(QObject *parent=nullptr,Source source=Source::built(),Place place=Place::find());
     ~Update() override;

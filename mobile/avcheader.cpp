@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace flux {
+namespace nova {
 QList<AvcUnit> avcUnits(QByteArrayView stream) {
     QList<AvcUnit> units;
     qsizetype from=-1;

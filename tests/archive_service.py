@@ -28,8 +28,8 @@ class Archive(unittest.TestCase):
         self.addCleanup(store.cleanup)
         self.path = pathlib.Path(temp.name) / "archive.sqlite"
         self.store = pathlib.Path(store.name).resolve()
-        self.config = dict(FLUX_GROUP_PARENTS=GROUPS, FLUX_ARCHIVE_DIR=str(self.store), FLUX_ARCHIVE_DAYS="2",
-                           FLUX_ARCHIVE_QUOTA_GB="1")
+        self.config = dict(NOVA_GROUP_PARENTS=GROUPS, NOVA_ARCHIVE_DIR=str(self.store), NOVA_ARCHIVE_DAYS="2",
+                           NOVA_ARCHIVE_QUOTA_GB="1")
         self.ws = self.open(self.config)
         self.master = self.ws.initialize("Studio", "Owner")
         self.owner = self.login(self.master)
@@ -74,16 +74,16 @@ class Archive(unittest.TestCase):
 
     def test_settings(self):
         team = pathlib.Path(archive.__file__).resolve().parent
-        for bad in (dict(FLUX_ARCHIVE_DIR="relative/path"), dict(FLUX_ARCHIVE_DIR=str(self.store / "missing")),
-                    dict(FLUX_ARCHIVE_DIR=str(team)), dict(FLUX_ARCHIVE_DIR=str(team.parent)),
-                    dict(self.config, FLUX_ARCHIVE_DAYS="9999"), dict(self.config, FLUX_ARCHIVE_QUOTA_GB="0"),
-                    dict(self.config, FLUX_ARCHIVE_DAYS="-1")):
+        for bad in (dict(NOVA_ARCHIVE_DIR="relative/path"), dict(NOVA_ARCHIVE_DIR=str(self.store / "missing")),
+                    dict(NOVA_ARCHIVE_DIR=str(team)), dict(NOVA_ARCHIVE_DIR=str(team.parent)),
+                    dict(self.config, NOVA_ARCHIVE_DAYS="9999"), dict(self.config, NOVA_ARCHIVE_QUOTA_GB="0"),
+                    dict(self.config, NOVA_ARCHIVE_DAYS="-1")):
             self.assertRaises(Error, Workspace, ":memory:", config=bad)
         self.assertEqual(self.call(self.owner, "directory")["features"]["archive"]["collect"], False)
         self.assertTrue((self.store / "staging").is_dir())
         if os.name == "posix":
             self.assertEqual((self.store / "staging").stat().st_mode & 0o777, 0o700)
-        ws = Workspace(":memory:", config=dict(self.config, FLUX_ARCHIVE_COLLECT="1"))
+        ws = Workspace(":memory:", config=dict(self.config, NOVA_ARCHIVE_COLLECT="1"))
         self.addCleanup(ws.db.close)
         self.assertTrue(ws.archive.collect)
         plain = Workspace(":memory:", config={})
@@ -306,7 +306,7 @@ class Archive(unittest.TestCase):
     def test_collection_policy(self):
         self.assertRaises(Error, self.call, self.owner, "archive-collect", group="Audio", collect=True)
         self.ws.db.close()
-        self.ws = self.open(dict(self.config, FLUX_ARCHIVE_COLLECT="1"))
+        self.ws = self.open(dict(self.config, NOVA_ARCHIVE_COLLECT="1"))
         self.owner = self.login(self.master)
         mixer, editor = self.issue("Mixer", team="Mix"), self.issue("Editor", team="Edit")
         listener = self.issue("Listener", role="viewer", team="Audio")

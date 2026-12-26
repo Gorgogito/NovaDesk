@@ -52,7 +52,7 @@ class Base(unittest.TestCase):
         self.ws.itsm.transport = self.service
 
     def workspace(self, spec, **extra):
-        config = dict(FLUX_ITSM=json.dumps(spec), FLUX_ITSM_SECRET=self.secret, **extra)
+        config = dict(NOVA_ITSM=json.dumps(spec), NOVA_ITSM_SECRET=self.secret, **extra)
         ws = Workspace(self.db, lambda: self.now, config)
         self.addCleanup(ws.db.close)
         return ws
@@ -75,7 +75,7 @@ class Base(unittest.TestCase):
 
 
 class ServiceNow(Base):
-    spec = dict(kind="servicenow", url="https://acme.service-now.com", user="flux", secretEnv="FLUX_ITSM_SECRET",
+    spec = dict(kind="servicenow", url="https://acme.service-now.com", user="nova", secretEnv="NOVA_ITSM_SECRET",
                 group="Service Desk")
 
     def test_lifecycle(self):
@@ -87,13 +87,13 @@ class ServiceNow(Base):
         self.assertEqual(self.deliver(), [("create", None), ("comment", None), ("note", None), ("close", None)])
         create, comment, note, close = self.service.calls
         self.assertEqual((create["method"], create["url"]), ("POST", "https://acme.service-now.com/api/now/table/incident"))
-        self.assertEqual(create["headers"]["Authorization"], "Basic " + base64.b64encode(b"flux:itsm-secret-value").decode())
+        self.assertEqual(create["headers"]["Authorization"], "Basic " + base64.b64encode(b"nova:itsm-secret-value").decode())
         self.assertEqual({k: create["body"][k] for k in ("short_description", "urgency", "impact", "assignment_group")},
                          dict(short_description="Printer", urgency="1", impact="2", assignment_group="Service Desk"))
-        self.assertIn("FluxDesk request #1 from Bob", create["body"]["description"])
+        self.assertIn("NovaDesk request #1 from Bob", create["body"]["description"])
         self.assertEqual((comment["method"], comment["url"]), ("PATCH", f"https://acme.service-now.com/api/now/table/incident/{SYS_ID}"))
         self.assertEqual(comment["body"], {"work_notes": "Chris: Checking the queue"})
-        self.assertEqual(note["body"], {"work_notes": "Assigned to Chris in FluxDesk."})
+        self.assertEqual(note["body"], {"work_notes": "Assigned to Chris in NovaDesk."})
         self.assertEqual(close["body"]["state"], "6")
         self.assertEqual(self.link(rid)["key"], "INC0010001")
         self.assertEqual(self.link(rid)["closed"], 1)
@@ -189,16 +189,16 @@ class ServiceNow(Base):
         for spec, env in ((dict(self.spec, kind="otrs"), {}), (dict(self.spec, url="http://acme.example"), {}),
                           (dict(self.spec, url="https://acme.example/path"), {}),
                           (dict(self.spec, secretEnv="MISSING_SECRET"), {}),
-                          (dict(kind="jira", url="https://acme.atlassian.net", secretEnv="FLUX_ITSM_SECRET"), {}),
-                          (dict(kind="freshservice", url="https://acme.freshservice.com", secretEnv="FLUX_ITSM_SECRET"), {}),
-                          (dict(kind="webhook", url="https://hooks.example/x", secretEnv="FLUX_ITSM_SECRET"), {}),
+                          (dict(kind="jira", url="https://acme.atlassian.net", secretEnv="NOVA_ITSM_SECRET"), {}),
+                          (dict(kind="freshservice", url="https://acme.freshservice.com", secretEnv="NOVA_ITSM_SECRET"), {}),
+                          (dict(kind="webhook", url="https://hooks.example/x", secretEnv="NOVA_ITSM_SECRET"), {}),
                           (dict(self.spec, priorities={"Critical": "1/1"}), {})):
             self.assertRaises((Error, ValueError), Workspace, ":memory:",
-                              config=dict(FLUX_ITSM=json.dumps(spec), FLUX_ITSM_SECRET=self.secret, **env))
+                              config=dict(NOVA_ITSM=json.dumps(spec), NOVA_ITSM_SECRET=self.secret, **env))
 
 
 class Jira(Base):
-    spec = dict(kind="jira", url="https://acme.atlassian.net", user="bot@acme.example", secretEnv="FLUX_ITSM_SECRET",
+    spec = dict(kind="jira", url="https://acme.atlassian.net", user="bot@acme.example", secretEnv="NOVA_ITSM_SECRET",
                 project="HELP", issueType="Task", transition="31", poll=True, priorities={"Urgent": "Highest"})
 
     def test_create_comment_and_inbound_close(self):
@@ -240,7 +240,7 @@ class Jira(Base):
 
 
 class Zendesk(Base):
-    spec = dict(kind="zendesk", url="https://acme.zendesk.com", user="agent@acme.example", secretEnv="FLUX_ITSM_SECRET",
+    spec = dict(kind="zendesk", url="https://acme.zendesk.com", user="agent@acme.example", secretEnv="NOVA_ITSM_SECRET",
                 group="360001", public=True)
 
     def test_payloads(self):
@@ -254,14 +254,14 @@ class Zendesk(Base):
                          "Basic " + base64.b64encode(b"agent@acme.example/token:itsm-secret-value").decode())
         ticket = create["body"]["ticket"]
         self.assertEqual((ticket["priority"], ticket["group_id"], ticket["external_id"], ticket["comment"]["public"]),
-                         ("low", 360001, f"fluxdesk-{rid}", True))
+                         ("low", 360001, f"novadesk-{rid}", True))
         self.assertEqual(note["url"], "https://acme.zendesk.com/api/v2/tickets/35436.json")
-        self.assertEqual(note["body"]["ticket"]["comment"]["body"], "FluxDesk appointments cleared.")
+        self.assertEqual(note["body"]["ticket"]["comment"]["body"], "NovaDesk appointments cleared.")
         self.assertEqual(close["body"]["ticket"]["status"], "solved")
 
 
 class Freshservice(Base):
-    spec = dict(kind="freshservice", url="https://acme.freshservice.com", secretEnv="FLUX_ITSM_SECRET",
+    spec = dict(kind="freshservice", url="https://acme.freshservice.com", secretEnv="NOVA_ITSM_SECRET",
                 requester="helpdesk@acme.example")
 
     def test_payloads(self):
@@ -280,7 +280,7 @@ class Freshservice(Base):
 
 
 class Webhook(Base):
-    spec = dict(kind="webhook", url="https://hooks.example.org/fluxdesk", secretEnv="FLUX_ITSM_SECRET")
+    spec = dict(kind="webhook", url="https://hooks.example.org/novadesk", secretEnv="NOVA_ITSM_SECRET")
     secret = "w" * 40
 
     def test_signed_events(self):
@@ -289,9 +289,9 @@ class Webhook(Base):
         self.assertEqual(self.deliver(), [("create", None), ("comment", None)])
         first = self.service.calls[0]
         body = json.dumps(first["body"]).encode()
-        expected = hmac.new(self.secret.encode(), first["headers"]["X-Flux-Time"].encode() + b"." + body,
+        expected = hmac.new(self.secret.encode(), first["headers"]["X-Nova-Time"].encode() + b"." + body,
                             hashlib.sha256).hexdigest()
-        self.assertEqual(first["headers"]["X-Flux-Signature"], "sha256=" + expected)
+        self.assertEqual(first["headers"]["X-Nova-Signature"], "sha256=" + expected)
         self.assertEqual((first["body"]["event"], first["body"]["ticket"], first["body"]["workspace"]),
                          ("create", rid, "Studio"))
         self.assertEqual(self.service.calls[1]["body"]["data"]["text"], "Broken wheel")
@@ -383,7 +383,7 @@ class Psa(Base):
 
 class ConnectWise(Psa):
     spec = dict(kind="connectwise", url="https://api-na.myconnectwise.net", user="acme+Pk1Abc2Def3Ghi4J",
-                secretEnv="FLUX_ITSM_SECRET", clientId="0d5a1c2e-7b3f-4e8a-9c6d-1f2e3d4c5b6a", company="Acme",
+                secretEnv="NOVA_ITSM_SECRET", clientId="0d5a1c2e-7b3f-4e8a-9c6d-1f2e3d4c5b6a", company="Acme",
                 group="Help Desk", closeStatus=42, priorities={"High": 8}, poll=True)
     api = "/v4_6_release/apis/3.0/service/tickets"
 
@@ -399,11 +399,11 @@ class ConnectWise(Psa):
                          "Basic " + base64.b64encode(b"acme+Pk1Abc2Def3Ghi4J:itsm-secret-value").decode())
         self.assertEqual((headers["clientId"], headers["Content-Type"]), (self.spec["clientId"], "application/json"))
         self.assertEqual(self.sent(0), ("POST", self.api, {
-            "summary": "Printer", "initialDescription": f"FluxDesk request #{rid} from Bob. Priority: High.",
+            "summary": "Printer", "initialDescription": f"NovaDesk request #{rid} from Bob. Priority: High.",
             "company": {"identifier": "Acme"}, "board": {"name": "Help Desk"}, "priority": {"id": 8}}))
         self.assertEqual(self.sent(1), ("POST", self.api + "/4711/notes", {
             "text": "Chris: Checking the queue", "detailDescriptionFlag": False, "internalAnalysisFlag": True}))
-        self.assertEqual(self.sent(2)[2]["text"], "Assigned to Chris in FluxDesk.")
+        self.assertEqual(self.sent(2)[2]["text"], "Assigned to Chris in NovaDesk.")
         self.assertEqual(self.sent(3), ("PATCH", self.api + "/4711",
                                         [{"op": "replace", "path": "status", "value": {"id": 42}}]))
         self.assertEqual({k: self.link(rid)[k] for k in ("kind", "external", "key", "url", "closed")},
@@ -418,10 +418,10 @@ class ConnectWise(Psa):
         self.stub.answers = [(201, CW_TICKET), (201, CW_NOTE)]
         link = adapter.perform("create", dict(ticket=1, subject="Mail", priority="Low", author="Bob"), None)
         adapter.perform("close", dict(ticket=1), link)
-        self.assertEqual(self.sent(0)[2], {"summary": "Mail", "initialDescription": "FluxDesk request #1 from Bob. "
+        self.assertEqual(self.sent(0)[2], {"summary": "Mail", "initialDescription": "NovaDesk request #1 from Bob. "
                                            "Priority: Low.", "company": {"id": 250}, "board": {"id": 1}})
         self.assertEqual(self.sent(1), ("POST", self.api + "/4711/notes", {
-            "text": "Closed in FluxDesk.", "detailDescriptionFlag": True, "internalAnalysisFlag": False}))
+            "text": "Closed in NovaDesk.", "detailDescriptionFlag": True, "internalAnalysisFlag": False}))
 
     def test_resolved_there(self):
         rid = self.call(self.bob, "request", subject="Display")["id"]
@@ -482,8 +482,8 @@ class ConnectWise(Psa):
 
 
 class Autotask(Psa):
-    spec = dict(kind="autotask", url="https://webservices2.autotask.net", user="fluxapi@acme.example",
-                secretEnv="FLUX_ITSM_SECRET", integrationCode="FLUXDESKTRACKINGID", company="174", group="29683",
+    spec = dict(kind="autotask", url="https://webservices2.autotask.net", user="novaapi@acme.example",
+                secretEnv="NOVA_ITSM_SECRET", integrationCode="NOVADESKTRACKINGID", company="174", group="29683",
                 status=1, closeStatus=5, noteType=1, publish=2, poll=True,
                 priorities={"Urgent": 4, "High": 1, "Normal": 2, "Low": 3})
     api = "/ATServicesRest/V1.0/Tickets"
@@ -496,15 +496,15 @@ class Autotask(Psa):
         self.assertEqual(self.deliver(), [("create", None), ("comment", None), ("close", None)])
         headers = self.stub.calls[0]["headers"]
         self.assertEqual((headers["ApiIntegrationCode"], headers["UserName"], headers["Secret"], headers["Authorization"]),
-                         ("FLUXDESKTRACKINGID", "fluxapi@acme.example", self.secret, None))
+                         ("NOVADESKTRACKINGID", "novaapi@acme.example", self.secret, None))
         method, path, body = self.sent(0)
         due = calendar.timegm(time.strptime(body.pop("dueDateTime"), "%Y-%m-%dT%H:%M:%SZ"))
         self.assertLess(abs(due - time.time() - 86400), 120)
         self.assertEqual((method, path, body), ("POST", self.api, {
-            "companyID": 174, "title": "Printer", "description": f"FluxDesk request #{rid} from Bob. Priority: High.",
+            "companyID": 174, "title": "Printer", "description": f"NovaDesk request #{rid} from Bob. Priority: High.",
             "status": 1, "priority": 1, "queueID": 29683}))
         self.assertEqual(self.sent(1), ("POST", self.api + "/9021/Notes", {
-            "ticketID": 9021, "title": "FluxDesk", "description": "Chris: Checking the queue", "noteType": 1, "publish": 2}))
+            "ticketID": 9021, "title": "NovaDesk", "description": "Chris: Checking the queue", "noteType": 1, "publish": 2}))
         self.assertEqual(self.sent(2), ("PATCH", self.api, {"id": 9021, "status": 5}))
         self.assertEqual((self.link(rid)["key"], self.link(rid)["url"], self.link(rid)["closed"]), ("9021", "", 1))
         self.assertNotIn(self.secret, json.dumps([self.call(self.owner, "itsm-status"), self.call(self.owner, "audit")]))
@@ -534,7 +534,7 @@ class Autotask(Psa):
 
 class HaloPSA(Psa):
     spec = dict(kind="halopsa", url="https://acme.halopsa.com", user="6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
-                secretEnv="FLUX_ITSM_SECRET", tenant="acme", company="12", group="Service Desk", ticketType=3,
+                secretEnv="NOVA_ITSM_SECRET", tenant="acme", company="12", group="Service Desk", ticketType=3,
                 closeStatus=9, outcome="Private Note", poll=True, priorities={"Urgent": 1, "High": 2, "Normal": 3, "Low": 4})
     token = "/auth/token?tenant=acme"
 
@@ -551,7 +551,7 @@ class HaloPSA(Psa):
                                                             "client_id": [self.spec["user"]], "client_secret": [self.secret]})
         self.assertEqual({c["headers"]["Authorization"] for c in self.stub.calls[1:]}, {"Bearer halo-access-token-1"})
         self.assertEqual(self.sent(1), ("POST", "/api/Tickets", [{
-            "summary": "Printer", "details": f"FluxDesk request #{rid} from Bob. Priority: High.", "client_id": 12,
+            "summary": "Printer", "details": f"NovaDesk request #{rid} from Bob. Priority: High.", "client_id": 12,
             "team": "Service Desk", "tickettype_id": 3, "priority_id": 2}]))
         self.assertEqual(self.sent(2), ("POST", "/api/Actions", [{
             "ticket_id": 1234, "note": "Chris: Checking the queue", "hiddenfromuser": True, "outcome": "Private Note"}]))
@@ -569,7 +569,7 @@ class HaloPSA(Psa):
         link = adapter.perform("create", dict(ticket=1, subject="Mail", priority="Low", author="Bob"), None)
         adapter.perform("comment", dict(ticket=1, author="Bob", text="Thanks"), link)
         self.assertEqual((self.stub.calls[0]["path"], self.stub.hosts[0]), ("/auth/token", "auth.example.net"))
-        self.assertEqual(self.sent(1)[2], [{"summary": "Mail", "details": "FluxDesk request #1 from Bob. Priority: Low.",
+        self.assertEqual(self.sent(1)[2], [{"summary": "Mail", "details": "NovaDesk request #1 from Bob. Priority: Low.",
                                             "team_id": 7}])
         self.assertEqual(self.sent(2)[2], [{"ticket_id": 1234, "note": "Bob: Thanks", "hiddenfromuser": False}])
 
@@ -654,14 +654,14 @@ class HaloPSA(Psa):
 
 class PsaSettings(unittest.TestCase):
     def build(self, spec, secret="itsm-secret-value"):
-        ws = Workspace(":memory:", config=dict(FLUX_ITSM=json.dumps(spec), FLUX_ITSM_SECRET=secret))
+        ws = Workspace(":memory:", config=dict(NOVA_ITSM=json.dumps(spec), NOVA_ITSM_SECRET=secret))
         ws.db.close()
         return ws.itsm
 
     def test_configuration(self):
         cw, at, halo = ConnectWise.spec, Autotask.spec, HaloPSA.spec
         self.assertEqual([self.build(spec).origin for spec in (cw, at, halo, dict(halo, tenant=""))],
-                         ["https://api-na.myconnectwise.net#acme", "https://webservices2.autotask.net#fluxapi@acme.example",
+                         ["https://api-na.myconnectwise.net#acme", "https://webservices2.autotask.net#novaapi@acme.example",
                           "https://acme.halopsa.com#acme", "https://acme.halopsa.com"])
 
         def without(spec, key):

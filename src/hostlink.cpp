@@ -9,7 +9,7 @@
 // abilities first, so earlier versions never see a Machine message. Each
 // request waits for the person at the host unless the device was allowed in
 // advance, and nobody answering means no.
-namespace flux {
+namespace nova {
 namespace {
 namespace W=HostWire;
 using Asking=HostControls::Asking;

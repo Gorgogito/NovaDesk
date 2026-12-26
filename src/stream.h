@@ -8,7 +8,7 @@
 #include <mutex>
 
 namespace weave { class HostScreen; }
-namespace flux {
+namespace nova {
 using CaptureFactory=decltype(&capture);
 // A connection as the sender's own thread sees it.
 struct Flow {
@@ -54,7 +54,7 @@ public:
     // H.265 4:4:4, and Weave 2 in the newer way, which has to be known at the start.
     void deepen(bool on,bool hevc444,bool finer);
 signals:
-    void packet(flux::Packet data,QString name);
+    void packet(nova::Packet data,QString name);
     void failure(QString reason);
 private:
     std::atomic_bool pointerDrawn{true};
@@ -90,7 +90,7 @@ public:
     bool push(Packet pkt);
     void stop();
 signals:
-    void picture(flux::Picture data);
+    void picture(nova::Picture data);
     void failure(QString reason);
 private:
     void run() override;

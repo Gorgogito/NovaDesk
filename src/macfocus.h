@@ -4,7 +4,7 @@
 #include <QHash>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // One keyboard layout of a Mac: what a key makes, and which key makes it.
 struct MacLayout {
     QByteArray data;

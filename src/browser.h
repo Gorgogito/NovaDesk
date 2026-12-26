@@ -11,7 +11,7 @@ class QCheckBox;
 class QComboBox;
 class QPushButton;
 class QLabel;
-namespace flux {
+namespace nova {
 class SoundEncoder;
 // Besides the picture of one display, the host can let a browser guest use
 // the pointer and keyboard, hear this computer and exchange files. Each grant

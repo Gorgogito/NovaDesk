@@ -31,7 +31,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
-namespace flux {
+namespace nova {
 namespace {
 using State=Update::State;
 constexpr char returnKey[]="updateReturn"; // The saved computer to connect to again, and since when.

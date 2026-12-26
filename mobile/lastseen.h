@@ -9,7 +9,7 @@
 // device last used it, its system, and how its screen looked then. The picture
 // is a third as wide as a common screen, too small to read ordinary text. It
 // stays in the private storage of the app.
-namespace flux::LastSeen {
+namespace nova::LastSeen {
 struct Entry {
     QDateTime used;
     QString system;

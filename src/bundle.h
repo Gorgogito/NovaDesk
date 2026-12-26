@@ -10,7 +10,7 @@
 #include <QVector>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // Files and folders as one stream of bytes. It is read from the disk on one
 // side while the other writes it, so neither holds more than a block of it.
 //

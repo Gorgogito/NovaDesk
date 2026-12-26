@@ -7,7 +7,7 @@
 class QLocalServer;
 class QTimer;
 
-namespace flux {
+namespace nova {
 // The process that the Windows service keeps on this computer's screen. It has
 // no window. It answers allowed devices, also at the sign-in screen, and
 // follows Windows to whichever desktop people would see here.

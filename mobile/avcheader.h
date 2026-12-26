@@ -3,7 +3,7 @@
 #include <QByteArrayView>
 #include <QList>
 
-namespace flux {
+namespace nova {
 // One NAL unit of an H.264 stream, without its start code.
 struct AvcUnit {
     QByteArrayView data;
@@ -13,7 +13,7 @@ struct AvcUnit {
 QList<AvcUnit> avcUnits(QByteArrayView stream);
 // What a phone needs to know from the header of a stream, and the header
 // again for a decoder that shows each picture at once. Decoders in phones keep
-// pictures back in case a later one belongs before them. FluxDesk's hosts never
+// pictures back in case a later one belongs before them. NovaDesk's hosts never
 // send such pictures, but few of their encoders say so.
 struct AvcHeader {
     bool valid=false;

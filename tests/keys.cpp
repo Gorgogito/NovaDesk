@@ -28,7 +28,7 @@
 #undef None
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const std::string &why) {if (!ok) throw std::runtime_error(why);}
 constexpr int Ctrl=Qt::Key_Control,Meta=Qt::Key_Meta,Alt=Qt::Key_Alt,Shift=Qt::Key_Shift,AltGr=Qt::Key_AltGr;
@@ -45,7 +45,7 @@ struct Computer {
     std::shared_ptr<SharedInput> input;
     Link::InputSink person;
     KeyboardKind kind;
-    flux::Display screen{"one","One",{0,0,100,100},{100,100}};
+    nova::Display screen{"one","One",{0,0,100,100},{100,100}};
     Computer(Host h,KeyboardKind k):host(h),kind(k) {
         KeyMapper::Surroundings around;
         around.host=h;
@@ -57,7 +57,7 @@ struct Computer {
             for (int i=0;i<plain.size();++i) if (plain[i].unicode()==code || large[i].unicode()==code) return (shift?large:plain)[i].unicode();
             return char32_t(0);
         };
-        input=std::make_shared<SharedInput>([this](const flux::Display &,Input e){take(e);},around);
+        input=std::make_shared<SharedInput>([this](const nova::Display &,Input e){take(e);},around);
         person=input->participant();
     }
     QString name(int code) const {
@@ -392,7 +392,7 @@ void desktop() {
     XSetInputFocus(x,pad.winId(),RevertToParent,CurrentTime);XFlush(x);
     auto input=std::make_shared<SharedInput>();
     auto person=input->participant();
-    const flux::Display screen{"x","X",{0,0,400,300},{400,300}};
+    const nova::Display screen{"x","X",{0,0,400,300},{400,300}};
     const auto type=[&](const QString &text,KeyboardKind kind=KeyboardKind::PC){
         pad.text.clear();
         for (const auto c:text.toUcs4()) {
@@ -486,7 +486,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("KeysTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("KeysTest");
     try {
         viewer();
 #ifdef __APPLE__

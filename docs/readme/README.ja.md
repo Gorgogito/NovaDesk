@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -12,23 +12,19 @@
 <p align="center">12桁のコードで、別のコンピューターの画面を見て操作できます。エンドツーエンドで暗号化され、アカウントは不要です。</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="ダウンロード: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="ダウンロード: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="ダウンロード: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="ウェブサイト: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="ダウンロード: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="ダウンロード: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="ダウンロード: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="ウェブサイト: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>ウェブサイト</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">機能</a> ·
-  <a href="https://fluxdeskk.github.io/security/">セキュリティ</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">速度</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">比較</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">ドキュメント</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDeskの使用例：12桁のコードで接続し、接続を許可して、相手のコンピューターで作業し、仮想画面を追加。続いてSSH、ファイル転送、AIエージェント"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>ウェブサイト</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">機能</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">セキュリティ</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">速度</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">比較</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">ドキュメント</a>
 </p>
 
 <div align="center">
@@ -63,7 +59,7 @@
 
 ## 2台のコンピューターを接続する
 
-1. 両方のコンピューターでFluxDeskを開きます。
+1. 両方のコンピューターでNovaDeskを開きます。
 2. 接続される側のコンピューターで、**コードを表示** を選びます。
 3. もう一方のコンピューターでそのコードを入力し、**接続** を選びます。
 4. 両方に同じ数字が表示されていることを確認してから、**許可** を選びます。
@@ -78,7 +74,7 @@
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[画面と操作](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[画面と操作](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 くっきりした文字、少ない遅延、複数のモニター、[仮想画面](../../guides/desktop.md#add-a-virtual-screen)。見るだけの相手は自分で決められます。
 
 </td>
@@ -86,7 +82,7 @@
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[ファイル、クリップボード、サウンド](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[ファイル、クリップボード、サウンド](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 ファイルをドラッグで移し、こちらでコピーしてあちらで貼り付け、相手のコンピューターの音を聞き、会話やチャットができます。
 
 </td>
@@ -96,7 +92,7 @@
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[いつでもアクセス](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[いつでもアクセス](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 再起動した後も自分のコンピューターに接続できます。Windowsでは[誰もサインインしていない状態](../../guides/desktop.md#access-before-sign-in)でも接続できます。
 
 </td>
@@ -104,7 +100,7 @@
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [ターミナル、ファイル、トンネル](../../guides/desktop.md#ssh-terminals-files-and-tunnels)を利用できます。保存したコンピューターには、ポートを開放せずに接続できます。
 
 </td>
@@ -114,7 +110,7 @@
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[プリンター、USB、ゲーム](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[プリンター、USB、ゲーム](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 手元のプリンターで印刷し、USBデバイスを貸し出し、Windowsホストではゲームパッド、ペン、HDRも使えます。
 
 </td>
@@ -122,8 +118,8 @@
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[AIエージェント](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/desktop.md#let-ai-agents-operate-fluxdesk)できます。オンにするまではオフです。
+**[AIエージェント](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Claude Code、Codex、CursorがMCPを通じて[NovaDeskを操作](../../guides/desktop.md#let-ai-agents-operate-novadesk)できます。オンにするまではオフです。
 
 </td>
 </tr>
@@ -132,7 +128,7 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 メンバー、ポリシー、監査ログを備えた独自の[ワークスペースサーバー](../../guides/teams.md)を運用できます。
 
 </td>
@@ -155,14 +151,14 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 
 ## ガイド（英語）
 
-- インストール [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [はじめての接続を順番に説明](https://fluxdeskk.github.io/docs/getting-started/)
-- [誰もいないときに自分のコンピューターに接続](https://fluxdeskk.github.io/docs/unattended-access/)
-- [ポート開放なしで接続](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [遅い回線での作業](https://fluxdeskk.github.io/docs/slow-connection/)
-- [TeamViewer、AnyDesk、Parsec、RustDeskとの比較](https://fluxdeskk.github.io/compare/)
-- [自分のサーバーを運用](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [問題の解決](https://fluxdeskk.github.io/docs/troubleshooting/)
+- インストール [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [はじめての接続を順番に説明](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [誰もいないときに自分のコンピューターに接続](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [ポート開放なしで接続](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [遅い回線での作業](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [TeamViewer、AnyDesk、Parsec、RustDeskとの比較](https://github.com/Gorgogito/NovaDesk)
+- [自分のサーバーを運用](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [問題の解決](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [デスクトップガイド](../../guides/desktop.md) · [Teamsガイド](../../guides/teams.md)
 
 ## 1.0.1の状況
@@ -171,9 +167,9 @@ Claude Code、Codex、CursorがMCPを通じて[FluxDeskを操作](../../guides/d
 
 ## ライセンス
 
-[GNU AGPL 3.0](../../LICENSE) と[追加条項](../../NOTICE)が適用されます。仕事でも自由に使えます。改変版を配布する場合やサービスとして提供する場合は、ソースを公開し、FluxDeskのクレジットを表示してください。[名称とロゴ](../../TRADEMARKS.md)の権利は留保されています。翻訳を含め、[コントリビューション](../../CONTRIBUTING.md)を歓迎します。
+[GNU AGPL 3.0](../../LICENSE) と[追加条項](../../NOTICE)が適用されます。仕事でも自由に使えます。改変版を配布する場合やサービスとして提供する場合は、ソースを公開し、NovaDeskのクレジットを表示してください。[名称とロゴ](../../TRADEMARKS.md)の権利は留保されています。翻訳を含め、[コントリビューション](../../CONTRIBUTING.md)を歓迎します。
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

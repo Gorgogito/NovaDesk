@@ -19,11 +19,11 @@ def release(tag, draft=False, **files):
 
 class Downloads(unittest.TestCase):
     def test_packages(self):
-        for name, expected in {"FluxDesk-win64.zip":"Windows","FluxDesk-Lite-win-arm64.zip":"Windows","FluxDesk-1.0.0-win64-unsigned.msix":"Windows",
-                               "FluxDesk-1.0.0-mac-arm64-local.zip":"macOS","FluxDesk-1.0.0-lite-linux-x86_64.tar.gz":"Linux",
-                               "FluxDesk-1.0.0-linux-aarch64.flatpak":"Linux","FluxDesk-team-server-1.0.0.zip":"Teams server",
-                               "FluxDesk-source-1.0.0.zip":None,"SHA256SUMS.txt":None,"win64-release.json":None,
-                               "FluxDesk-1.0.0-mac-arm64-local.zip.sha256":None}.items():
+        for name, expected in {"NovaDesk-win64.zip":"Windows","NovaDesk-Lite-win-arm64.zip":"Windows","NovaDesk-1.0.0-win64-unsigned.msix":"Windows",
+                               "NovaDesk-1.0.0-mac-arm64-local.zip":"macOS","NovaDesk-1.0.0-lite-linux-x86_64.tar.gz":"Linux",
+                               "NovaDesk-1.0.0-linux-aarch64.flatpak":"Linux","NovaDesk-team-server-1.0.0.zip":"Teams server",
+                               "NovaDesk-source-1.0.0.zip":None,"SHA256SUMS.txt":None,"win64-release.json":None,
+                               "NovaDesk-1.0.0-mac-arm64-local.zip.sha256":None}.items():
             self.assertEqual(downloads.system(name),expected,name)
 
     def test_pages(self):
@@ -40,7 +40,7 @@ class Downloads(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/"downloads.csv"
             for date, count in (("2026-12-22",3),("2026-12-23",5),("2026-12-23",6)):
-                found = [release("v1",**{"FluxDesk-win64.zip":count,"SHA256SUMS.txt":9}),release("v2",draft=True,**{"FluxDesk-win64.zip":1})]
+                found = [release("v1",**{"NovaDesk-win64.zip":count,"SHA256SUMS.txt":9}),release("v2",draft=True,**{"NovaDesk-win64.zip":1})]
                 downloads.record(path,downloads.rows(found,date))
             with path.open(encoding="utf-8",newline="") as file:
                 rows = list(csv.DictReader(file))

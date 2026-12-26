@@ -3,7 +3,7 @@ Copyright FreeRDP contributors
 https://github.com/FreeRDP/FreeRDP/releases/tag/3.35.0
 freerdp-3.35.0.tar.gz SHA-256 573106e98d0a5cc74d7321ac0966bc0a73a5e02f2c0acca72a2de30fbe39acb8
 
-Only builds configured with -DFLUX_FREERDP=ON contain FreeRDP. They link the
+Only builds configured with -DNOVA_FREERDP=ON contain FreeRDP. They link the
 unchanged shared libraries winpr3, freerdp3 and freerdp-client3. The release
 packages are built without it. WinPR includes a table of Windows time zone
 names generated from the Unicode CLDR file windowsZones.xml, which the Unicode

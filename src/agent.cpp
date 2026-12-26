@@ -10,13 +10,13 @@
 #include <QUuid>
 #include <QWinEventNotifier>
 #include <QtConcurrentRun>
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/log.h>
 }
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 // Every display that fits into one session. The main one comes first.
 QVector<Display> usable() {
@@ -46,7 +46,7 @@ Agent::Agent(void *leaveEvent):calling(new QTimer(this)),reload(new QTimer(this)
     // Access can end at any time. Windows tells us when the settings change.
     HKEY key=nullptr;
     changed=CreateEventW(nullptr,FALSE,FALSE,nullptr);
-    if (const auto opened=RegOpenKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,KEY_NOTIFY|KEY_WOW64_64KEY,&key);opened==ERROR_SUCCESS) watched=key;
+    if (const auto opened=RegOpenKeyExW(HKEY_LOCAL_MACHINE,novaservice::store,0,KEY_NOTIFY|KEY_WOW64_64KEY,&key);opened==ERROR_SUCCESS) watched=key;
     else qCWarning(lcAccess).noquote()<<"Could not watch the service's store, so changes to access apply after a visit:"<<Log::systemError(opened);
     reload->setSingleShot(true);reload->setInterval(300);
     connect(reload,&QTimer::timeout,this,&Agent::storeChanged);
@@ -93,7 +93,7 @@ void Agent::listen() {
         return QCoreApplication::quit();
     }
     settings=store->settings;
-    if (!store->relayUrl.isEmpty()) qputenv("FLUXDESK_RELAY_URL",store->relayUrl.toUtf8());
+    if (!store->relayUrl.isEmpty()) qputenv("NOVADESK_RELAY_URL",store->relayUrl.toUtf8());
     for (int index=0;index<2;++index) {
         if (listeners[index]) continue;
         const bool local=index==0;
@@ -210,7 +210,7 @@ void Agent::accept(QVector<Display> screens) {
     Config cfg;
     cfg.screens=std::move(screens);
     cfg.mode=settings.mode;cfg.fps=settings.fps;cfg.mbps=settings.mbps;cfg.resolution=settings.resolution;
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     if (cfg.mode<Mode::Exact) cfg.mode=Mode::Weave;
 #endif
     cfg.relays=visitor.local?RelayAccess::Disabled:settings.relays;
@@ -290,7 +290,7 @@ void Agent::callCompanion() {
     const auto name=QUuid::createUuid().toString(QUuid::Id128);
     door=new QLocalServer(this);
     door->setSocketOptions(QLocalServer::WorldAccessOption);
-    if (!door->listen("FluxDesk.Visit."+name)) return companionTrouble("Could not open the pipe for the companion window: "+door->errorString());
+    if (!door->listen("NovaDesk.Visit."+name)) return companionTrouble("Could not open the pipe for the companion window: "+door->errorString());
     asking=true;
     auto *work=new QFutureWatcher<QByteArray>(this);
     connect(work,&QFutureWatcherBase::finished,this,[this,work,l=link,at=door]{
@@ -364,13 +364,13 @@ int runAgent(int argc,char **argv) {
     SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOOPENFILEERRORBOX|SEM_NOGPFAULTERRORBOX);
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     QCoreApplication app(argc,argv);
-    QCoreApplication::setOrganizationName("FluxDesk");
-    QCoreApplication::setApplicationName("FluxDesk");
-    QCoreApplication::setApplicationVersion(FLUX_VERSION);
+    QCoreApplication::setOrganizationName("NovaDesk");
+    QCoreApplication::setApplicationName("NovaDesk");
+    QCoreApplication::setApplicationVersion(NOVA_VERSION);
     // Nobody sees this process. Its log is in the system's own profile, where
     // only administrators can look.
     Log::start(Log::Role::Agent);
-    auto event=OpenEventW(SYNCHRONIZE,FALSE,(L"Global\\FluxDesk.Leave."+app.arguments().value(2).toStdWString()).c_str());
+    auto event=OpenEventW(SYNCHRONIZE,FALSE,(L"Global\\NovaDesk.Leave."+app.arguments().value(2).toStdWString()).c_str());
     if (!event) {
         qCCritical(lcAccess).noquote()<<"The service's leave event is missing:"<<Log::systemError(GetLastError());
         return Log::finish(2);
@@ -382,7 +382,7 @@ int runAgent(int argc,char **argv) {
     }
     // A computer under management accepts only people signed in to its team.
     HKEY policy=nullptr;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Policies\\FluxDesk",0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&policy)==ERROR_SUCCESS) {
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Policies\\NovaDesk",0,KEY_QUERY_VALUE|KEY_WOW64_64KEY,&policy)==ERROR_SUCCESS) {
         const bool managed=RegQueryValueExW(policy,L"WorkspaceOrigin",nullptr,nullptr,nullptr,nullptr)==ERROR_SUCCESS;
         RegCloseKey(policy);
         if (managed) {
@@ -391,7 +391,7 @@ int runAgent(int argc,char **argv) {
         }
     }
     Log::environment();
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     av_log_set_level(AV_LOG_ERROR);
 #endif
     followInputDesktop([]{(void)QtConcurrent::run([]{

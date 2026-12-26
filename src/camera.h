@@ -12,7 +12,7 @@
 class QLabel;
 class QPushButton;
 
-namespace flux {
+namespace nova {
 class AnchorTracker;
 class CameraCanvas;
 // A mark that a helper places on the other person's camera video. The side

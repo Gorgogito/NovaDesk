@@ -16,7 +16,7 @@ class QPushButton;
 class QStackedWidget;
 class QUrl;
 
-namespace flux {
+namespace nova {
 class About;
 class CodeSearch;
 class ComputerCard;
@@ -38,7 +38,7 @@ public:
     void join(const QString &text);
     void connectTo(const Saved::Device &device);
 public slots:
-    // A flux:// link that the system opened with this app.
+    // A nova:// link that the system opened with this app.
     void open(const QUrl &url);
 protected:
     bool eventFilter(QObject *object,QEvent *event) override;

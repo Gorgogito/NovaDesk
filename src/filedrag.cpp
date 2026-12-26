@@ -14,7 +14,7 @@
 #include <QStandardPaths>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 // What the pointer carries, and where it goes when the button comes up.
 class Note final : public QWidget {

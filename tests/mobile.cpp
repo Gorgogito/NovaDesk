@@ -1,4 +1,4 @@
-// The phone app without a phone. Built with -DFLUX_MOBILE=ON on a Mac and run
+// The phone app without a phone. Built with -DNOVA_MOBILE=ON on a Mac and run
 // with the offscreen platform, each part by itself:
 //   --session  joins a host in this process: touches, keys, files, messages
 //              and the clipboard
@@ -61,7 +61,7 @@
 #include <atomic>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 template<class F> bool until(int ms,F done) {return QTest::qWaitFor(done,ms);}
@@ -127,7 +127,7 @@ void session() {
         host.toolConsumed();
     });
     Screen phone;
-    phone.join("flux://nothing");
+    phone.join("nova://nothing");
     if (phone.problem->text()!="Check the invitation" || !phone.problem->isVisible()) throw std::runtime_error(("a broken invitation gave: "+phone.problem->text()+" / "+phone.field->toPlainText()).toStdString());
     // The host approves, as the person there would after checking.
     QObject::connect(&host,&Link::pending,&host,&Link::approve);
@@ -263,7 +263,7 @@ void session() {
     // A file from the host lands in Downloads, and never over another one.
     QByteArray letter(300000,Qt::Uninitialized);
     for (int i=0;i<letter.size();++i) letter[i]=char(i*7+i/251);
-    QDir saved(downloads.path()+"/FluxDesk");
+    QDir saved(downloads.path()+"/NovaDesk");
     for (const QString name:{"letter.txt","letter (2).txt"}) {
         check(until(5000,[&]{return !files.busy();}) && files.offerBytes("letter.txt",letter),"the host could not offer a file");
         check(until(10000,[&]{return saved.exists(name);}),"a file did not arrive");
@@ -453,7 +453,7 @@ void home() {
     auto *paste=phone.window.findChild<QPushButton *>("pasteInvitation");
     QApplication::clipboard()->clear();paste->click();
     check(phone.problem->text()=="Nothing to paste","an empty clipboard was not explained");
-    QApplication::clipboard()->setText("flux://broken");paste->click();
+    QApplication::clipboard()->setText("nova://broken");paste->click();
     check(phone.problem->text()=="Check the invitation" && phone.go->isVisible() && !paste->isVisible(),"Paste did not connect by itself");
     phone.window.findChild<QPushButton *>("clearInvitation")->click();
     check(phone.field->toPlainText().isEmpty() && paste->isVisible() && !phone.problem->isVisible(),"Clear left something behind");
@@ -465,7 +465,7 @@ void home() {
     auto *open=other.window.findChild<QPushButton *>("connectLast");
     check(open && other.window.size()==QSize(800,360) && other.window.rect().contains(QRect(open->mapTo(&other.window,QPoint()),open->size())),"Connect is out of sight on a phone held sideways");
     other.window.findChild<QPushButton *>("more")->click();check(Sheet::shown(&other.window) && !other.pages->isEnabled(),"what is behind a sheet still answers");
-    other.window.open(QUrl("flux://broken"));
+    other.window.open(QUrl("nova://broken"));
     check(!Sheet::shown(&other.window) && other.pages->isEnabled() && other.problem->isVisible(),"a link opened behind a sheet");
 }
 
@@ -690,7 +690,7 @@ void shots(const QString &folder) {
     phone.window.resize(wide);keepHome("home-wide");phone.window.resize(tall);
     QTest::qWait(100);phone.window.findChild<QPushButton *>("more")->click();keepHome("sheet");back(&phone.window);QTest::qWait(300);
     phone.window.findChild<QAbstractButton *>("addComputer")->click();keep(&phone.window,"join");
-    phone.join("flux://nothing");keep(&phone.window,"join-error");
+    phone.join("nova://nothing");keep(&phone.window,"join-error");
     phone.window.findChild<QAbstractButton *>("openTeams")->click();keep(&phone.window,"teams");
     back(&phone.window);
     {
@@ -772,7 +772,7 @@ int rewrite(const QString &from,const QString &to) {
 // The digits that a computer shows lead to it, and a slip is noticed before anything is dialed.
 void codes() {
     styleApp();
-    qputenv("FLUXDESK_PUBLIC_RELAYS","0");
+    qputenv("NOVADESK_PUBLIC_RELAYS","0");
     Screen phone;
     auto *field=phone.field;
     const auto last=[&]{return phone.problem->text();};
@@ -836,7 +836,7 @@ void statistics() {
         const auto body=QJsonDocument::fromJson(got.first()).object();
         auto keys=body.keys();keys.sort();
         check(keys==QStringList{"edition","events","processor","system","systemVersion","version"},"a report has something else in it");
-        check(body["events"].toArray().contains("first_run") && body["edition"]=="Lite" && body["version"]==FLUX_VERSION,"a report is wrong");
+        check(body["events"].toArray().contains("first_run") && body["edition"]=="Lite" && body["version"]==NOVA_VERSION,"a report is wrong");
         share->click();check(!Stats::on(),"it cannot be turned off");
     }
     QSettings().remove("statistics");got.clear();
@@ -856,11 +856,11 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("MobileTest"+QString::number(app.applicationPid()));
+    app.setOrganizationName("NovaDesk");app.setApplicationName("MobileTest"+QString::number(app.applicationPid()));
     app.setQuitOnLastWindowClosed(false);
     int result=0;
     try {
-        if (words.contains("--shots")) {if (qEnvironmentVariableIsSet("FLUXDESK_LANGUAGE")) Language::start();styleApp();shots(words.last());}
+        if (words.contains("--shots")) {if (qEnvironmentVariableIsSet("NOVADESK_LANGUAGE")) Language::start();styleApp();shots(words.last());}
         else if (words.contains("--video")) video();
         else if (app.platformName()!="offscreen") return 2;
         else if (words.contains("--home")) home();

@@ -13,7 +13,7 @@
 
 // H.264 through MediaCodec. The pictures come back as bytes, because the
 // session also needs them for screenshots and the zoomed view.
-namespace flux {
+namespace nova {
 namespace {
 constexpr auto avc="video/avc";
 using Clock=std::chrono::steady_clock;

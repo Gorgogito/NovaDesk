@@ -23,12 +23,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace flux {
+namespace nova {
 // macstream.mm: CGDisplayStream, for a login window where ScreenCaptureKit is not available.
 std::unique_ptr<Capture> displayStream(const Display &d,int fps);
 }
 
-namespace flux::LoginWindow {
+namespace nova::LoginWindow {
 namespace {
 constexpr int format=1;
 constexpr qint64 maxStore=256*1024,maxList=64*1024;
@@ -39,7 +39,7 @@ QString hex(const QByteArray &key) {return QString::fromLatin1(key.toHex());}
 QString ownerTag() {
     const auto key=Saved::seed(Saved::Identity::GrantIntegrity);
     return key.isEmpty()?QString():
-        hex(QMessageAuthenticationCode::hash("FluxDesk unattended access",key,QCryptographicHash::Sha256));
+        hex(QMessageAuthenticationCode::hash("NovaDesk unattended access",key,QCryptographicHash::Sha256));
 }
 QJsonObject deviceJson(const Saved::Device &d) {
     return {{"key",hex(d.key)},{"name",d.name.left(64)},{"flags",int(flags(d))},
@@ -248,7 +248,7 @@ QVector<Display> usable() {
 }
 
 QString label() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return QString::fromUtf8(brand::id)+"Lite";
 #else
     return QString::fromUtf8(brand::id);
@@ -268,8 +268,8 @@ QByteArray request(const Unattended::Settings &s,const QList<Saved::Device> &all
     if (Saved::seed(Saved::Identity::GrantIntegrity,true).isEmpty()) return {};
     QJsonArray devices;
     for (const auto &d:allowed) if (d.key.size()==32) devices.append(deviceJson(d));
-    const auto relay=qEnvironmentVariable("FLUXDESK_RELAY_URL").left(500);
-    QJsonObject o{{"format",format},{"version",QString(FLUX_VERSION)},{"owner",ownerTag()},
+    const auto relay=qEnvironmentVariable("NOVADESK_RELAY_URL").left(500);
+    QJsonObject o{{"format",format},{"version",QString(NOVA_VERSION)},{"owner",ownerTag()},
         {"local",QString::fromLatin1(Saved::seed(Saved::Identity::LocalHost).toBase64())},
         {"internet",QString::fromLatin1(Saved::seed(Saved::Identity::InternetHost).toBase64())},
         {"settings",QJsonObject{{"mode",int(s.mode)},{"fps",s.fps},{"mbps",s.mbps},{"resolution",s.resolution},{"relays",int(s.relays)}}},
@@ -380,7 +380,7 @@ Status status() {
     if (!now.installed || !data) return now;
     const auto o=QJsonDocument::fromJson(*data).object();
     now.ours=!o.value("owner").toString().isEmpty() && o.value("owner").toString()==ownerTag();
-    now.current=o.value("version").toString()==QLatin1String(FLUX_VERSION);
+    now.current=o.value("version").toString()==QLatin1String(NOVA_VERSION);
     for (const auto &key:o.value("devices").toArray()) {
         QByteArray k;
         if (hexKey(key,k)) now.devices.append(k);
@@ -477,7 +477,7 @@ void Agent::listen() {
             qCWarning(lcAccess).noquote()<<"No device is served at the login window, because the list of allowed devices can't be read:"<<unreadable;
         else qCInfo(lcAccess)<<"No device set up for the login window is still allowed by its owner.";
     }
-    if (!store->relayUrl.isEmpty()) qputenv("FLUXDESK_RELAY_URL",store->relayUrl.toUtf8());
+    if (!store->relayUrl.isEmpty()) qputenv("NOVADESK_RELAY_URL",store->relayUrl.toUtf8());
     for (int index=0;index<2;++index) {
         if (listeners[index]) continue;
         const bool local=index==0;
@@ -524,7 +524,7 @@ void Agent::listen() {
             begin(l,*device);
             const auto &s=now->settings;
             cfg.mode=s.mode;cfg.fps=s.fps;cfg.mbps=s.mbps;cfg.resolution=s.resolution;
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
             if (cfg.mode<Mode::Exact) cfg.mode=Mode::Weave;
 #endif
             cfg.relays=device->local?RelayAccess::Disabled:s.relays;
@@ -615,7 +615,7 @@ int agentMain(int argc,char **argv) {
     QCoreApplication app(argc,argv);
     QCoreApplication::setOrganizationName(QString::fromUtf8(brand::organization));
     QCoreApplication::setApplicationName(QString::fromUtf8(brand::name)+" login window");
-    QCoreApplication::setApplicationVersion(FLUX_VERSION);
+    QCoreApplication::setApplicationVersion(NOVA_VERSION);
     // launchd keeps what goes to stderr in /Library/Logs. See agentPlist().
     Log::start(Log::Role::LoginWindow);
     if (geteuid()!=0) {qCCritical(lcAccess)<<"Only macOS starts this, as root, at the login window.";return Log::finish(2);}
@@ -637,7 +637,7 @@ int agentMain(int argc,char **argv) {
     sigaction(SIGTERM,&action,nullptr);sigaction(SIGINT,&action,nullptr);
     // ScreenCaptureKit first, the older display stream where it is unavailable.
     auto source=[](const Display &d,int fps,Sound)->std::unique_ptr<Capture> {
-        try {return flux::capture(d,fps,{});}
+        try {return nova::capture(d,fps,{});}
         catch (const std::exception &e) {
             qCWarning(lcCapture).noquote()<<"ScreenCaptureKit could not capture"<<d.name+":"<<QString::fromUtf8(e.what())<<"Trying CGDisplayStream.";
             if (auto stream=displayStream(d,fps)) return stream;
@@ -673,7 +673,7 @@ int setupMain(int argc,char **argv) {
     const auto *person=getpwuid(st.st_uid);
     if (!person || !person->pw_dir) return fail("Unknown person.");
     store->uid=st.st_uid;store->home=QDir::cleanPath(QString::fromLocal8Bit(person->pw_dir));
-    if (store->devices.isEmpty()) return fail("No allowed devices. Allow a device in FluxDesk first.");
+    if (store->devices.isEmpty()) return fail("No allowed devices. Allow a device in NovaDesk first.");
     const auto bundle=ownBundle();
     if (bundle.isEmpty()) return fail("Run the program inside its app bundle.");
     if (!selfContained(bundle,QCoreApplication::applicationFilePath(),&why)) return fail(why);
@@ -714,7 +714,7 @@ int removeMain(int argc,char **argv) {
 int requestMain(int argc,char **argv) {
     QCoreApplication app(argc,argv);
     QCoreApplication::setOrganizationName(QString::fromUtf8(brand::organization));
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     QCoreApplication::setApplicationName(QString::fromUtf8(brand::name)+" Lite");
 #else
     QCoreApplication::setApplicationName(QString::fromUtf8(brand::name));

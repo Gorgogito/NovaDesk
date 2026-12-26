@@ -42,7 +42,7 @@
 #include <windows.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr qint64 mib=1024*1024;
 constexpr int outputLimit=65536;
@@ -54,7 +54,7 @@ const QList<std::pair<QString,QString>> localSettings{{"allowInternet","publicRe
 const QStringList grants{"savedAccess","fileSharing","clipboardSync","personal"};
 // This process put the profile's relays into its own environment at startup.
 bool relaysStarted=false;
-// One HTTPS origin, the only form FLUXDESK_RELAY_URL and the transport accept. Empty if invalid.
+// One HTTPS origin, the only form NOVADESK_RELAY_URL and the transport accept. Empty if invalid.
 QString relayOrigin(const QJsonValue &value) {
     const auto text=value.toString();
     QUrl url(text,QUrl::StrictMode);
@@ -254,7 +254,7 @@ $lock=Try-Get{(Get-ItemProperty 'HKCU:\Control Panel\Desktop').ScreenSaverIsSecu
 if($null -ne $lock){$r.screenLock=([string]$lock -eq '1')}
 $r|ConvertTo-Json -Depth 4 -Compress
 )";
-// From Windows, not %SystemRoot%, which whoever starts FluxDesk chooses. Empty, so nothing runs, when it cannot tell.
+// From Windows, not %SystemRoot%, which whoever starts NovaDesk chooses. Empty, so nothing runs, when it cannot tell.
 QString system32(const QString &file) {
     wchar_t folder[MAX_PATH]{};
     const auto size=GetSystemDirectoryW(folder,MAX_PATH);
@@ -617,8 +617,8 @@ QJsonObject Managed::accept(const QJsonObject &settings,QStringList &errors) {
             valid=value.isArray() && list.size()<=8 && !list.contains(QString()) && list.removeDuplicates()==0;
             use=QJsonArray::fromStringList(list);
         } else known=false;
-        if (!known) errors<<key+" is not supported by this version of FluxDesk.";
-        else if (!valid) errors<<key+" has a value this version of FluxDesk cannot use.";
+        if (!known) errors<<key+" is not supported by this version of NovaDesk.";
+        else if (!valid) errors<<key+" has a value this version of NovaDesk cannot use.";
         else result[key]=use;
     }
     return result;
@@ -661,10 +661,10 @@ QString Managed::requiredOrigin() {
 }
 void Managed::startRelays() {
     // A relay list of the computer itself always wins.
-    if (qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL")) return;
+    if (qEnvironmentVariableIsSet("NOVADESK_RELAY_URL")) return;
     QStringList list;
     for (const auto &value:profile()["relays"].toArray()) if (const auto url=relayOrigin(value);!url.isEmpty()) list<<url;
-    if (!list.isEmpty()) relaysStarted=qputenv("FLUXDESK_RELAY_URL",list.join(',').toUtf8());
+    if (!list.isEmpty()) relaysStarted=qputenv("NOVADESK_RELAY_URL",list.join(',').toUtf8());
 }
 bool Managed::profileRelays() {return relaysStarted;}
 void Managed::forget() {
@@ -682,8 +682,8 @@ QString Managed::settingsSummary() const {
     const auto keys=lockedKeys();
     QStringList relays;
     for (const auto &value:profile()["relays"].toArray()) relays<<value.toString();
-    const bool restart=!relays.isEmpty() && (relaysStarted?qgetenv("FLUXDESK_RELAY_URL")!=relays.join(',').toUtf8():
-                                                          !qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL"));
+    const bool restart=!relays.isEmpty() && (relaysStarted?qgetenv("NOVADESK_RELAY_URL")!=relays.join(',').toUtf8():
+                                                          !qEnvironmentVariableIsSet("NOVADESK_RELAY_URL"));
     return "Managed settings: "+name+" · version "+prefs.value("managed/version").toString().left(12)
            +(keys.isEmpty()?QString():" · locked: "+keys.join(", "))+(restart?" · the new relays apply after a restart":"");
 }
@@ -714,7 +714,7 @@ void Managed::applySettings(Result done) {
         if (settings.contains("jobs")) prefs.setValue("managed/jobs",settings["jobs"].toString());
         else prefs.remove("managed/jobs");
         // What this device cannot follow is reported, so an administrator can fix it.
-        if (!settings["relays"].toArray().isEmpty() && qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") && !relaysStarted)
+        if (!settings["relays"].toArray().isEmpty() && qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") && !relaysStarted)
             errors<<"relays: the relay list set on this computer takes precedence.";
         const auto stored=QString::fromUtf8(QJsonDocument(settings).toJson(QJsonDocument::Compact));
         const auto origin=team->origin().toString();
@@ -908,7 +908,7 @@ void Managed::execute(const QJsonObject &item) {
         if (entry.isEmpty() || run.kind!="maintenance") return finish(run,"refused",{},"The job does not match the signed library.",0);
         package(entry,[this,run](Outcome result){finish(run,result);});
     });
-    if (!run.type.isEmpty()) return finish(run,"refused",{},"This version of FluxDesk cannot run "+clean(run.type,32)+" jobs.",0);
+    if (!run.type.isEmpty()) return finish(run,"refused",{},"This version of NovaDesk cannot run "+clean(run.type,32)+" jobs.",0);
     if (!run.job.startsWith("builtin:")) return library(run);
     if (run.kind!="diagnostic") return finish(run,"refused",{},"Built-in collectors only run diagnostics.",0);
     diagnose(run.job,[this,run](Outcome result){finish(run,result);});
@@ -1038,7 +1038,7 @@ void Managed::launch(const QJsonObject &entry,QByteArray payload,const QJsonObje
         for (const auto *dir:{"/bin/","/usr/bin/"}) if (shell.isEmpty() && QFileInfo(dir+interpreter).isExecutable()) shell=dir+interpreter;
 #endif
     if (shell.isEmpty()) return then({"refused",{},interpreter+" is not available on this device.",0});
-    // Arguments reach the script only as FLUX_ARG_<NAME> variables, never through a command line.
+    // Arguments reach the script only as NOVA_ARG_<NAME> variables, never through a command line.
     QHash<QString,QString> environment;
     for (auto it=args.begin();it!=args.end();++it) {
         const auto rule=spec[it.key()].toObject();
@@ -1051,7 +1051,7 @@ void Managed::launch(const QJsonObject &entry,QByteArray payload,const QJsonObje
         else if (type=="string" && it->isString() && clean(it->toString(),rule["max"].toInt(256))==it->toString()
                  && (!rule.contains("choices") || rule["choices"].toArray().contains(it->toString()))) value=it->toString();
         if (value.isNull()) return then({"refused",{},"Invalid argument "+clean(it.key(),32)+".",0});
-        environment.insert("FLUX_ARG_"+it.key().toUpper(),value);
+        environment.insert("NOVA_ARG_"+it.key().toUpper(),value);
     }
     auto folder=std::make_shared<QTemporaryDir>();
     QFile file(folder->filePath(entry["file"].toString()));

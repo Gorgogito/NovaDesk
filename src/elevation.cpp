@@ -2,7 +2,7 @@
 #include <map>
 #include <mutex>
 
-namespace flux {
+namespace nova {
 namespace {
 struct Bars {
     std::mutex mutex;
@@ -30,7 +30,7 @@ std::shared_ptr<void> ElevationBar::watch(std::function<void()> end) {
 }
 }
 
-namespace flux::ElevationWire {
+namespace nova::ElevationWire {
 QByteArray ask() {return mark.toByteArray()+char(Ask);}
 QByteArray end() {return mark.toByteArray()+char(End);}
 QByteArray state(Answer answer) {return mark.toByteArray()+char(State)+char(answer);}

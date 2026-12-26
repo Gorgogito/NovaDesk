@@ -7,7 +7,7 @@
 #include <QHostInfo>
 #include <QMessageAuthenticationCode>
 #include <QSettings>
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "phone.h"
 #elif defined(Q_OS_MACOS)
 #include "loginwindow.h"
@@ -29,11 +29,11 @@
 #endif
 
 #ifdef Q_OS_MACOS
-namespace flux {QString systemName();} // macui.mm
+namespace nova {QString systemName();} // macui.mm
 #endif
-namespace flux::Saved {
+namespace nova::Saved {
 QString ownName() {
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     return Phone::name(); // Android calls every phone localhost.
 #else
     QString name;
@@ -53,7 +53,7 @@ using Key=std::unique_ptr<EVP_PKEY,decltype(&EVP_PKEY_free)>;
 using Context=std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)>;
 const uchar *bytes(const QByteArray &data) {return reinterpret_cast<const uchar *>(data.constData());}
 QByteArray pairingMessage(const QByteArray &invitation,const QByteArray &info) {
-    return "FluxDesk Personal viewer v1\n"+invitation+'\n'+info;
+    return "NovaDesk Personal viewer v1\n"+invitation+'\n'+info;
 }
 QString cleanName(QString value) {
     QString name;
@@ -143,7 +143,7 @@ bool write(const QList<Device> &list,bool incoming) {
     if (prefs.status()!=QSettings::NoError)
         qCWarning(lcAccess).noquote()<<QString("Could not save the %1 to %2: settings error %3.")
             .arg(incoming?"allowed devices":"recent computers",prefs.fileName()).arg(int(prefs.status()));
-#if defined(Q_OS_MACOS) && !defined(FLUX_MOBILE)
+#if defined(Q_OS_MACOS) && !defined(NOVA_MOBILE)
     // A device or permission taken away here is taken away at the login window too.
     if (incoming && prefs.status()==QSettings::NoError && !LoginWindow::publish(list)) {
         const int error=errno;
@@ -201,7 +201,7 @@ QByteArray seed(Identity role,bool create) {
     }
     if (!create || RAND_priv_bytes(reinterpret_cast<uchar *>(secret.data()),32)!=1) return {};
     DATA_BLOB plain{32,reinterpret_cast<BYTE *>(secret.data())},result{};
-    if (!CryptProtectData(&plain,L"FluxDesk saved devices",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&result)) {
+    if (!CryptProtectData(&plain,L"NovaDesk saved devices",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&result)) {
         const auto error=GetLastError();
         trouble(role,tr("%1 could not be protected for saving: %2").arg(what,Log::systemError(error)));
         return {};
@@ -249,7 +249,7 @@ QByteArray viewerSecret(const QByteArray &root,const QByteArray &hostKey) {
     // Scope the viewer identity to a host so parallel sessions do not
     // displace each other or disclose the same public key across hosts.
     if (root.size()!=32 || hostKey.size()!=32) return {};
-    const QByteArray purpose="FluxDesk paired viewer v1";
+    const QByteArray purpose="NovaDesk paired viewer v1";
     std::unique_ptr<EVP_PKEY_CTX,decltype(&EVP_PKEY_CTX_free)> kdf(
         EVP_PKEY_CTX_new_id(EVP_PKEY_HKDF,nullptr),EVP_PKEY_CTX_free);
     QByteArray result(32,0);

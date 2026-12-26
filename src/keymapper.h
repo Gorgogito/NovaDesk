@@ -10,7 +10,7 @@
 // the same here: Ctrl+Left on a PC keyboard is Option+Left on a Mac, and a
 // character that no key here makes is typed as text. Keys without a kind, from
 // earlier versions and from AI agents, stay exactly as they are.
-namespace flux {
+namespace nova {
 class KeyMapper {
 public:
     enum class Host { Apple, Windows, X11 };

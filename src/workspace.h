@@ -7,7 +7,7 @@ class QTabWidget;
 class QVBoxLayout;
 class QTableWidget;
 
-namespace flux {
+namespace nova {
 class ArchiveUpload;
 class Library final : public QWidget {
     Q_OBJECT

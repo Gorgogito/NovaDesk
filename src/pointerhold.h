@@ -1,7 +1,7 @@
 #pragma once
 #include <QtGlobal>
 
-namespace flux {
+namespace nova {
 // What a program does with the pointer of a computer.
 enum class PointerState { Shown, Hidden, Held };
 // Tells a program that holds the pointer, such as a game that turns the view

@@ -1,4 +1,4 @@
-//! FluxDesk internet adapter. Invitations are ephemeral. Only explicitly
+//! NovaDesk internet adapter. Invitations are ephemeral. Only explicitly
 //! paired connections use a saved identity, on a separate protocol.
 //! A session owns a single Tokio thread. Only the Qt transport thread owns its
 //! FFI handle. Callbacks copy their data and never re-enter this library.
@@ -41,8 +41,8 @@ mod routes;
 pub mod ssh;
 mod tide;
 
-const ALPN: &[u8] = b"fluxdesk/live/1";
-const SAVED: &[u8] = b"fluxdesk/paired/1";
+const ALPN: &[u8] = b"novadesk/live/1";
+const SAVED: &[u8] = b"novadesk/paired/1";
 const AUTHENTICATED_PEER: u32 = 6;
 // How a host turns a visitor away. Viewers read these reasons when they check
 // whether a saved computer is there, so keep them the same across versions.
@@ -191,7 +191,7 @@ impl Directory {
         // desktop. A machine override always wins and neither list is mixed
         // with the public servers.
         let automatic = options & 2 != 0;
-        let bundled = option_env!("FLUXDESK_BUNDLED_RELAYS").filter(|_| automatic);
+        let bundled = option_env!("NOVADESK_BUNDLED_RELAYS").filter(|_| automatic);
         Self::configured(custom.or(bundled), automatic)
     }
     fn configured(custom: Option<&str>, public: bool) -> Result<Self> {
@@ -365,7 +365,7 @@ async fn bind_endpoint(
     // With one end on IPv4 and the other on IPv6 loopback, the emulated link
     // is the only way between them.
     #[cfg(feature = "emulate")]
-    if env::var_os("FLUXDESK_EMULATE").is_some() {
+    if env::var_os("NOVADESK_EMULATE").is_some() {
         let only = if host { "0.0.0.0:0" } else { "[::1]:0" };
         b = b
             .clear_ip_transports()
@@ -649,7 +649,7 @@ async fn reach(
             return Err("Invalid local route.");
         }
         #[cfg(feature = "emulate")]
-        if env::var_os("FLUXDESK_EMULATE").is_some() {
+        if env::var_os("NOVADESK_EMULATE").is_some() {
             addr = EndpointAddr::new(id).with_ip_addr(emulate::through((ip, port).into()));
             break;
         }
@@ -707,7 +707,7 @@ async fn ask(ep: &Endpoint, dir: &Directory, ticket: &[u8]) -> i32 {
     };
     let mut streams = conn.open_bi().await;
     if let Ok((send, _)) = &mut streams {
-        let _ = send.write_all(b"fluxdesk/status?").await;
+        let _ = send.write_all(b"novadesk/status?").await;
     }
     match conn.closed().await {
         ConnectionError::ApplicationClosed(why) if why.reason == WRONG_TOKEN => READY,
@@ -960,7 +960,7 @@ async fn receive_parity(conn: Connection, lanes: Vec<mpsc::Sender<Vec<u8>>>) -> 
 }
 fn verification(conn: &Connection) -> Result<[u8; 4]> {
     let mut bytes = [0u8; 4];
-    conn.export_keying_material(&mut bytes, b"EXPORTER-FluxDesk-Verification-v1", ALPN)
+    conn.export_keying_material(&mut bytes, b"EXPORTER-NovaDesk-Verification-v1", ALPN)
         .map_err(|e| cause("Session verification unavailable.", format_args!("{e:?}")))?;
     Ok(bytes)
 }
@@ -1057,8 +1057,8 @@ fn directory(
     options: i32,
     saved: bool,
 ) -> Result<(Directory, bool)> {
-    let relay_only = env::var("FLUXDESK_RELAY_ONLY").as_deref() == Ok("1");
-    let custom = env::var_os("FLUXDESK_RELAY_URL")
+    let relay_only = env::var("NOVADESK_RELAY_ONLY").as_deref() == Ok("1");
+    let custom = env::var_os("NOVADESK_RELAY_URL")
         .map(|v| v.into_string().map_err(|_| "Invalid configured relay URL."))
         .transpose()?;
     let permitted = Directory::permitted(custom.as_deref(), options)?;
@@ -1150,7 +1150,7 @@ async fn establish(
                 .iter()
                 .find(|(_, r)| r == url)
                 .map(|(id, _)| *id)
-                .ok_or_else(|| cause("Unrecognized relay. Update FluxDesk on both devices.", url))?
+                .ok_or_else(|| cause("Unrecognized relay. Update NovaDesk on both devices.", url))?
         } else if ticket.len() > TICKET {
             LOCAL_ONLY
         } else {
@@ -1576,7 +1576,7 @@ fn launch(
     };
     let shared = gauge.clone();
     let worker = thread::Builder::new()
-        .name("FluxDesk QUIC".into())
+        .name("NovaDesk QUIC".into())
         .spawn(move || {
             urgent();
             // What this thread notes belongs to that session.

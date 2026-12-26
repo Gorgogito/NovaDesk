@@ -1,4 +1,4 @@
-"""Check the brand file of a renamed FluxDesk client and print its CMake arguments.
+"""Check the brand file of a renamed NovaDesk client and print its CMake arguments.
 
 python3 -I packaging/brand.py brand.json                  prints the CMake arguments
 python3 -I packaging/brand.py --assets FOLDER brand.json  writes the MSIX identity, Windows resource names,
@@ -104,20 +104,20 @@ def package(value, what):
         raise ValueError(f"{what} needs 3 to 46 letters, digits, dots or dashes, starting and ending with a letter or digit")
     if re.fullmatch(DEVICE,value):
         raise ValueError(f"{what} is a reserved Windows name")
-    if value.lower().startswith("fluxdesk."):
-        raise ValueError(f"{what} must differ from FluxDesk's own package name")
+    if value.lower().startswith("novadesk."):
+        raise ValueError(f"{what} must differ from NovaDesk's own package name")
     return value
 
 
 def program(value, what):
     # The executable, the macOS bundle, Linux folders and release archives take this name, and the MSIX
-    # application id the same without dashes. FluxDesk's helper programs start with Flux.
+    # application id the same without dashes. NovaDesk's helper programs start with Nova.
     if not re.fullmatch(r"[A-Za-z]([A-Za-z0-9-]{0,38}[A-Za-z0-9])?",value):
         raise ValueError(f"{what} needs 1 to 40 letters, digits or dashes, starting with a letter and ending with a letter or digit")
     if re.fullmatch(DEVICE,value):
         raise ValueError(f"{what} is a reserved Windows name")
-    if value.casefold().startswith("flux"):
-        raise ValueError(f"{what} must not start with Flux, which names FluxDesk and its helper programs")
+    if value.casefold().startswith("nova"):
+        raise ValueError(f"{what} must not start with Nova, which names NovaDesk and its helper programs")
     return value
 
 
@@ -160,7 +160,7 @@ def icon(value, base):
 
 
 def values(file):
-    """The brand file, checked, as the values of the FLUX_BRAND_ CMake variables."""
+    """The brand file, checked, as the values of the NOVA_BRAND_ CMake variables."""
     try:
         data = json.loads(file.read_bytes(),object_pairs_hook=unique)
     except (ValueError,RecursionError) as error:
@@ -176,8 +176,8 @@ def values(file):
         if key not in data:
             raise ValueError(f"{key} is required")
     name = label(data["name"],"name",40)
-    if "fluxdesk" in re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKC",name).casefold()):
-        raise ValueError("name must not contain FluxDesk: modified builds given to others need their own name (TRADEMARKS.md)")
+    if "novadesk" in re.sub(r"[^a-z0-9]","",unicodedata.normalize("NFKC",name).casefold()):
+        raise ValueError("name must not contain NovaDesk: modified builds given to others need their own name (TRADEMARKS.md)")
     if "fileName" in data:
         files = program(data["fileName"],"fileName")
     else:
@@ -191,11 +191,11 @@ def values(file):
     app = data["id"]
     if len(app)>127 or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+\.[A-Za-z][A-Za-z0-9-]*",app):
         raise ValueError("id must be a reverse-DNS application id such as com.example.Remote, with dashes only in its last part")
-    if app.lower().startswith(("io.github.fluxdeskk.","local.fluxdesk.")):
-        raise ValueError("id must differ from FluxDesk's own application id")
+    if app.lower().startswith(("io.github.gorgogito.","local.novadesk.")):
+        raise ValueError("id must differ from NovaDesk's own application id")
     organization = label(data["organization"],"organization",64)
-    if organization.casefold()=="fluxdesk":
-        raise ValueError("organization must not be FluxDesk, so the client keeps its own settings")
+    if organization.casefold()=="novadesk":
+        raise ValueError("organization must not be NovaDesk, so the client keeps its own settings")
     accent = data.get("accent","")
     if "accent" in data and not re.fullmatch(r"#[0-9a-fA-F]{6}",accent):
         raise ValueError("accent must be a #rrggbb color")
@@ -237,7 +237,7 @@ def values(file):
 
 
 def check(file):
-    return "".join(f"-DFLUX_BRAND_{key}={safe(value,key)}\n" for key, value in values(file).items())
+    return "".join(f"-DNOVA_BRAND_{key}={safe(value,key)}\n" for key, value in values(file).items())
 
 
 def chunks(data):
@@ -469,7 +469,7 @@ def png(rows):
 
 
 def ico(images):
-    """A Windows icon of PNG images, laid out as packaging/icons.cpp writes FluxDesk.ico."""
+    """A Windows icon of PNG images, laid out as packaging/icons.cpp writes NovaDesk.ico."""
     head, entries, data = (0).to_bytes(2,"little")+(1).to_bytes(2,"little")+len(ICO).to_bytes(2,"little"), [], b""
     for size in ICO:
         entries.append(bytes((size%256,size%256,0,0))+(1).to_bytes(2,"little")+(32).to_bytes(2,"little")
@@ -479,7 +479,7 @@ def ico(images):
 
 
 def icns(images, tool=None):
-    """A macOS icon. iconutil writes it when given. Otherwise PNG entries, as packaging/icons.cpp writes FluxDesk.icns."""
+    """A macOS icon. iconutil writes it when given. Otherwise PNG entries, as packaging/icons.cpp writes NovaDesk.icns."""
     if tool:
         with tempfile.TemporaryDirectory() as folder:
             work, target = Path(folder)/"AppIcon.iconset", Path(folder)/"AppIcon.icns"
@@ -532,8 +532,8 @@ def render(path, folder, tool=None):
 
 
 def desktop(name, app, files):
-    """FluxDesk's desktop entry under the brand's name, program and application id."""
-    lines = (Path(__file__).resolve().parent/"linux/io.github.fluxdeskk.FluxDesk.desktop").read_text(encoding="utf-8").splitlines()
+    """NovaDesk's desktop entry under the brand's name, program and application id."""
+    lines = (Path(__file__).resolve().parent/"linux/io.github.gorgogito.NovaDesk.desktop").read_text(encoding="utf-8").splitlines()
     for key, value in (("Name",name),("Exec",files+" %u"),("Icon",app)):
         found = [i for i, line in enumerate(lines) if line.startswith(key+"=")]
         if len(found)!=1:
@@ -543,9 +543,9 @@ def desktop(name, app, files):
 
 
 def metainfo(name, app, organization):
-    """FluxDesk's AppStream data under the brand's names. FluxDesk's links and screenshots show FluxDesk, so
+    """NovaDesk's AppStream data under the brand's names. NovaDesk's links and screenshots show NovaDesk, so
     they are left out (TRADEMARKS.md). CMake fills in the application id, version and date."""
-    root = ElementTree.fromstring((Path(__file__).resolve().parent/"linux/io.github.fluxdeskk.FluxDesk.metainfo.xml.in").read_bytes())
+    root = ElementTree.fromstring((Path(__file__).resolve().parent/"linux/io.github.gorgogito.NovaDesk.metainfo.xml.in").read_bytes())
     root.find("name").text = name
     developer = root.find("developer")
     developer.set("id",app.rsplit(".",1)[0])
@@ -559,7 +559,7 @@ def metainfo(name, app, organization):
 
 
 def assets(file, folder, tool=None):
-    """The platform files of a branded build: msix.json for packaging/msix.ps1, brandrc.h for packaging/flux.rc,
+    """The platform files of a branded build: msix.json for packaging/msix.ps1, brandrc.h for packaging/nova.rc,
     <id>.desktop and <id>.metainfo.xml.in for Linux, program for the packaging scripts and, with an icon,
     icons/. tool is iconutil, or None to write .icns here."""
     brand = values(file)
@@ -568,11 +568,11 @@ def assets(file, folder, tool=None):
     name, app, icons = brand["NAME"], brand["ID"], folder/"icons"
     identity = dict(name=brand["MSIX_NAME"],publisher=brand["PUBLISHER"],displayName=name,publisherName=brand["PUBLISHER_NAME"])
     write(folder/"msix.json",(json.dumps(identity,ensure_ascii=False,sort_keys=True)+"\n").encode())
-    lines = [f'#define FLUX_RC_PRODUCT "{name}"',f'#define FLUX_RC_PRODUCT_LITE "{name} Lite"',
-             f'#define FLUX_RC_COMPANY "{brand["ORGANIZATION"]}"']
+    lines = [f'#define NOVA_RC_PRODUCT "{name}"',f'#define NOVA_RC_PRODUCT_LITE "{name} Lite"',
+             f'#define NOVA_RC_COMPANY "{brand["ORGANIZATION"]}"']
     if brand["ICON"]:
-        lines.append(f'#define FLUX_RC_ICON "{safe((icons/"AppIcon.ico").as_posix(),"build folder",chr(34)+chr(92))}"')
-    write(folder/"brandrc.h",("// Written by packaging/brand.py for packaging/flux.rc.\n"+"\n".join(lines)+"\n").encode())
+        lines.append(f'#define NOVA_RC_ICON "{safe((icons/"AppIcon.ico").as_posix(),"build folder",chr(34)+chr(92))}"')
+    write(folder/"brandrc.h",("// Written by packaging/brand.py for packaging/nova.rc.\n"+"\n".join(lines)+"\n").encode())
     for old in [*folder.glob("*.desktop"),*folder.glob("*.metainfo.xml.in")]:
         if old.name not in (app+".desktop",app+".metainfo.xml.in"):
             old.unlink()

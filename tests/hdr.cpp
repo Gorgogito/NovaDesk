@@ -11,8 +11,8 @@
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QKeyEvent>
-#if !defined(FLUX_RASTER) && !defined(QT_OPENGL_ES_2)
-#define FLUX_DESKTOP_GL
+#if !defined(NOVA_RASTER) && !defined(QT_OPENGL_ES_2)
+#define NOVA_DESKTOP_GL
 #include <QOpenGLWidget>
 #endif
 #include <QScopeGuard>
@@ -24,7 +24,7 @@
 extern "C" {
 #include <libavutil/pixfmt.h>
 }
-using namespace flux;
+using namespace nova;
 using Microsoft::WRL::ComPtr;
 namespace {
 bool hdrVideo=false; // The first graphics card here can make it.
@@ -137,7 +137,7 @@ void drawn(const Picture &picture,QSize size,int allowed,bool ordinaryOnly) {
     until(300,[]{return false;});
     window->receive(picture);
     until(300,[]{return false;});
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
     if (auto *planes=window->findChild<QOpenGLWidget *>()) {
         const int seen=worst(planes->grabFramebuffer(),ordinaryOnly);
         qInfo()<<"Drawn by the viewer, off by"<<seen;
@@ -250,7 +250,7 @@ void sessions(bool quic) {
 class PatchWindow {
 public:
     PatchWindow(const QRect &screen,float white):nits(white) {
-        WNDCLASSW type{};type.lpszClassName=L"FluxHdrPatches";type.lpfnWndProc=&DefWindowProcW;type.hInstance=GetModuleHandleW(nullptr);
+        WNDCLASSW type{};type.lpszClassName=L"NovaHdrPatches";type.lpfnWndProc=&DefWindowProcW;type.hInstance=GetModuleHandleW(nullptr);
         RegisterClassW(&type);
         const int w=Painted::side*Painted::columns,h=Painted::side*4;
         window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,type.lpszClassName,L"",WS_POPUP|WS_VISIBLE,
@@ -413,7 +413,7 @@ void real() {
     EnumChildWindows(HWND(viewer->winId()),[](HWND w,LPARAM to)->BOOL {
         wchar_t name[64]{};
         GetClassNameW(w,name,64);
-        if (!wcscmp(name,L"FluxDeskHdr")) *reinterpret_cast<HWND *>(to)=w;
+        if (!wcscmp(name,L"NovaDeskHdr")) *reinterpret_cast<HWND *>(to)=w;
         return TRUE;
     },LPARAM(&glass));
     check(glass,"the viewer has no window for HDR");
@@ -457,13 +457,13 @@ void real() {
     int changed=0;
     for (int y=0;y<size.height();y+=4) for (int x=0;x<size.width();x+=4) changed+=image.pixel(place(x,y))!=with.pixel(place(x,y));
     qInfo()<<"Menu and statistics cover"<<changed*100/(size.width()*size.height()/16)<<"percent";
-    if (const auto file=qEnvironmentVariable("FLUX_HDR_PICTURE");!file.isEmpty())
+    if (const auto file=qEnvironmentVariable("NOVA_HDR_PICTURE");!file.isEmpty())
         with.copy(QRect(place(0,0)-QPoint(10,50),QSize(int(size.width()*s)+20,int(size.height()*s)+60))).save(file);
     check(changed>100,"the menu is behind the picture");
     // And back on an ordinary display.
     for (auto *s:QApplication::screens()) if (s!=target) {
         viewer->moveToMonitor(s);
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
         until(1500,[&]{viewer->receive(picture);return viewer->findChild<QOpenGLWidget *>()!=nullptr;});
         until(300,[&]{viewer->receive(picture);return false;});
         auto *planes=viewer->findChild<QOpenGLWidget *>();
@@ -481,7 +481,7 @@ void real() {
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     app.setQuitOnLastWindowClosed(false);
-    QCoreApplication::setOrganizationName("FluxDesk Tests");
+    QCoreApplication::setOrganizationName("NovaDesk Tests");
     QCoreApplication::setApplicationName("Color");
     QSslSocket::setActiveBackend("openssl");
     try {

@@ -18,7 +18,7 @@
 #include <memory>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 QPointingDevice *finger=nullptr;
@@ -360,7 +360,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("TouchTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("TouchTest");
     app.setQuitOnLastWindowClosed(false);
     try {
         check(!TouchControl::available(),"a touch screen without one");

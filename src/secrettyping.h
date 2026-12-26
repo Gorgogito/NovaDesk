@@ -5,7 +5,7 @@ class QBoxLayout;
 class QDialog;
 class QLabel;
 
-namespace flux {
+namespace nova {
 class Team;
 class ViewingSession;
 // Types a checked-out credential into a remote session as Unicode text input, the way a

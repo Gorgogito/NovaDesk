@@ -5,7 +5,7 @@
 // The program then starts again by itself in the background, answers its saved
 // devices, and opens the sessions again that were open. Only after it ran for a
 // minute, and at most five times in a row, so that it cannot go on for ever.
-namespace flux::Revive {
+namespace nova::Revive {
 // First thing in main(). In a program that was started this way, waits until
 // the one that crashed is gone, and returns how often that happened in a row.
 int arrived(int argc,char **argv);

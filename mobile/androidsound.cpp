@@ -6,7 +6,7 @@
 
 // Opus through MediaCodec, which every Android version that Qt supports has.
 // The phone never shares its own sound, so there is no encoder.
-namespace flux {
+namespace nova {
 struct SoundEncoder::Impl {};
 bool SoundEncoder::available() {return false;}
 SoundEncoder::SoundEncoder(int) {}

@@ -2,7 +2,7 @@
 #include "model.h"
 #include <QLocalSocket>
 
-namespace flux {
+namespace nova {
 // The process that serves this computer before sign-in runs as the system. It
 // must not touch anyone's files or show windows, so a companion does both in
 // the desktop of whoever is signed in. This connects the two.

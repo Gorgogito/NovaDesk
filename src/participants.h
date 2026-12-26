@@ -8,7 +8,7 @@ class QVBoxLayout;
 class QLabel;
 class QCheckBox;
 
-namespace flux {
+namespace nova {
 // Every recipient keeps their own approval, transport, watermark and lease.
 class Participants final : public QDialog {
     Q_OBJECT

@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
-# Build a standalone FluxDesk bundle and a local repository. This is a
+# Build a standalone NovaDesk bundle and a local repository. This is a
 # direct-distribution build, unrelated to the Flathub submission repository.
-# FLUX_BRAND_FILE builds a renamed client (packaging/brand.py) under its own id,
+# NOVA_BRAND_FILE builds a renamed client (packaging/brand.py) under its own id,
 # command and bundle name. --dry-run prints these names without building.
 set -euo pipefail
 dry=false
 if [[ "${1:-}" == "--dry-run" ]]; then dry=true; shift; fi
 if (($#)); then echo "Usage: bash packaging/flatpak.sh [--dry-run]" >&2; exit 2; fi
 brand_file=""
-if [[ -n "${FLUX_BRAND_FILE:-}" ]]; then
-    brand_file="$(cd "$(dirname "$FLUX_BRAND_FILE")" && pwd)/$(basename "$FLUX_BRAND_FILE")"
+if [[ -n "${NOVA_BRAND_FILE:-}" ]]; then
+    brand_file="$(cd "$(dirname "$NOVA_BRAND_FILE")" && pwd)/$(basename "$NOVA_BRAND_FILE")"
 fi
 cd "$(dirname "$0")/.."
-id=io.github.fluxdeskk.FluxDesk
-program=FluxDesk
+id=io.github.gorgogito.NovaDesk
+program=NovaDesk
 brand=()
 if [[ -n "$brand_file" ]]; then
     values=$(python3 -I packaging/brand.py "$brand_file")
-    id=$(sed -n 's/^-DFLUX_BRAND_ID=//p' <<<"$values")
-    program=$(sed -n 's/^-DFLUX_BRAND_FILE_NAME=//p' <<<"$values")
-    # The FluxDesk logo stays out of a renamed client, and AppStream needs an icon.
-    if ! grep -q '^-DFLUX_BRAND_ICON=.' <<<"$values"; then echo "Add an icon to the brand file. A Flatpak needs one." >&2; exit 1; fi
+    id=$(sed -n 's/^-DNOVA_BRAND_ID=//p' <<<"$values")
+    program=$(sed -n 's/^-DNOVA_BRAND_FILE_NAME=//p' <<<"$values")
+    # The NovaDesk logo stays out of a renamed client, and AppStream needs an icon.
+    if ! grep -q '^-DNOVA_BRAND_ICON=.' <<<"$values"; then echo "Add an icon to the brand file. A Flatpak needs one." >&2; exit 1; fi
     # The build sees only the brand file's folder, so keep the icon in it.
-    brand=(--bind-mount="/run/fluxbrand=$(dirname "$brand_file")" --env="FLUX_BRAND_FILE=/run/fluxbrand/$(basename "$brand_file")")
+    brand=(--bind-mount="/run/novabrand=$(dirname "$brand_file")" --env="NOVA_BRAND_FILE=/run/novabrand/$(basename "$brand_file")")
 fi
 kde=6.11
 rust=25.08
 jobs=${JOBS:-4}
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]]
-version=$(sed -n 's/^project(FluxDesk VERSION \([0-9.]*\) .*/\1/p' CMakeLists.txt)
+version=$(sed -n 's/^project(NovaDesk VERSION \([0-9.]*\) .*/\1/p' CMakeLists.txt)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 if $dry; then
     printf 'id=%s\ncommand=%s\nbundle=%s\n' "$id" "$program" "$program-$version-linux-<arch>.flatpak"
@@ -67,15 +67,15 @@ mkdir -p "$app/files/lib" "$app/files/share/licenses/$id"
 cp -L "$qt/lib/libQt6Pdf.so.6" "$app/files/lib/"
 cp -R "$qt/share/licenses/io.qt.qtwebengine.BaseApp/qt6-qtwebengine" "$app/files/share/licenses/$id/"
 flatpak build --unshare=network --die-with-parent \
-    --bind-mount="/run/fluxdesk=$src" --build-dir=/run/fluxdesk \
+    --bind-mount="/run/novadesk=$src" --build-dir=/run/novadesk \
     --filesystem="$toolchain:ro" --env="PATH=$toolchain/bin:/app/bin:/usr/bin" \
-    --env="PDF_CMAKE=/run/fluxdesk/qt/lib/$lib/cmake/Qt6Pdf" \
-    --env=CARGO_HOME=/run/fluxdesk/cargo --env=CARGO_NET_OFFLINE=true \
-    --env="CARGO_BUILD_JOBS=$jobs" --env="CMAKE_BUILD_PARALLEL_LEVEL=$jobs" --env="FLUX_STATS_URL=${FLUX_STATS_URL:-}" "${brand[@]}" \
+    --env="PDF_CMAKE=/run/novadesk/qt/lib/$lib/cmake/Qt6Pdf" \
+    --env=CARGO_HOME=/run/novadesk/cargo --env=CARGO_NET_OFFLINE=true \
+    --env="CARGO_BUILD_JOBS=$jobs" --env="CMAKE_BUILD_PARALLEL_LEVEL=$jobs" --env="NOVA_STATS_URL=${NOVA_STATS_URL:-}" "${brand[@]}" \
     "$app" sh -ec '
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/app \
-            -DFLUX_INCLUDE_SERVER=OFF -DBUILD_TESTING=ON -DQt6Pdf_DIR="$PDF_CMAKE"
-        cmake --build build --target FluxDesk FluxCheck
+            -DNOVA_INCLUDE_SERVER=OFF -DBUILD_TESTING=ON -DQt6Pdf_DIR="$PDF_CMAKE"
+        cmake --build build --target NovaDesk NovaCheck
         cmake --install build
     '
 desktop-file-validate "$app/files/share/applications/$id.desktop"
@@ -86,11 +86,11 @@ appstreamcli compose --no-net --prefix=/ --origin="$id" \
 flatpak build-finish --command="$program" --share=network --share=ipc --socket=wayland \
     --socket=fallback-x11 --socket=pulseaudio --device=dri "$app"
 flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen "$app" "/app/bin/$program" --check-runtime
-flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen --bind-mount="/run/fluxdesk=$src" \
-    "$app" /run/fluxdesk/build/FluxCheck
+flatpak build --runtime --env=QT_QPA_PLATFORM=offscreen --bind-mount="/run/novadesk=$src" \
+    "$app" /run/novadesk/build/NovaCheck
 
 sign=()
-if [[ -n "${FLUX_FLATPAK_KEY:-}" ]]; then sign+=("--gpg-sign=$FLUX_FLATPAK_KEY"); fi
+if [[ -n "${NOVA_FLATPAK_KEY:-}" ]]; then sign+=("--gpg-sign=$NOVA_FLATPAK_KEY"); fi
 repo="$out/flatpak-repo"
 bundle="$program-$version-linux-$arch.flatpak"
 flatpak build-export "${sign[@]}" "$repo" "$app" stable

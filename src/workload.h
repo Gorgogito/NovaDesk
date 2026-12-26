@@ -9,7 +9,7 @@
 // computer with few or slow processors that can take all there is, and then even
 // typing waits. So every display says what a picture costs it, and hears how
 // long to wait before the next one. Displays that someone works on go first.
-namespace flux {
+namespace nova {
 class Workload {
 public:
     struct Turn {

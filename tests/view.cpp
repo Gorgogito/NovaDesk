@@ -12,7 +12,7 @@
 #include <QScreen>
 #include <QSurfaceFormat>
 #include <QPointer>
-using namespace flux;
+using namespace nova;
 
 struct Bars : Capture {
     QImage image{1280,720,QImage::Format_RGB32};

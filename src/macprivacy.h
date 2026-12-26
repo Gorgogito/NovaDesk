@@ -1,6 +1,6 @@
 #pragma once
-// Privacy mode on macOS, and what it needs from the rest of FluxDesk: input
-// that FluxDesk injects passes, and screen capture leaves the cover out.
+// Privacy mode on macOS, and what it needs from the rest of NovaDesk: input
+// that NovaDesk injects passes, and screen capture leaves the cover out.
 // Plain C++ on CoreGraphics types, so that tests can drive it with fakes.
 #include "privacy.h"
 #include <CoreGraphics/CoreGraphics.h>
@@ -9,8 +9,8 @@
 #include <mutex>
 #include <vector>
 
-namespace flux {
-// Marks every event that FluxDesk injects, so that the cover can tell them
+namespace nova {
+// Marks every event that NovaDesk injects, so that the cover can tell them
 // from the keyboard and mouse at this Mac. Random for each run.
 quint64 injectionTag();
 // Windows of this process that its own screen capture leaves out, such as the
@@ -35,7 +35,7 @@ public:
     void begin(QSet<int> keys,quint32 buttons,CGEventFlags flags,CGPoint at);
     bool pass(CGEventType type,CGEventRef event,qint64 now);
     qint64 escape=0;  // Since when someone here holds Escape, or zero.
-    CGPoint anchor{}; // Where FluxDesk last put the pointer.
+    CGPoint anchor{}; // Where NovaDesk last put the pointer.
 private:
     QSet<int> keys;
     quint32 buttons=0;

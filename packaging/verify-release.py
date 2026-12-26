@@ -10,13 +10,13 @@ import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-version = re.search(r"project\(FluxDesk VERSION ([\d.]+)",Path("CMakeLists.txt").read_text())[1]
+version = re.search(r"project\(NovaDesk VERSION ([\d.]+)",Path("CMakeLists.txt").read_text())[1]
 release = Path("dist") / version
 source_release = release
 architecture = "x64"
 portable_suffix = "-win64.zip"
 checksums = {}
-editions = ("FluxDesk", "FluxDesk-Lite")
+editions = ("NovaDesk", "NovaDesk-Lite")
 
 
 def build_dir(edition):
@@ -39,26 +39,26 @@ def build_info():
     builds = {}
     for name in editions:
         build = build_dir(name)
-        keys = ("FLUX_LITE","FLUX_NETWORK_TESTS","FLUX_STATS_URL","CMAKE_BUILD_TYPE","CMAKE_GENERATOR","CMAKE_CXX_FLAGS",
+        keys = ("NOVA_LITE","NOVA_NETWORK_TESTS","NOVA_STATS_URL","CMAKE_BUILD_TYPE","CMAKE_GENERATOR","CMAKE_CXX_FLAGS",
                 "CMAKE_CXX_FLAGS_RELEASE","CMAKE_C_FLAGS","CMAKE_C_FLAGS_RELEASE","CMAKE_EXE_LINKER_FLAGS_RELEASE")
         cache = dict(re.findall(r"^(\w+):\w+=(.*)$",(build/"CMakeCache.txt").read_text(),re.M))
-        assert cache["CMAKE_BUILD_TYPE"]=="Release" and cache["FLUX_LITE"]==("ON" if name.endswith("Lite") else "OFF")
-        builds[name] = {key:cache[key] for key in (*keys,"FLUX_RUST_TARGET")}
+        assert cache["CMAKE_BUILD_TYPE"]=="Release" and cache["NOVA_LITE"]==("ON" if name.endswith("Lite") else "OFF")
+        builds[name] = {key:cache[key] for key in (*keys,"NOVA_RUST_TARGET")}
         expected = "aarch64" if architecture=="arm64" else "x86_64"
-        assert cache["FLUX_RUST_TARGET"]==expected+"-pc-windows-msvc"
+        assert cache["NOVA_RUST_TARGET"]==expected+"-pc-windows-msvc"
         builds[name]["binaries"] = {p.relative_to(release/name).as_posix():checksum(p.read_bytes())
             for p in (release/name).rglob("*") if p.suffix.lower() in (".dll",".exe")}
     files = ["net/Cargo.lock","net/Cargo.toml","CMakeLists.txt","third_party/lz4/lz4.c",
              "third_party/lz4/lz4.h","third_party/miniaudio/miniaudio.h","third_party/russh/Cargo.toml",
              *(f"third_party/{driver}/"+("ARM64" if architecture=="arm64" else "x64")+".zip"
                for driver in ("virtualdisplay","virtualgamepad"))]
-    if "FluxDesk" in editions:
-        root = re.search(r"^FFMPEG_ROOT:\w+=(.*)$",(build_dir("FluxDesk")/"CMakeCache.txt").read_text(),re.M)[1]
+    if "NovaDesk" in editions:
+        root = re.search(r"^FFMPEG_ROOT:\w+=(.*)$",(build_dir("NovaDesk")/"CMakeCache.txt").read_text(),re.M)[1]
         archive = Path(root+".zip")
         if archive.exists() and archive.resolve().parent==Path("third_party").resolve():
             files.append("third_party/"+archive.name)
     return {"version":version,"architecture":architecture,"toolchains":versions,"builds":builds,"linkFlags":["/Brepro"],
-            "source":checksums["FluxDesk-source.zip"],"inputs":{n:checksum(Path(n).read_bytes()) for n in files}}
+            "source":checksums["NovaDesk-source.zip"],"inputs":{n:checksum(Path(n).read_bytes()) for n in files}}
 
 
 def verify(path):
@@ -97,14 +97,14 @@ def verify(path):
             for name in expected:
                 assert checksum(archive.read(name)) == checksum((base/name.removeprefix(prefix)).read_bytes()), name
             build = build_dir(edition)
-            for name in ("FluxDesk.exe","FluxPath.exe","FluxScreen.exe","FluxService.exe","fluxnet.dll"):
+            for name in ("NovaDesk.exe","NovaPath.exe","NovaScreen.exe","NovaService.exe","novanet.dll"):
                 assert archive.read(prefix+name) == (build/name).read_bytes()
             # Both run as administrator, so the application only starts the ones it was built with.
-            for name in ("FluxScreen.exe","FluxService.exe"):
-                assert hashlib.sha256(archive.read(prefix+name)).hexdigest().encode() in archive.read(prefix+"FluxDesk.exe")
+            for name in ("NovaScreen.exe","NovaService.exe"):
+                assert hashlib.sha256(archive.read(prefix+name)).hexdigest().encode() in archive.read(prefix+"NovaDesk.exe")
             for name in ("licenses/VirtualDisplayDriver.txt","licenses/ViGEmBus.txt","platforms/qwindows.dll","tls/qopensslbackend.dll","Qt6Widgets.dll","Qt6PrintSupport.dll",
                          "Qt6Concurrent.dll","Qt6Multimedia.dll","multimedia/windowsmediaplugin.dll","imageformats/qjpeg.dll",
-                         "PolicyDefinitions/FluxDesk.admx","PolicyDefinitions/en-US/FluxDesk.adml"):
+                         "PolicyDefinitions/NovaDesk.admx","PolicyDefinitions/en-US/NovaDesk.adml"):
                 assert prefix+name in entries
             for name in ("README.md","guides/desktop.md","guides/distribution.md","docs/mark.svg"):
                 assert archive.read(prefix+name)==Path(name).read_bytes()
@@ -115,8 +115,8 @@ def verify(path):
             if "source" in path.name:
                 for name in ["README.md","guides/desktop.md","docs/mark.svg","src/printing.cpp","src/participants.cpp","net/Cargo.lock","packaging/msix.ps1",
                              "packaging/target.cmake","packaging/windows-target.ps1","packaging/flatpak.sh","src/portal.cpp","src/portal.h",
-                             "packaging/mac-bundle.py","packaging/FluxDesk.entitlements","guides/distribution.md","tests/wayland.sh",
-                             "packaging/linux/io.github.fluxdeskk.FluxDesk.desktop","packaging/linux/io.github.fluxdeskk.FluxDesk.metainfo.xml.in",
+                             "packaging/mac-bundle.py","packaging/NovaDesk.entitlements","guides/distribution.md","tests/wayland.sh",
+                             "packaging/linux/io.github.gorgogito.NovaDesk.desktop","packaging/linux/io.github.gorgogito.NovaDesk.metainfo.xml.in",
                              "src/clipboard.cpp","src/sharedinput.cpp","src/recordingindex.cpp","tests/local.cpp",
                              "src/screenlink.cpp","src/virtualscreen.h","src/winscreen.cpp","packaging/screen.cpp",
                              "packaging/screentask.h","packaging/screen.cmake","packaging/screenhash.cmake","packaging/licenses/VirtualDisplayDriver.txt",
@@ -148,7 +148,7 @@ def verify(path):
 
 def include_platform_package(name):
     """Check the native builder's digest before including the artifact in the update manifest."""
-    if not re.fullmatch(r"FluxDesk-"+re.escape(version)+r"-[A-Za-z0-9_-]+\.(tar\.gz|flatpak|zip)",name):
+    if not re.fullmatch(r"NovaDesk-"+re.escape(version)+r"-[A-Za-z0-9_-]+\.(tar\.gz|flatpak|zip)",name):
         raise ValueError(f"Expected a versioned native package filename: {name}")
     package = release/name
     sidecar = release/(name+".sha256")
@@ -165,8 +165,8 @@ def include_platform_package(name):
 def record_comparison(path):
     data = json.loads(path.read_bytes())
     expected = {f"{build}/{name}": checksum((Path(build)/name).read_bytes()).lower()
-                for build in ("build","build-lite") for name in ("FluxDesk.exe","FluxPath.exe","FluxScreen.exe","FluxService.exe","fluxnet.dll")}
-    if (data["source"] != checksums["FluxDesk-source.zip"].lower() or data["mismatches"] != []
+                for build in ("build","build-lite") for name in ("NovaDesk.exe","NovaPath.exe","NovaScreen.exe","NovaService.exe","novanet.dll")}
+    if (data["source"] != checksums["NovaDesk-source.zip"].lower() or data["mismatches"] != []
             or data["first"] != expected or data["second"] != expected):
         raise ValueError("Rebuild results do not match the packaged source and binaries.")
     output = release/"comparison.json"
@@ -187,7 +187,7 @@ if __name__=="__main__":
         portable_suffix="-win-arm64.zip"
         release=release/"arm64"
     if args.lite_only:
-        editions=("FluxDesk-Lite",)
+        editions=("NovaDesk-Lite",)
     if args.comparison and (args.lite_only or architecture!="x64"):
         parser.error("Rebuild comparison requires both x64 editions.")
     if not __debug__:
@@ -197,7 +197,7 @@ if __name__=="__main__":
             verify(release/(name+suffix))
         if (release/(name+".msix")).exists():
             verify(release/(name+".msix"))
-    for name in ("FluxDesk-source.zip","FluxDesk-team-server.zip"):
+    for name in ("NovaDesk-source.zip","NovaDesk-team-server.zip"):
         if release!=source_release:
             (release/name).write_bytes((source_release/name).read_bytes())
         verify(release/name)
@@ -208,6 +208,6 @@ if __name__=="__main__":
     info = release/"build-info.json"
     info.write_text(json.dumps(build_info(),indent=2,sort_keys=True)+"\n",encoding="ascii",newline="\n")
     checksums[info.name] = checksum(info.read_bytes())
-    manifest = {"product":"FluxDesk","version":version,"sha256":checksums}
+    manifest = {"product":"NovaDesk","version":version,"sha256":checksums}
     (release/"release.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n",encoding="ascii",newline="\n")
     (release/"SHA256SUMS.txt").write_text("".join(checksums[name]+"  "+name+"\n" for name in sorted(checksums)),encoding="ascii")

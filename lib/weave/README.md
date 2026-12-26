@@ -1,18 +1,18 @@
 <!-- header -->
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="240" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="240" alt="NovaDesk">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>Website</strong></a> ·
-  <a href="https://fluxdeskk.github.io/download/">Download</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">Documentation</a> ·
-  <a href="../../README.md">FluxDesk README</a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>Website</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/releases">Download</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Documentation</a> ·
+  <a href="../../README.md">NovaDesk README</a>
 </p>
 <!-- /header -->
 
@@ -57,7 +57,7 @@ The host never queues frames. It tracks what the display shows and what the view
 | `crew.h` | Helper threads, shared by every display of the process and asleep between updates |
 | `lanes.h`, `fast.h` | Vector operations for Intel, AMD and ARM, each with a portable version that gives the same result |
 
-**Two ways.** A flag in every packet says whether pictures and text come in the newer way or the older one. A `ViewerScreen` draws both. Only send the newer one to viewers that know it, since earlier ones refuse it. FluxDesk viewers say so when they connect.
+**Two ways.** A flag in every packet says whether pictures and text come in the newer way or the older one. A `ViewerScreen` draws both. Only send the newer one to viewers that know it, since earlier ones refuse it. NovaDesk viewers say so when they connect.
 
 **Text or picture.** On a slow connection the host compares the number of new pixels in a doubtful tile with the price of a rough picture of it. Letters take nearly as much that way as they do exactly. Photographs take a fraction.
 
@@ -105,6 +105,6 @@ Full-screen unpredictable movement is expensive for lossless RGB. This library t
 
 <!-- footer -->
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

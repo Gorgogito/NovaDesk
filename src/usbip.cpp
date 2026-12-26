@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <iterator>
 
-namespace flux::usbip {
+namespace nova::usbip {
 namespace {
 quint32 be32(QByteArrayView b,qsizetype at) {return qFromBigEndian<quint32>(b.data()+at);}
 quint16 be16(QByteArrayView b,qsizetype at) {return qFromBigEndian<quint16>(b.data()+at);}
@@ -164,7 +164,7 @@ qsizetype parseRecord(QByteArrayView in,Device &out,bool classes) {
 }
 }
 
-namespace flux::usb {
+namespace nova::usb {
 bool parseConfiguration(QByteArrayView b,Configuration &out) {
     Configuration c;
     int current=-1;

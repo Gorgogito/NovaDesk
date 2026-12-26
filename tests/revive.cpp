@@ -12,7 +12,7 @@
 
 // A program that crashes starts again: in the background, once the one that
 // crashed is gone, and neither right after its start nor for ever.
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const QString &why) {if (!ok) throw std::runtime_error(why.toStdString());}
 // What the new one says, or nothing if there is none.
@@ -21,7 +21,7 @@ QString crash(const QString &self,int before,int settle) {
     const auto note=dir.filePath("note");
     QProcess p;
     auto env=QProcessEnvironment::systemEnvironment();
-    env.insert("FLUX_REVIVE_NOTE",note);
+    env.insert("NOVA_REVIVE_NOTE",note);
     p.setProcessEnvironment(env);
     p.setProcessChannelMode(QProcess::ForwardedChannels);
     p.start(self,{"--crash",QString::number(before),QString::number(settle)});
@@ -39,7 +39,7 @@ QString crash(const QString &self,int before,int settle) {
 int main(int argc,char **argv) {
     const int times=Revive::arrived(argc,argv);
     QCoreApplication app(argc,argv);
-    const auto note=qEnvironmentVariable("FLUX_REVIVE_NOTE");
+    const auto note=qEnvironmentVariable("NOVA_REVIVE_NOTE");
     if (times) {
         // What the one before held has to be free now.
         QLockFile lock(note+".lock");

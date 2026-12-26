@@ -7,7 +7,7 @@
 #include <condition_variable>
 #include <mutex>
 
-namespace flux {
+namespace nova {
 constexpr int maxPads = 4;
 // One controller in the terms of an Xbox 360 pad, which every game knows.
 struct PadState {
@@ -69,7 +69,7 @@ public:
     void setActive(bool on);
     void rumble(int index,quint8 strong,quint8 weak);
 signals:
-    void changed(int index,bool connected,flux::PadState state);
+    void changed(int index,bool connected,nova::PadState state);
 private:
     void run() override;
     std::mutex mutex;
@@ -83,4 +83,4 @@ private:
 // other layouts. False if this is another kind of report.
 bool parsePlayStation(quint16 product,bool wireless,QByteArrayView report,PadState &state);
 }
-Q_DECLARE_METATYPE(flux::PadState)
+Q_DECLARE_METATYPE(nova::PadState)

@@ -84,7 +84,7 @@ function open(id, bearer) {
 if (embedded) {
     document.documentElement.classList.add("embed");
     $("close").hidden = false;
-    $("close").onclick = () => window.parent.postMessage("fluxdesk:close", "*");
+    $("close").onclick = () => window.parent.postMessage("novadesk:close", "*");
 }
 const saved = /^ticket=([1-9][0-9]{0,9})&token=([\w-]{43})$/.exec(location.hash.slice(1));
 history.replaceState(null, "", location.pathname + location.search);

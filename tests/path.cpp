@@ -6,7 +6,7 @@
 #include <QTextStream>
 #include <cstdio>
 
-using namespace flux;
+using namespace nova;
 namespace {
 class Pattern final : public Capture {
     QImage image{320,180,QImage::Format_RGB32};
@@ -22,8 +22,8 @@ int endpoint(bool host,bool relay) {
     QEventLoop loop;
     bool accepted=false,frames=false,grant=false,reply=false,closed=false;
     QString route;
-    Link link([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
-              {},[](const flux::Display &,Input){});
+    Link link([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();},
+              {},[](const nova::Display &,Input){});
     auto send=[&](QString s){QTextStream(stdout)<<s<<Qt::endl;};
     QObject::connect(&link,&Link::invitation,&loop,send);
     QObject::connect(&link,&Link::verification,&loop,[&](QString code){send("Code "+code);});
@@ -101,18 +101,18 @@ int main(int argc,char **argv) {
     QSslSocket::setActiveBackend("openssl");
     auto args=app.arguments();
     const bool relay=args.contains("--relay");
-    if (args.contains("--public-relays")) qputenv("FLUXDESK_PUBLIC_RELAYS","1");
-    if (relay && !qEnvironmentVariableIsSet("FLUXDESK_RELAY_URL") && qgetenv("FLUXDESK_PUBLIC_RELAYS")!="1") {
-        qWarning()<<"--relay requires FLUXDESK_RELAY_URL or explicit --public-relays consent.";
+    if (args.contains("--public-relays")) qputenv("NOVADESK_PUBLIC_RELAYS","1");
+    if (relay && !qEnvironmentVariableIsSet("NOVADESK_RELAY_URL") && qgetenv("NOVADESK_PUBLIC_RELAYS")!="1") {
+        qWarning()<<"--relay requires NOVADESK_RELAY_URL or explicit --public-relays consent.";
         return 2;
     }
-    if (relay) qputenv("FLUXDESK_RELAY_ONLY","1");
+    if (relay) qputenv("NOVADESK_RELAY_ONLY","1");
     if (args.contains("--pair")) {
         auto path=args.value(args.indexOf("--pair")+1);
         return pair(path.isEmpty() || path.startsWith("--")?app.applicationFilePath():path,relay);
     }
     if (args.contains("--host")) return endpoint(true,relay);
     if (args.contains("--viewer")) return endpoint(false,relay);
-    qInfo()<<"Choose --host, --viewer or --pair [other executable]. Configure FLUXDESK_RELAY_URL or opt in with --public-relays. Add --relay to disable direct UDP.";
+    qInfo()<<"Choose --host, --viewer or --pair [other executable]. Configure NOVADESK_RELAY_URL or opt in with --public-relays. Add --relay to disable direct UDP.";
     return 2;
 }

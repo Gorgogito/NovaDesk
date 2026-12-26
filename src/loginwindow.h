@@ -13,7 +13,7 @@
 // starts, as root and without a window, only while the login window shows.
 // It answers the saved devices that the administrator allowed, as the Windows
 // service does before sign-in. Signing in ends it, and the person's own
-// FluxDesk takes over their saved devices.
+// NovaDesk takes over their saved devices.
 //
 // Three places hold the state:
 // - the store, readable only by root, with the host keys, settings and the
@@ -22,7 +22,7 @@
 // - the list of devices that the person still allows, in their own folder.
 //   The agent serves only devices in both lists, each with the permissions
 //   that both grant. Removing a device or a permission needs no administrator.
-namespace flux::LoginWindow {
+namespace nova::LoginWindow {
 struct Status {
     bool installed=false; // Set up on this Mac.
     bool ours=false;      // With the saved access of this person and edition.

@@ -8,7 +8,7 @@
 #include <QSettings>
 #include <QTemporaryFile>
 
-namespace flux::RecordingIndex {
+namespace nova::RecordingIndex {
 QJsonArray entries() {
     return QJsonDocument::fromJson(QSettings().value("recordingIndex").toByteArray()).array();
 }
@@ -62,7 +62,7 @@ QString archive(const QJsonObject &entry,const QString &directory) {
     const auto root=folder.canonicalFilePath();
     if (root.isEmpty()) return refuse("the folder is not usable.");
     QFile file(entry["path"].toString());
-    QTemporaryFile output(QDir(root).filePath(".fluxdesk-XXXXXX.partial"));
+    QTemporaryFile output(QDir(root).filePath(".novadesk-XXXXXX.partial"));
     if (!file.open(QIODevice::ReadOnly) || !output.open()) return refuse(file.isOpen()?output.errorString():file.errorString());
     QCryptographicHash content(QCryptographicHash::Sha256);
     auto remaining=entry["bytes"].toInteger();

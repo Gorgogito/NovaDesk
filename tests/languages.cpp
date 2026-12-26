@@ -9,7 +9,7 @@
 #include <QStandardPaths>
 #include <cstdio>
 #include <cstdlib>
-using namespace flux;
+using namespace nova;
 static void check(bool ok,const QString &what) {
     if (ok) return;
     fprintf(stderr,"%s\n",qPrintable(what));std::exit(1);
@@ -17,15 +17,17 @@ static void check(bool ok,const QString &what) {
 int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QApplication app(argc,argv);
-    QCoreApplication::setOrganizationName("FluxDeskCheck");QCoreApplication::setApplicationName("Languages");
+    QCoreApplication::setOrganizationName("NovaDeskCheck");QCoreApplication::setApplicationName("Languages");
     QSettings().clear();
     const std::pair<QStringList,QString> wishes[]{{{"en-IN","hi-IN"},"en"},{{"gu-IN","hi-Deva-IN"},"hi"},{{"pt-PT"},"pt-BR"},{{"es-419","en-US"},"es"},
         {{"zh-Hans-CN"},"zh-CN"},{{"zh-Hant-HK"},"zh-TW"},{{"zh-TW"},"zh-TW"},{{"zh"},"zh-CN"},{{"ur-PK"},"ur"},{{"C"},"en"},{{},"en"}};
     for (const auto &[wanted,code]:wishes) check(Language::match(wanted)==code,wanted.join(' ')+" gives "+Language::match(wanted));
-    check(Language::chosen().isEmpty(),"A language was chosen before anyone did");
+    check(Language::chosen()=="es","Spanish is not the default");
     Language::choose("de");check(Language::chosen()=="de","The choice was not kept");
-    QSettings().setValue("language","xx");check(Language::chosen().isEmpty(),"An unknown language was accepted");
-    Language::choose({});check(!QSettings().contains("language"),"Following the system left a choice behind");
+    QSettings().setValue("language","xx");check(Language::chosen()=="es","An unknown language was accepted");
+    Language::choose({});check(Language::chosen().isEmpty(),"Following the system was not kept");
+    QSettings().remove("language");Language::start();check(Language::current()=="es","The app does not start in Spanish");
+    check(QLocale().language()==QLocale::Spanish,"Dates and numbers are not Spanish");Language::use("en");
 
     QFile file(":/languages/en.txt");check(file.open(QIODevice::ReadOnly),"The English text is missing");
     auto lines=QString::fromUtf8(file.readAll()).split('\n');lines.removeLast();

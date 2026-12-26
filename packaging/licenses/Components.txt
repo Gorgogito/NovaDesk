@@ -1,10 +1,10 @@
-FluxDesk 1.0.0 dependency notices
+NovaDesk 1.0.0 dependency notices
 
 The binary versions below describe the Windows x64 reference build.
 Other kits and operating systems can supply different builds of Qt,
 OpenSSL and FFmpeg. Check the actual libraries before redistribution.
 
-fluxnet uses iroh 1.7.0 with Tokio, subtle and their dependencies.
+novanet uses iroh 1.7.0 with Tokio, subtle and their dependencies.
 See Internet.txt for versions, source links, notices and license texts.
 On a desktop it also contains russh 0.66.2 (Apache 2.0, changed for FluxDesk),
 russh-sftp 4.0.0 and alacritty_terminal 0.26.0 (both Apache 2.0) for SSH.
@@ -32,13 +32,13 @@ https://github.com/mackron/miniaudio/tree/0.11.23
 LZ4 1.10.0, BSD 2-Clause
 https://github.com/lz4/lz4/tree/v1.10.0
 
-Builds configured with -DFLUX_FREERDP=ON only, such as packaging/mac.sh --rdp,
+Builds configured with -DNOVA_FREERDP=ON only, such as packaging/mac.sh --rdp,
 not the release packages
 FreeRDP 3.35.0, dynamically linked, Apache 2.0
 https://github.com/FreeRDP/FreeRDP/releases/tag/3.35.0
 See FreeRDP.txt for the license and notices.
 
-Builds configured with -DFLUX_LIBUSB=ON only, not the release packages
+Builds configured with -DNOVA_LIBUSB=ON only, not the release packages
 libusb 1.0, tested with 1.0.29, dynamically linked, LGPL 2.1 or later
 https://github.com/libusb/libusb
 See libusb.txt for the license and notices.

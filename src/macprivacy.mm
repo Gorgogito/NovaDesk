@@ -12,21 +12,21 @@
 #include <thread>
 
 // Each display gets a black window above everything else, the menu bar and
-// the Dock included. FluxDesk's own capture leaves these windows out, so the
-// viewer still sees the desktop. Clicks that FluxDesk injects go through them.
-@interface FluxCurtainWindow : NSWindow
+// the Dock included. NovaDesk's own capture leaves these windows out, so the
+// viewer still sees the desktop. Clicks that NovaDesk injects go through them.
+@interface NovaCurtainWindow : NSWindow
 @end
-@implementation FluxCurtainWindow
+@implementation NovaCurtainWindow
 - (BOOL)canBecomeKeyWindow {return NO;}
 - (BOOL)canBecomeMainWindow {return NO;}
 - (NSRect)constrainFrameRect:(NSRect)frame toScreen:(NSScreen *)screen {return frame;}
 @end
-@interface FluxCurtainView : NSView
+@interface NovaCurtainView : NSView
 @property(nonatomic,copy) NSString *who;
 @property(nonatomic) int countdown;
 @property(nonatomic) BOOL dark;
 @end
-@implementation FluxCurtainView
+@implementation NovaCurtainView
 - (BOOL)isOpaque {return self.dark;}
 - (void)drawRect:(NSRect)dirty {
     // Clear until the capture leaves this window out.
@@ -39,7 +39,7 @@
     NSColor *dim=[NSColor colorWithSRGBRed:150/255. green:158/255. blue:170/255. alpha:1];
     struct Line {NSString *text;CGFloat size;NSFontWeight weight;NSColor *color;};
     const Line lines[]{
-        {[NSString stringWithFormat:@"%s  ·  %@",flux::brand::name,flux::brand::madeBy().toNSString()],unit,NSFontWeightSemibold,[NSColor colorWithSRGBRed:34/255. green:211/255. blue:238/255. alpha:1]},
+        {[NSString stringWithFormat:@"%s  ·  %@",nova::brand::name,nova::brand::madeBy().toNSString()],unit,NSFontWeightSemibold,[NSColor colorWithSRGBRed:34/255. green:211/255. blue:238/255. alpha:1]},
         {@"This computer is in use from another device",unit*3/2,NSFontWeightSemibold,
          [NSColor colorWithSRGBRed:235/255. green:238/255. blue:242/255. alpha:1]},
         {self.who.length?[self.who stringByAppendingString:@" is connected."]:@"",unit,NSFontWeightRegular,dim},
@@ -59,7 +59,7 @@
 }
 @end
 
-namespace flux {
+namespace nova {
 quint64 injectionTag() {
     static const quint64 tag=QRandomGenerator::system()->generate64()|1;
     return tag;
@@ -276,7 +276,7 @@ public:
         for (NSUInteger i=0;i<screens.count;++i) {
             const NSRect frame=screens[i].frame;
             if (i<windows.count) {[windows[i] setFrame:frame display:YES];continue;}
-            FluxCurtainWindow *sheet=[[FluxCurtainWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskBorderless
+            NovaCurtainWindow *sheet=[[NovaCurtainWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskBorderless
                                                                              backing:NSBackingStoreBuffered defer:NO];
             sheet.releasedWhenClosed=NO;sheet.opaque=NO;sheet.backgroundColor=NSColor.clearColor;sheet.hasShadow=NO;
             sheet.ignoresMouseEvents=YES;sheet.excludedFromWindowsMenu=YES;
@@ -284,7 +284,7 @@ public:
             sheet.level=CGShieldingWindowLevel();
             sheet.collectionBehavior=NSWindowCollectionBehaviorCanJoinAllSpaces|NSWindowCollectionBehaviorStationary|
                 NSWindowCollectionBehaviorIgnoresCycle|NSWindowCollectionBehaviorFullScreenAuxiliary;
-            FluxCurtainView *view=[[FluxCurtainView alloc] initWithFrame:NSMakeRect(0,0,frame.size.width,frame.size.height)];
+            NovaCurtainView *view=[[NovaCurtainView alloc] initWithFrame:NSMakeRect(0,0,frame.size.width,frame.size.height)];
             view.who=who;
             sheet.contentView=view;
             [sheet orderFrontRegardless];
@@ -296,9 +296,9 @@ public:
         numbers=std::move(list);
     }
     void dark(const std::vector<uint32_t> &hidden,int countdown) {
-        for (FluxCurtainWindow *sheet in windows) {
+        for (NovaCurtainWindow *sheet in windows) {
             if (std::find(hidden.begin(),hidden.end(),uint32_t(sheet.windowNumber))==hidden.end()) continue;
-            auto *view=static_cast<FluxCurtainView *>(sheet.contentView);
+            auto *view=static_cast<NovaCurtainView *>(sheet.contentView);
             view.dark=YES;view.countdown=countdown;
             sheet.opaque=YES;sheet.backgroundColor=NSColor.blackColor;
             [view setNeedsDisplay:YES];
@@ -319,7 +319,7 @@ public:
     }
 private:
     NSString *who;
-    NSMutableArray<FluxCurtainWindow *> *windows=[NSMutableArray array];
+    NSMutableArray<NovaCurtainWindow *> *windows=[NSMutableArray array];
     id watcher=nil;
     std::mutex lock;
     std::vector<uint32_t> numbers;
@@ -434,7 +434,7 @@ public:
     explicit MacCover(std::shared_ptr<Curtain> c):curtain(std::move(c)) {}
     ~MacCover() override {curtain->lift();}
     void lock() override {curtain->lock();}
-    // The tap tells FluxDesk's pen apart from a pen here like all its input.
+    // The tap tells NovaDesk's pen apart from a pen here like all its input.
     void pen(bool) override {}
 private:
     std::shared_ptr<Curtain> curtain;

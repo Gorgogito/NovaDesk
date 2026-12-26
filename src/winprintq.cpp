@@ -1,5 +1,5 @@
 // The Windows side of the session printer: the built-in Microsoft Print to
-// PDF driver writes each job to a file in a folder of this user, and FluxDesk
+// PDF driver writes each job to a file in a folder of this user, and NovaDesk
 // takes the file from there. No driver of our own is installed. Only Qt is
 // used here, so the tests run it on every system, but only Windows uses it.
 #include "printqueue.h"
@@ -14,7 +14,7 @@
 #include <windows.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int pollMs=500;
 constexpr int patience=20; // Looks at an unchanged file that is not a whole PDF yet.
@@ -25,7 +25,7 @@ QString quoted(QString text) {
     // PowerShell takes typographic quotes for plain ones. Those go by number.
     text.replace('\'',"''");
     // What the input reads depends on the code page beyond ASCII, so those
-    // characters go by their number: ('FluxDesk '+[char]8211+' Office').
+    // characters go by their number: ('NovaDesk '+[char]8211+' Office').
     QString safe;
     bool plain=true;
     for (const QChar c:std::as_const(text)) {
@@ -61,10 +61,10 @@ QueueCommand powershell(QString script) {
 QueueSpec windowsQueue(const QString &viewer,const QString &folder,const QString &tag) {
     QueueSpec spec;
     spec.kind=QueueSpec::Windows;spec.tag=tag;
-    spec.name=QString::fromUtf8("FluxDesk – ")+viewerLabel(viewer);
+    spec.name=QString::fromUtf8("NovaDesk – ")+viewerLabel(viewer);
     spec.description=spec.name;
-    spec.location="FluxDesk session";
-    spec.port=QDir::toNativeSeparators(QDir(folder).filePath("fluxdesk-"+tag+".pdf"));
+    spec.location="NovaDesk session";
+    spec.port=QDir::toNativeSeparators(QDir(folder).filePath("novadesk-"+tag+".pdf"));
     if (tag.size()!=8 || folder.isEmpty()) spec.name.clear();
     return spec;
 }
@@ -104,7 +104,7 @@ QString spoolFolder() {
 bool spoolPort(const QString &port,const QString &tag,const QString &folder) {
     static const QRegularExpression hex("^[0-9a-f]{8}$");
     const QFileInfo file(QDir::fromNativeSeparators(port)),parent(file.path()),expected(QDir::fromNativeSeparators(folder));
-    if (port.isEmpty() || folder.isEmpty() || !hex.match(tag).hasMatch() || file.fileName()!="fluxdesk-"+tag+".pdf") return false;
+    if (port.isEmpty() || folder.isEmpty() || !hex.match(tag).hasMatch() || file.fileName()!="novadesk-"+tag+".pdf") return false;
 #ifdef _WIN32
     constexpr auto sensitivity=Qt::CaseInsensitive;
 #else
@@ -116,7 +116,7 @@ bool spoolPort(const QString &port,const QString &tag,const QString &folder) {
 void purgeSpool(const QString &port) {
     // Only the files of a session printer in the spool folder, whatever a
     // record in the settings says.
-    static const QRegularExpression own("^fluxdesk-([0-9a-f]{8})\\.pdf$"),part("^fluxdesk-[0-9a-f]{8}\\.pdf\\.[0-9]{1,9}\\.part$");
+    static const QRegularExpression own("^novadesk-([0-9a-f]{8})\\.pdf$"),part("^novadesk-[0-9a-f]{8}\\.pdf\\.[0-9]{1,9}\\.part$");
     const QFileInfo file(QDir::fromNativeSeparators(port));
     const auto match=own.match(file.fileName());
     if (!match.hasMatch() || !spoolPort(port,match.captured(1),spoolFolder())) return;

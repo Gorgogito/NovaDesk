@@ -1,7 +1,7 @@
 #pragma once
 // Covers the displays of this computer while someone works on it from afar,
 // and ignores its own keyboard, mouse and touch screen. Capture does not see
-// the cover, and input that FluxDesk injects passes through it.
+// the cover, and input that NovaDesk injects passes through it.
 //
 // The service starts this with the right to stay above the taskbar, the Start
 // menu and notifications. Windows gives that right to no ordinary program.
@@ -44,11 +44,11 @@ inline void paint(HWND window) {
     const auto held=escape ? GetTickCount64()-escape : 0;
     struct Line {std::wstring text;int size,weight;COLORREF color;};
     const Line lines[]{
-        {L"FluxDesk  \u00b7  Made by TLK Industries",unit,600,RGB(34,211,238)},
-        {L"This computer is in use from another device",unit*3/2,600,RGB(235,238,242)},
-        {who.empty() ? L"" : who+L" is connected.",unit,400,RGB(150,158,170)},
-        {held ? L"Keep holding. The session ends in "+std::to_wstring((holdToEnd-std::min(held,ULONGLONG(holdToEnd)))/1000+1)+L"."
-              : L"To end the session and lock Windows, hold Esc for three seconds.",unit,400,RGB(150,158,170)}
+        {L"NovaDesk  \u00b7  Based on FluxDesk by TLK Industries",unit,600,RGB(34,211,238)},
+        {L"Este equipo se est\u00e1 usando desde otro dispositivo",unit*3/2,600,RGB(235,238,242)},
+        {who.empty() ? L"" : who+L" est\u00e1 conectado.",unit,400,RGB(150,158,170)},
+        {held ? L"Mant\u00e9n presionado. La sesi\u00f3n termina en "+std::to_wstring((holdToEnd-std::min(held,ULONGLONG(holdToEnd)))/1000+1)+L"."
+              : L"Para terminar la sesi\u00f3n y bloquear Windows, mant\u00e9n presionada Esc tres segundos.",unit,400,RGB(150,158,170)}
     };
     // Move a little every minute, so that nothing burns into the panel.
     const int drift=int(GetTickCount64()/60000%5-2)*unit;
@@ -93,7 +93,7 @@ inline LRESULT CALLBACK mouse(int code,WPARAM w,LPARAM l) {
     if (code!=HC_ACTION) return CallNextHookEx(nullptr,code,w,l);
     const auto &event=*reinterpret_cast<MSLLHOOKSTRUCT *>(l);
     // Windows makes mouse events out of a pen's, also of the one that
-    // FluxDesk injects, and marks them like this.
+    // NovaDesk injects, and marks them like this.
     const bool pen=(event.dwExtraInfo&0xffffff00)==0xff515700;
     if (pen || (event.flags&LLMHF_INJECTED)) return CallNextHookEx(nullptr,code,w,l);
     const int button=w==WM_LBUTTONUP ? VK_LBUTTON : w==WM_RBUTTONUP ? VK_RBUTTON : w==WM_MBUTTONUP ? VK_MBUTTON : 0;
@@ -117,7 +117,7 @@ inline bool cover() {
     bool ok=!areas.empty();
     for (const auto &r:areas) {
         auto window=CreateWindowExW(WS_EX_TOPMOST|WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,
-            L"FluxDeskCurtain",L"FluxDesk privacy mode",WS_POPUP,r.left,r.top,r.right-r.left,r.bottom-r.top,
+            L"NovaDeskCurtain",L"NovaDesk privacy mode",WS_POPUP,r.left,r.top,r.right-r.left,r.bottom-r.top,
             nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
         if (!window) {ok=false;break;}
         next.push_back(window);
@@ -157,7 +157,7 @@ inline int run(HANDLE parent,const HANDLE (&events)[5],const std::wstring &name)
     if (version.dwBuildNumber<19041) return 10; // It would be black on the other side too.
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW type{};
-    type.lpfnWndProc=&receive;type.hInstance=GetModuleHandleW(nullptr);type.lpszClassName=L"FluxDeskCurtain";
+    type.lpfnWndProc=&receive;type.hInstance=GetModuleHandleW(nullptr);type.lpszClassName=L"NovaDeskCurtain";
     type.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512 /* IDC_ARROW */));
     RegisterClassW(&type);
     for (int k=1;k<256;++k) heldKeys[k]=GetAsyncKeyState(k)&0x8000;
@@ -168,7 +168,7 @@ inline int run(HANDLE parent,const HANDLE (&events)[5],const std::wstring &name)
     auto mice=SetWindowsHookExW(WH_MOUSE_LL,&mouse,GetModuleHandleW(nullptr),0);
     if (!keys || !mice || !cover()) return 11;
     // Send every touch and pen to the cover. Needs the right to stay on top.
-    // It would take the pen that FluxDesk injects for the viewer as well.
+    // It would take the pen that NovaDesk injects for the viewer as well.
     bool holdingPen=false;
     const auto redirect=[&]{
         const bool viewer=WaitForSingleObject(events[Pen],0)==WAIT_OBJECT_0;

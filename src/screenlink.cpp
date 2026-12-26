@@ -9,7 +9,7 @@
 // Adding and removing virtual screens during a session. Earlier versions know
 // one at a time, as the last display. Between current ones, messages about a
 // particular screen end with its display number.
-namespace flux {
+namespace nova {
 void Link::enableVirtualScreen(ScreenFactory factory) {
     if (phase!=Phase::Live && phase!=Phase::Ended) screenFactory=std::move(factory);
 }

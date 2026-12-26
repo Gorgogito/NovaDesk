@@ -1,5 +1,5 @@
 #include "media.h"
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
 #include "phonevideo.h"
 #endif
 #include "log.h"
@@ -11,7 +11,7 @@
 #include <atomic>
 #include <cmath>
 #include <stdexcept>
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 #ifdef _WIN32
 #include "colorpass.h"
 #elif defined(__APPLE__)
@@ -27,9 +27,9 @@ extern "C" {
 #endif
 }
 #endif
-namespace flux {
+namespace nova {
 namespace {
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 using Frame = std::shared_ptr<AVFrame>;
 Frame frame() {
     auto f = av_frame_alloc();
@@ -236,7 +236,7 @@ struct Encoder::Impl : Engine {
         if (c.mode == Mode::Motion) options << "h264_qsv";
 #endif
     }
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 #ifdef _WIN32
     template<class T> using ComPtr = Microsoft::WRL::ComPtr<T>;
     std::unique_ptr<ColorPass> pass;
@@ -503,7 +503,7 @@ struct Encoder::Impl : Engine {
     Packet encode(Capture &source) {
         auto start = micros();
         Packet out;
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 #ifdef _WIN32
         chooseDepth(source);
         if (label.isEmpty() && !deep && source.texture() && !options.isEmpty()) {
@@ -562,7 +562,7 @@ Encoder::~Encoder() = default;
 void Encoder::setTargetKbps(int kbps) {
     if (p->targetKbps==kbps) return;
     p->targetKbps=kbps;
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     // NVENC supports in-place bitrate updates. Other backends retain
     // their original configuration and the sender adjusts capture pacing.
     if (p->ctx && p->label.startsWith("NVENC")) {
@@ -575,7 +575,7 @@ void Encoder::setTargetKbps(int kbps) {
 void Encoder::allowDeep(bool on) { p->deepWanted=on; }
 void Encoder::allowHevc444(bool on) { p->fullWanted=on; }
 bool Encoder::supportsHevc444() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return false;
 #else
     const auto any=[](const QList<QByteArray> &names){
@@ -586,7 +586,7 @@ bool Encoder::supportsHevc444() {
 #endif
 }
 void Encoder::testHevc444(Testing how) {
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
     hevcTesting=int(how);
 #else
     Q_UNUSED(how);
@@ -603,12 +603,12 @@ struct Decoder::Impl : Engine {
     std::unique_ptr<weave::ViewerScreen> screen;
     std::shared_ptr<weave::Crew> crew;
     std::shared_ptr<Surface> surface;
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
     std::unique_ptr<PhoneVideo> phone;
     Picture waiting;        // What its latest packet said.
 #endif
     explicit Impl(QSize s,bool g) : size(s),gpu(g) { check(supported(size),"Invalid stream dimensions."); }
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 #ifdef _WIN32
     static constexpr auto hwType = AV_HWDEVICE_TYPE_D3D11VA;
     static constexpr auto hwFmt = AV_PIX_FMT_D3D11;
@@ -731,13 +731,13 @@ struct Decoder::Impl : Engine {
             pic.surface = rgb;
             pic.decoder = "LZ4";
         } else {
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
             check(packet.codec==Codec::AVC420,"This device shows only ordinary video. Choose Motion or Weave for the picture on the other computer.");
             if (!phone) phone=std::make_unique<PhoneVideo>(size);
             pic.video=phone->decode(packet.data.view());
             pic.decoder=phone->name();
             waiting=pic;waiting.video={};waiting.bytes=0;
-#elif defined(FLUX_LITE)
+#elif defined(NOVA_LITE)
             throw std::runtime_error("This viewer requires a lossless stream.");
 #else
             if (ctx && opened != packet.codec) reset(); // The host turned HDR on or off, or changed encoders.
@@ -782,30 +782,30 @@ struct Decoder::Impl : Engine {
     }
 };
 bool Decoder::supportsAvc() {
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
     return PhoneVideo::available();
-#elif defined(FLUX_LITE)
+#elif defined(NOVA_LITE)
     return false;
 #else
     return avcodec_find_decoder(AV_CODEC_ID_H264)!=nullptr;
 #endif
 }
 bool Decoder::supportsAvc444() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return false;
 #else
     return supportsAvc();
 #endif
 }
 bool Decoder::supportsDeep() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return false;
 #else
     return avcodec_find_decoder(AV_CODEC_ID_HEVC)!=nullptr;
 #endif
 }
 bool Decoder::supportsHevc444() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return false;
 #else
     // Wrappers of graphics drivers may lack 4:4:4.
@@ -820,7 +820,7 @@ Decoder::Decoder(QSize s,bool g) : p(std::make_unique<Impl>(s,g)) {}
 Decoder::~Decoder() = default;
 Picture Decoder::decode(const Packet &packet) { return p->decode(packet); }
 void Decoder::prepare() { p->prepare(); }
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
 bool Decoder::behind() const {return p->phone && p->phone->behind();}
 Picture Decoder::late(int waitMs) {
     auto pic=p->waiting;
@@ -828,7 +828,7 @@ Picture Decoder::late(int waitMs) {
     return pic;
 }
 #endif
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 namespace {
 // An HDR frame in ordinary color. The viewer's shader does the same.
 QImage fromDeep(const AVFrame &f) {
@@ -882,10 +882,10 @@ QImage Picture::image() const {
         std::lock_guard lock(surface->guard);
         return surface->image.copy();
     }
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
     if (video) return video->image();
 #endif
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return rgb;
 #else
     if (!yuv) return rgb;

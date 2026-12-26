@@ -3,7 +3,7 @@
 #include <QtEndian>
 #include <chrono>
 
-namespace flux {
+namespace nova {
 QByteArray packPad(int index,bool connected,const PadState &s) {
     QByteArray b(14,0);
     auto *p=b.data();
@@ -123,7 +123,7 @@ QString padsUnsupported() {
 #elif defined(Q_OS_MACOS)
     // Virtual HID devices and DriverKit both need an entitlement that Apple
     // grants on request. Without it macOS refuses the device.
-    return "macOS lets only apps with a special permission from Apple add game controllers, and FluxDesk does not have it. "
+    return "macOS lets only apps with a special permission from Apple add game controllers, and NovaDesk does not have it. "
            "Gamepads of this Mac still work when you connect to Windows or Linux.";
 #else
     return "Gamepads are not available on this system.";

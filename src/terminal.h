@@ -4,7 +4,7 @@
 #include <QBasicTimer>
 #include <QPointer>
 
-namespace flux {
+namespace nova {
 // The window of one remote terminal: paints its cells, and turns keys, text
 // and the mouse into what programs there expect.
 class TerminalView final : public QAbstractScrollArea {

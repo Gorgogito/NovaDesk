@@ -31,7 +31,7 @@
 //   D id                         remove a mark, or all of them with id 0
 //   K frame n (id state confidence x y scale angle)×n jpeg
 //                                video with where each mark is on it
-namespace flux {
+namespace nova {
 namespace {
 constexpr int record=11;          // bytes for each mark in a K frame
 constexpr int strokePoints=32;

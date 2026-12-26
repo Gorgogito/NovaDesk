@@ -172,7 +172,7 @@ class Background(threading.Thread):
     Each module ticks in its own thread, so a slow service holds up only its own feature."""
 
     def __init__(self, ws, interval=30):
-        super().__init__(name="flux-background", daemon=True)
+        super().__init__(name="nova-background", daemon=True)
         self.ws, self.interval, self.halt = ws, interval, threading.Event()
 
     def run(self):
@@ -182,7 +182,7 @@ class Background(threading.Thread):
                 # A tick that is still running is not started a second time.
                 if hasattr(module, "tick") and not (module in running and running[module].is_alive()):
                     running[module] = threading.Thread(target=self.ws.extensions.tick, args=(self.ws, module),
-                                                       name="flux-" + module.__name__.rsplit(".", 1)[-1], daemon=True)
+                                                       name="nova-" + module.__name__.rsplit(".", 1)[-1], daemon=True)
                     running[module].start()
             self.halt.wait(self.interval)
 

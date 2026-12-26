@@ -9,7 +9,7 @@
 #include <functional>
 #include <memory>
 
-namespace flux {
+namespace nova {
 namespace drive {
 // Each message rides on the session's tool channel, which refuses anything
 // over 32 KiB and ends the session when a peer floods it.

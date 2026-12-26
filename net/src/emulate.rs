@@ -1,7 +1,7 @@
 //! A slow, lossy link between two real endpoints on one computer. Compiled
 //! only with the `emulate` feature, which no package enables.
 //!
-//! FLUXDESK_EMULATE holds key=value pairs: `down` and `up` in kbit/s as the
+//! NOVADESK_EMULATE holds key=value pairs: `down` and `up` in kbit/s as the
 //! viewer sees them, `delay` each way, `jitter` and `queue` in milliseconds,
 //! `loss` in percent, `burst` for the mean length of a run of losses. `later`
 //! holds a second `down` that applies from `at` seconds onward, until `until`.
@@ -72,7 +72,7 @@ impl Lane {
 
 /// The address to dial instead of `target`, if a link is being emulated.
 pub fn through(target: SocketAddr) -> SocketAddr {
-    let Ok(text) = env::var("FLUXDESK_EMULATE") else {
+    let Ok(text) = env::var("NOVADESK_EMULATE") else {
         return target;
     };
     let get = |key: &str, default: f64| {

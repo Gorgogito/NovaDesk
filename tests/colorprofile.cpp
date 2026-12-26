@@ -21,7 +21,7 @@
 #include <sys/resource.h>
 #endif
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -196,12 +196,12 @@ void transforms() {
 struct Solid final : Capture {
     QImage image;
     int n=0;
-    explicit Solid(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(200,100,50));}
+    explicit Solid(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(200,100,50));}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> solid(const flux::Display &d,int,Sound) {return std::make_unique<Solid>(d);}
+std::unique_ptr<Capture> solid(const nova::Display &d,int,Sound) {return std::make_unique<Solid>(d);}
 struct Pair {
     Link host{&solid};
     Link viewer;
@@ -249,7 +249,7 @@ void session(bool quic) {
     {
         Pair pair;
         int asked=0;
-        pair.host.setProfileSource([&](const flux::Display &d){++asked;return d.id=="one"?real:large;});
+        pair.host.setProfileSource([&](const nova::Display &d){++asked;return d.id=="one"?real:large;});
         pair.connectAll(quic);
         check(pair.abilities&ColorProfiles,"profiles were not agreed");
         until(300,[]{return false;});
@@ -280,7 +280,7 @@ void session(bool quic) {
     for (const bool olderHost:{false,true}) {
         Pair pair;
         int asked=0;
-        pair.host.setProfileSource([&](const flux::Display &){++asked;return real;});
+        pair.host.setProfileSource([&](const nova::Display &){++asked;return real;});
         (olderHost?pair.host:pair.viewer).limitAbilities(~quint32(ColorProfiles));
         pair.connectAll(quic);
         std::unique_ptr<QMenu> menu;
@@ -295,7 +295,7 @@ void session(bool quic) {
     // A host that does not know the colors of a display says so.
     {
         Pair pair;
-        pair.host.setProfileSource([&](const flux::Display &d){return d.id=="one"?QByteArray("not a profile"):QByteArray();});
+        pair.host.setProfileSource([&](const nova::Display &d){return d.id=="one"?QByteArray("not a profile"):QByteArray();});
         pair.connectAll(quic);
         pair.session.setColorMatching(true);
         check(until(5000,[&]{return pair.received.size()==2;}) && pair.received[0].isEmpty() && pair.received[1].isEmpty(),
@@ -355,7 +355,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("ProfileTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("ProfileTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     try {

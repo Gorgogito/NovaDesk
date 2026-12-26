@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-TOOLS = pathlib.Path(os.environ.get("FLUX_INTEROP_DIR") or ROOT / "build-tools" / "interop")
+TOOLS = pathlib.Path(os.environ.get("NOVA_INTEROP_DIR") or ROOT / "build-tools" / "interop")
 LOOPBACK = "127.0.0.1"
 
 
@@ -64,7 +64,7 @@ class Authority:
         self.oid, self.usage = NameOID, ExtendedKeyUsageOID
         self.folder = pathlib.Path(folder)
         self.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "FluxDesk interop test CA")])
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "NovaDesk interop test CA")])
         now = datetime.now(timezone.utc)
         self.cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
                      .public_key(self.key.public_key()).serial_number(x509.random_serial_number())
@@ -220,7 +220,7 @@ class Run(unittest.TestCase):
         self.name, self.authority = name, authority
         self.maxDiff = None
         self.stack = contextlib.ExitStack()
-        self.folder = pathlib.Path(self.stack.enter_context(tempfile.TemporaryDirectory(prefix=f"flux-{name}-")))
+        self.folder = pathlib.Path(self.stack.enter_context(tempfile.TemporaryDirectory(prefix=f"nova-{name}-")))
         self.steps = []
 
     def runTest(self):  # unittest.TestCase needs a test method to exist.
@@ -407,7 +407,7 @@ class Browser:
 
 def java():
     """A Java runtime that works. /usr/bin/java on macOS is only a stub without a JDK."""
-    candidates = [os.environ.get("FLUX_INTEROP_JAVA"),
+    candidates = [os.environ.get("NOVA_INTEROP_JAVA"),
                   os.path.join(os.environ["JAVA_HOME"], "bin", "java") if os.environ.get("JAVA_HOME") else None,
                   "/opt/homebrew/opt/openjdk@21/bin/java", "/opt/homebrew/opt/openjdk@17/bin/java",
                   "/opt/homebrew/opt/openjdk/bin/java", "/usr/local/opt/openjdk/bin/java", shutil.which("java")]

@@ -6,7 +6,7 @@
 // FFmpeg and AVFoundation both name a type AVMediaType.
 #define AVMediaType FFmpegMediaType
 #include "media.h"
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 extern "C" {
 #include <libavutil/log.h>
 #include <libavutil/pixfmt.h>
@@ -22,7 +22,7 @@ extern "C" {
 #include <stdexcept>
 #include <vector>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 CVPixelBufferRef make(OSType format,QSize size) {
@@ -184,7 +184,7 @@ void conversion() {
     qInfo()<<"Conversion within"<<worst<<"step of BT.2100 at every pixel";
 }
 
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 double nits(double signal) {
     const double e=std::pow(signal,1/78.84375);
     return 10000*std::pow(std::max(e-0.8359375,0.)/(18.8515625-18.6875*e),1/0.1593017578125);
@@ -341,13 +341,13 @@ int real() {
 int main(int argc,char **argv) {
     try {
         @autoreleasepool {
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
             av_log_set_level(AV_LOG_ERROR);
             if (argc>1 && !std::strcmp(argv[1],"--real")) return real();
 #endif
             configuration();
             conversion();
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
             roundTrip({1920,1080},120);
             roundTrip({3840,2160},60);
 #endif

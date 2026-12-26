@@ -9,7 +9,7 @@
 #include <QVector>
 #include <array>
 
-namespace flux::usbip {
+namespace nova::usbip {
 constexpr quint16 version=0x0111;
 constexpr int headerSize=48;           // Every request and reply starts with this.
 constexpr int recordSize=312;          // One device in OP_REP_DEVLIST and OP_REP_IMPORT.
@@ -86,7 +86,7 @@ QByteArray record(const Device &device,bool classes);
 qsizetype parseRecord(QByteArrayView in,Device &out,bool classes);
 }
 
-namespace flux::usb {
+namespace nova::usb {
 enum : quint8 { AudioClass=0x01, CommClass=0x02, HidClass=0x03, ImageClass=0x06, PrinterClass=0x07, StorageClass=0x08,
                 HubClass=0x09, SmartCardClass=0x0b, VideoClass=0x0e, WirelessClass=0xe0, MiscClass=0xef, VendorClass=0xff };
 // What a device is for, from the strictest of its interfaces.

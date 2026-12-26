@@ -25,7 +25,7 @@
 #include <X11/XKBlib.h>
 #include <X11/Xatom.h>
 
-namespace flux {
+namespace nova {
 // libXext keeps one list for the connections of all threads. With the last of
 // them it frees the list, without a lock, even while another thread is about to
 // join (_xgeDpyClose in its Xge.c). That crashed the app when a session began
@@ -210,7 +210,7 @@ public:
             self.shrink();
             return VirtualScreen::failed("The window manager could not extend the X11 desktop.");
         }
-        const auto name="FluxDesk-"+QUuid::createUuid().toString(QUuid::Id128);
+        const auto name="NovaDesk-"+QUuid::createUuid().toString(QUuid::Id128);
         XRRMonitorInfo info{};
         info.name=XInternAtom(x,name.toLatin1().constData(),False);
         info.x=area.x();info.width=area.width();info.height=area.height();
@@ -243,7 +243,7 @@ bool x11() {
            && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY");
 }
 bool wayland() {
-#ifdef FLUX_X11_ONLY
+#ifdef NOVA_X11_ONLY
     return false;
 #else
     return QGuiApplication::platformName().startsWith("wayland");
@@ -361,7 +361,7 @@ void wakeDisplays() {
 }
 VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (cancelled->load()) return {};
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
     if (wayland()) {
         if (!portalVirtualAvailable())
             return VirtualScreen::failed("This Wayland desktop does not offer virtual monitors through its screen picker.");
@@ -387,7 +387,7 @@ bool requestPermissions(bool control,QString &why) {
         return !control;
     }
     if (!x11()) {
-#ifdef FLUX_X11_ONLY
+#ifdef NOVA_X11_ONLY
         why="This build requires X11 to share a screen. You can still join as a viewer.";
 #else
         why="Use the native Qt Wayland plugin or sign in to X11. You can still join as a viewer.";
@@ -402,7 +402,7 @@ bool requestPermissions(bool control,QString &why) {
     return true;
 }
 std::unique_ptr<Capture> capture(const Display &d,int,Sound) {
-#ifndef FLUX_X11_ONLY
+#ifndef NOVA_X11_ONLY
     if (d.portal && wayland()) return portalCapture(d.pixels,d.virtualScreen);
 #endif
     if (d.portal || !x11()) throw std::runtime_error("Display session changed. Start a new share.");

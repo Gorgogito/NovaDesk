@@ -69,14 +69,14 @@ def deliver(request):
 
 class Settings:
     def __init__(self, config):
-        self.webhook = config.get("FLUX_ALERT_WEBHOOK", "")
-        self.secret = config.get("FLUX_ALERT_SECRET", "")
+        self.webhook = config.get("NOVA_ALERT_WEBHOOK", "")
+        self.secret = config.get("NOVA_ALERT_SECRET", "")
         require(not self.webhook or (https(self.webhook) and len(self.secret) >= 32),
-                "Set an HTTPS FLUX_ALERT_WEBHOOK and an independent 32+ character FLUX_ALERT_SECRET.", 400)
-        self.require_compliant = config.get("FLUX_REQUIRE_COMPLIANT", "0") == "1"
+                "Set an HTTPS NOVA_ALERT_WEBHOOK and an independent 32+ character NOVA_ALERT_SECRET.", 400)
+        self.require_compliant = config.get("NOVA_REQUIRE_COMPLIANT", "0") == "1"
         # Alerts add audit events for every device that reports health, so they start only on request.
-        self.alerts = config.get("FLUX_FLEET_ALERTS", "0") == "1"
-        self.vpn = networks(config.get("FLUX_VPN_NETWORKS", "").split(","), "FLUX_VPN_NETWORKS")
+        self.alerts = config.get("NOVA_FLEET_ALERTS", "0") == "1"
+        self.vpn = networks(config.get("NOVA_VPN_NETWORKS", "").split(","), "NOVA_VPN_NETWORKS")
         self.send = deliver
         self.reported = {}
         self.error = ""
@@ -597,8 +597,8 @@ def tick(ws):
             return
         payload = json.dumps({"alerts": batch}, separators=(",", ":")).encode()
         signature = hmac.new(settings.secret.encode(), str(now).encode() + b"." + payload, "sha256").hexdigest()
-        request = Request(settings.webhook, payload, {"Content-Type": "application/json", "X-Flux-Time": str(now),
-                                                      "X-Flux-Signature": "sha256=" + signature})
+        request = Request(settings.webhook, payload, {"Content-Type": "application/json", "X-Nova-Time": str(now),
+                                                      "X-Nova-Signature": "sha256=" + signature})
         try:
             settings.send(request)
         except (OSError, ValueError) as exc:

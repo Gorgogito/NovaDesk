@@ -7,7 +7,7 @@
 #include <QScrollArea>
 #include <QStyle>
 
-namespace flux::parts {
+namespace nova::parts {
 QLabel *label(const QString &text,const QString &id) {
     auto *l=new QLabel(text);l->setObjectName(id);l->setTextFormat(Qt::PlainText);
     if (QStringList{"body","note","warning","error","noticeText","bannerText"}.contains(id)) {

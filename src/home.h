@@ -22,7 +22,7 @@ class QSpinBox;
 class QButtonGroup;
 class QFrame;
 class QDialog;
-namespace flux {
+namespace nova {
 namespace parts {class Segments;}
 namespace ui {class Landscape;}
 class CodeDesk;
@@ -43,7 +43,7 @@ class UpdateWindow;
 class ShellDoor;
 struct SshHost;
 class Stats;
-// What a flux:// link, "--connect <code or invitation>" or "--saved <id>" asks
+// What a nova:// link, "--connect <code or invitation>" or "--saved <id>" asks
 // for. Only what could work is kept. None connects by itself.
 struct Launch {
     QString invitation,saved;

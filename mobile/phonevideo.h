@@ -5,7 +5,7 @@
 #include <QSize>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // A picture of 8 bit 4:2:0 video as the phone's decoder gave it.
 struct PhoneFrame {
     QByteArray data;

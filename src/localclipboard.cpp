@@ -10,7 +10,7 @@
 #include <windows.h>
 #endif
 
-namespace flux {
+namespace nova {
 #ifdef Q_OS_MACOS
 qint64 clipboardChanges();  // mac.mm
 bool clipboardConcealed();

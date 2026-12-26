@@ -1,7 +1,7 @@
 // A session must never look frozen without saying so and offering a way out:
 // what a viewer shows while nothing arrives, how it gets out of that, and that
 // a question in one window leaves the others alone. With --slow, which needs
-// the emulated link of FLUX_EMULATE, a large copy must not stop the picture.
+// the emulated link of NOVA_EMULATE, a large copy must not stop the picture.
 #include "design.h"
 #include "link.h"
 #include "viewer.h"
@@ -20,7 +20,7 @@
 #include <QTimer>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const QString &why) {if (!ok) throw std::runtime_error(why.toStdString());}
 bool until(int ms,const std::function<bool()> &ready) {
@@ -45,16 +45,16 @@ struct Moving final : Capture {
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> moving(const flux::Display &,int,Sound) {return std::make_unique<Moving>();}
+std::unique_ptr<Capture> moving(const nova::Display &,int,Sound) {return std::make_unique<Moving>();}
 Config desk() {
     Config cfg;cfg.mode=Mode::Weave;cfg.control=true;cfg.fps=30;
-    flux::Display d{"one","one",{0,0,640,360},{640,360}};
+    nova::Display d{"one","one",{0,0,640,360},{640,360}};
     cfg.screens.append(d);
     return cfg;
 }
 void stall(const QString &pictures) {
     int keys=0;
-    Link host{&moving,{},[&](const flux::Display &,Input e){if (e.action==Action::KeyDown) ++keys;}},viewer;
+    Link host{&moving,{},[&](const nova::Display &,Input e){if (e.action==Action::KeyDown) ++keys;}},viewer;
     ViewingSession session{&viewer,"Local",nullptr};
     bool returns=false;session.returns=[&](bool){return returns;};
     int frames=0;bool ended=false;QString why;
@@ -149,7 +149,7 @@ void questions() {
 // 512 KiB on the way all the time, as a copied picture has.
 void bulk() {
     constexpr int piece=32*1024,window=16;
-    Link host{&moving,{},[](const flux::Display &,Input){}},viewer;
+    Link host{&moving,{},[](const nova::Display &,Input){}},viewer;
     auto cfg=desk();cfg.options.tools=quint32(Files|Clipboard);cfg.relays=RelayAccess::Disabled;
     int frames=0,got=0,ready=0;bool ended=false;
     qint64 last=0,worst=0;bool counting=false;
@@ -183,7 +183,7 @@ void bulk() {
 }
 }
 int main(int argc,char **argv) {
-    QCoreApplication::setOrganizationName("FluxDeskCheck");QCoreApplication::setApplicationName("Freeze check");
+    QCoreApplication::setOrganizationName("NovaDeskCheck");QCoreApplication::setApplicationName("Freeze check");
     QApplication app(argc,argv);
     QTemporaryDir home;
     QStandardPaths::setTestModeEnabled(true);

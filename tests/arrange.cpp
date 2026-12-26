@@ -24,7 +24,7 @@
 #include <random>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace W=HostWire;
 using Arrange::Spot;
 namespace {
@@ -38,19 +38,19 @@ bool until(int ms,const std::function<bool()> &ready) {
     }
     return true;
 }
-flux::Display screen(QString id,QRect bounds,bool extra=false) {
-    flux::Display d{id,id,bounds,bounds.size()};
+nova::Display screen(QString id,QRect bounds,bool extra=false) {
+    nova::Display d{id,id,bounds,bounds.size()};
     d.hardwareId="hw-"+id;d.virtualScreen=extra;
     return d;
 }
 // The desktop of the host, as its system would show it.
 struct Desk final : Arranger {
     std::mutex mutex;
-    QVector<flux::Display> list;
+    QVector<nova::Display> list;
     std::atomic_int placed=0;
     std::atomic_bool refuse=false;
-    QVector<flux::Display> displays() override {std::lock_guard lock(mutex);return list;}
-    bool place(const QVector<flux::Display> &wanted) override {
+    QVector<nova::Display> displays() override {std::lock_guard lock(mutex);return list;}
+    bool place(const QVector<nova::Display> &wanted) override {
         if (refuse) return false;
         ++placed;
         for (const auto &d:wanted) move(d.id,d.bounds.topLeft());
@@ -68,18 +68,18 @@ struct Desk final : Arranger {
 struct Still final : Capture {
     QImage image;
     int n=0;
-    explicit Still(const flux::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(40,90,140));}
+    explicit Still(const nova::Display &d):image(d.pixels,QImage::Format_RGB32) {image.fill(qRgb(40,90,140));}
     bool acquire(int) override {image.setPixel(0,0,qRgb(++n%256,1,2));return true;}
     QImage pixels() override {return image;}
     void release() override {}
 };
-std::unique_ptr<Capture> still(const flux::Display &d,int,Sound) {return std::make_unique<Still>(d);}
+std::unique_ptr<Capture> still(const nova::Display &d,int,Sound) {return std::make_unique<Still>(d);}
 struct Pair {
     struct Hit {QString id;QPoint at;Input event;};
     QList<Hit> hits;
     std::shared_ptr<Desk> desk=std::make_shared<Desk>();
     // As inject() finds the point on the desktop.
-    Link host{&still,{},[this](const flux::Display &d,Input e){
+    Link host{&still,{},[this](const nova::Display &d,Input e){
         hits.append({d.id,{d.bounds.x()+qRound((d.bounds.width()-1)*e.x/65535.),d.bounds.y()+qRound((d.bounds.height()-1)*e.y/65535.)},e});
     }};
     Link viewer;
@@ -129,7 +129,7 @@ struct Pair {
     }
     ~Pair() {viewer.stop();host.stop();}
 };
-Config sharing(const QVector<flux::Display> &screens) {
+Config sharing(const QVector<nova::Display> &screens) {
     Config cfg;
     cfg.screens=screens;cfg.control=true;
     return cfg;
@@ -353,7 +353,7 @@ void returning() {
         return VirtualScreen{d,std::shared_ptr<void>(new int(0),[desk=pair.desk,id=d.id](void *p){
             delete static_cast<int *>(p);
             std::lock_guard lock(desk->mutex);
-            desk->list.removeIf([&](const flux::Display &x){return x.id==id;});
+            desk->list.removeIf([&](const nova::Display &x){return x.id==id;});
             for (auto &x:desk->list) if (x.id=="a") x.bounds.moveTopLeft({});
         }),{}};
     });
@@ -722,7 +722,7 @@ int main(int argc,char **argv) {
     QStandardPaths::setTestModeEnabled(true);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
-    app.setOrganizationName("FluxDesk");app.setApplicationName("ArrangeTest");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("ArrangeTest");
     app.setQuitOnLastWindowClosed(false);
     QSslSocket::setActiveBackend("openssl");
     const bool quic=app.arguments().contains("--quic");

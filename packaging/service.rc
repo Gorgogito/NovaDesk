@@ -1,8 +1,8 @@
 #include <winver.h>
-1 ICON "FluxDesk.ico"
+1 ICON "NovaDesk.ico"
 1 VERSIONINFO
- FILEVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
- PRODUCTVERSION FLUX_MAJOR,FLUX_MINOR,FLUX_PATCH,0
+ FILEVERSION NOVA_MAJOR,NOVA_MINOR,NOVA_PATCH,0
+ PRODUCTVERSION NOVA_MAJOR,NOVA_MINOR,NOVA_PATCH,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -10,14 +10,14 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "TLK Industries"
-            VALUE "FileDescription", "FluxDesk unattended access"
-            VALUE "FileVersion", FLUX_VERSION
-            VALUE "InternalName", "FluxService"
-            VALUE "LegalCopyright", "Copyright (C) 2026 TLK Industries. AGPL-3.0."
-            VALUE "ProductName", "FluxDesk"
-            VALUE "ProductVersion", FLUX_VERSION
-            VALUE "OriginalFilename", "FluxService.exe"
+            VALUE "CompanyName", "NovaDesk"
+            VALUE "FileDescription", "NovaDesk: acceso desatendido"
+            VALUE "FileVersion", NOVA_VERSION
+            VALUE "InternalName", "NovaService"
+            VALUE "LegalCopyright", "Copyright (C) 2026 The FluxDesk authors. AGPL-3.0-only"
+            VALUE "ProductName", "NovaDesk"
+            VALUE "ProductVersion", NOVA_VERSION
+            VALUE "OriginalFilename", "NovaService.exe"
         END
     END
     BLOCK "VarFileInfo"

@@ -5,7 +5,7 @@
 
 // One controller per display. All timing is in microseconds on the sender's
 // steady clock except a duration (never a timestamp) reported by the viewer.
-namespace flux {
+namespace nova {
 struct Delivery {
     std::int64_t acquired=0, encoded=0, bytes=0;
 };

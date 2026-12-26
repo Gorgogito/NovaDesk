@@ -14,7 +14,7 @@
 #include <QSettings>
 #include <QStyleHints>
 
-namespace flux {
+namespace nova {
 namespace {
 // Bits of a cell, see net/src/ssh/screen.rs.
 enum Flag : quint32 { Inverse=1, Bold=2, Italic=4, Underline=8, Wide=32, Spacer=64, Dim=128, Hidden=256, Strike=512, Lead=1024,

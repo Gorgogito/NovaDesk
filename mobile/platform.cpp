@@ -12,7 +12,7 @@
 #include <QPermissions>
 #include <stdexcept>
 
-namespace flux {
+namespace nova {
 QVector<Display> displays() {return {};}
 std::unique_ptr<Capture> capture(const Display &,int,Sound) {
     throw std::runtime_error("This app cannot share the screen of this device.");

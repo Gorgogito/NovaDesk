@@ -2,7 +2,7 @@
 #include "model.h"
 #include <atomic>
 
-namespace flux {
+namespace nova {
 // The platform owns the monitor until the last lease is released. Creation
 // runs off the GUI and transport threads and may involve an OS permission UI.
 using CancelScreen = std::shared_ptr<std::atomic_bool>;
@@ -48,7 +48,7 @@ bool changingVirtualScreen();
 // The CoreGraphics display behind a display id, or 0. A Mac without a monitor
 // has a placeholder display that macOS replaces whenever another display
 // arrives, and that comes back under a new number. Whatever stands in its
-// place keeps the id it had first. `hold` keeps a stand-in that FluxDesk put
+// place keeps the id it had first. `hold` keeps a stand-in that NovaDesk put
 // there for as long as a capture needs it.
 quint32 macDisplay(const QString &id,std::shared_ptr<void> *hold=nullptr);
 #endif

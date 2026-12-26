@@ -20,7 +20,7 @@ class QFrame;
 class QToolButton;
 class QTreeWidget;
 
-namespace flux {
+namespace nova {
 class TerminalView;
 // Files of the other computer: look through them, and copy both ways.
 class SshFiles final : public QWidget {

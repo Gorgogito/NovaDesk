@@ -33,7 +33,7 @@ class Teams(unittest.TestCase):
         self.owner = self.ws.call(self.master, "login", {})["session"]
         self.bob = self.issue("Bob", "member")
         self.sue = self.issue("Sue", "guest")
-        self.invite = "flux://127.0.0.1:43132/" + "x" * 43
+        self.invite = "nova://127.0.0.1:43132/" + "x" * 43
 
     def issue(self, name, role, group="Audio"):
         user = self.ws.call(self.owner, "issue", dict(name=name, role=role, team=group, days=1))
@@ -52,7 +52,7 @@ class Teams(unittest.TestCase):
     def test_auto_invitation(self):
         raw = b"t"*48 + bytes.fromhex("01c0a80001a123")
         def url(data):
-            return "flux://auto/" + base64.urlsafe_b64encode(data).decode().rstrip("=")
+            return "nova://auto/" + base64.urlsafe_b64encode(data).decode().rstrip("=")
         self.assertRaises(Error,self.publish,link=url(raw[:49]+bytes.fromhex("08080808a123")))
         self.assertRaises(Error,self.publish,link=url(raw[:-2]+bytes([0,1])))
         sid = self.publish(link=url(raw))
@@ -361,16 +361,16 @@ class Teams(unittest.TestCase):
         with self.assertRaises(Error):
             self.publish(displays=10)
         with self.assertRaises(Error):
-            self.publish(link="flux://1.1.1.1:80/" + "x"*43)
+            self.publish(link="nova://1.1.1.1:80/" + "x"*43)
         self.call(self.owner, "policy", **dict(DEFAULT, allow=255))
         with self.assertRaises(Error):
             self.publish(flags=CONTROL, policy=dict(DEFAULT, allow=255))
 
     def test_nested_groups_and_custom_roles(self):
-        config = dict(FLUX_GROUP_PARENTS='{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}',
-                      FLUX_GROUP_ROUTES='[["Studio","Help"]]', FLUX_SUPPORT_GROUPS="Studio",
-                      FLUX_GROUP_LIMITS='{"Studio":9,"Audio":1}',
-                      FLUX_CUSTOM_ROLES='{"Assistant":{"base":"member","allow":8},"Observer":{"base":"viewer","allow":511}}')
+        config = dict(NOVA_GROUP_PARENTS='{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}',
+                      NOVA_GROUP_ROUTES='[["Studio","Help"]]', NOVA_SUPPORT_GROUPS="Studio",
+                      NOVA_GROUP_LIMITS='{"Studio":9,"Audio":1}',
+                      NOVA_CUSTOM_ROLES='{"Assistant":{"base":"member","allow":8},"Observer":{"base":"viewer","allow":511}}')
         self.ws = Workspace(self.db,lambda:self.now,config)
         self.addCleanup(self.ws.db.close)
         self.owner = self.ws.call(self.master, "login", {})["session"]
@@ -394,15 +394,15 @@ class Teams(unittest.TestCase):
         self.assertRaises(Error,self.publish,host=self.owner,viewer=assistant,flags=CHAT)
         self.assertTrue(self.publish(host=assistant,viewer=observer,flags=0))
         self.assertRaises(Error,Workspace,self.db,config={})
-        for bad in (dict(FLUX_GROUP_PARENTS='{"A":"B","B":"A"}'),
-                    dict(FLUX_GROUP_LIMITS='{"Team":true}'),
-                    dict(FLUX_CUSTOM_ROLES='{"Agent":{"base":"admin","allow":511}}'),
-                    dict(FLUX_CUSTOM_ROLES='{"owner":{"base":"member","allow":1}}')):
+        for bad in (dict(NOVA_GROUP_PARENTS='{"A":"B","B":"A"}'),
+                    dict(NOVA_GROUP_LIMITS='{"Team":true}'),
+                    dict(NOVA_CUSTOM_ROLES='{"Agent":{"base":"admin","allow":511}}'),
+                    dict(NOVA_CUSTOM_ROLES='{"owner":{"base":"member","allow":1}}')):
             self.assertRaises(Error,Workspace,":memory:",config=bad)
 
     def test_departments(self):
         self.ws = Workspace(self.db, lambda:self.now,
-                            dict(FLUX_GROUP_PARENTS='{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}'))
+                            dict(NOVA_GROUP_PARENTS='{"Mix":"Audio","Audio":"Studio","Edit":"Studio"}'))
         self.addCleanup(self.ws.db.close)
         self.owner = self.ws.call(self.master, "login", {})["session"]
         admin = self.issue("Admin", "admin", "Studio")
@@ -456,7 +456,7 @@ class Teams(unittest.TestCase):
         self.call(lead, "end", id=outside)
 
     def test_department_does_not_oversee_administrators(self):
-        self.ws = Workspace(self.db, lambda:self.now, dict(FLUX_GROUP_PARENTS='{"Mix":"Audio"}'))
+        self.ws = Workspace(self.db, lambda:self.now, dict(NOVA_GROUP_PARENTS='{"Mix":"Audio"}'))
         self.addCleanup(self.ws.db.close)
         self.owner = self.ws.call(self.master, "login", {})["session"]
         boss = self.issue("Boss", "admin", "Mix")
@@ -524,8 +524,8 @@ class Teams(unittest.TestCase):
         self.assertIn("404", get(self.ws, "/brand-logo")[0])
         logo = self.db.parent / "logo.svg"
         logo.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
-        ws = Workspace(self.db, lambda: self.now, {"FLUX_BRAND_NAME": "Acme Remote", "FLUX_BRAND_ACCENT": "#FF6600",
-                                                   "FLUX_BRAND_LOGO": str(logo)})
+        ws = Workspace(self.db, lambda: self.now, {"NOVA_BRAND_NAME": "Acme Remote", "NOVA_BRAND_ACCENT": "#FF6600",
+                                                   "NOVA_BRAND_LOGO": str(logo)})
         self.addCleanup(ws.db.close)
         info = json.loads(get(ws, "/brand.json")[2])
         self.assertEqual((info["name"], info["accent"], info["logo"]), ("Acme Remote", "#ff6600", True))
@@ -537,8 +537,8 @@ class Teams(unittest.TestCase):
         self.assertEqual(get(ws, "/brand.js")[0], "200 OK")
         owner = ws.call(self.master, "login", {})["session"]
         self.assertEqual(ws.call(owner, "directory", {})["features"]["branding"]["name"], "Acme Remote")
-        for bad in ({"FLUX_BRAND_NAME": "<b>x</b>"}, {"FLUX_BRAND_ACCENT": "orange"},
-                    {"FLUX_BRAND_LOGO": "relative.png"}):
+        for bad in ({"NOVA_BRAND_NAME": "<b>x</b>"}, {"NOVA_BRAND_ACCENT": "orange"},
+                    {"NOVA_BRAND_LOGO": "relative.png"}):
             self.assertRaises(Error, Workspace, ":memory:", config=bad)
 
     def test_additional_file_grants(self):
@@ -778,7 +778,7 @@ class Teams(unittest.TestCase):
         self.assertRaises(Error,self.publish,host=self.owner)
 
     def test_audit_seal_migration_and_tampering(self):
-        config = {"FLUX_AUDIT_SECRET":"x" * 40}
+        config = {"NOVA_AUDIT_SECRET":"x" * 40}
         self.assertRaises(ValueError, Workspace, self.db, config=config)
         ws = Workspace(self.db, lambda:self.now, config, seal_audit=True)
         self.addCleanup(ws.db.close)
@@ -788,7 +788,7 @@ class Teams(unittest.TestCase):
         later = audit.verify(ws.db, key, checkpoint)[0]
         self.assertNotEqual(checkpoint, later)
         self.assertRaises(audit.IntegrityError, Workspace, self.db, config={})
-        self.assertRaises(audit.IntegrityError, Workspace, self.db, config={"FLUX_AUDIT_SECRET":"y"*40})
+        self.assertRaises(audit.IntegrityError, Workspace, self.db, config={"NOVA_AUDIT_SECRET":"y"*40})
         self.assertRaises(ValueError, Workspace, self.db, config=config, seal_audit=True)
         older = ("UPDATE events SET actor=9 WHERE id=1", "DELETE FROM events WHERE id=2")
         for change in (*older, "UPDATE events SET action='other'", "DELETE FROM events WHERE id=(SELECT MAX(id) FROM events)",
@@ -808,7 +808,7 @@ class Teams(unittest.TestCase):
 
     def test_audit_retention_and_restart(self):
         path = self.db.parent/"sealed.sqlite"
-        config = {"FLUX_AUDIT_SECRET":"s"*40,"FLUX_AUDIT_DAYS":"2"}
+        config = {"NOVA_AUDIT_SECRET":"s"*40,"NOVA_AUDIT_DAYS":"2"}
         ws = Workspace(path,lambda:self.now,config)
         master = ws.initialize("New", "Owner")
         first = audit.verify(ws.db, ws.audit_key)[0]
@@ -828,7 +828,7 @@ class Teams(unittest.TestCase):
         self.assertEqual([r[0] for r in ws.db.execute("SELECT id FROM events")],[4])
         self.assertEqual(audit.verify(ws.db,ws.audit_key)[1],3)
         self.assertRaises(audit.IntegrityError,audit.verify,ws.db,ws.audit_key,second)
-        self.assertRaises(ValueError,Workspace,":memory:",config={"FLUX_AUDIT_DAYS":"7"})
+        self.assertRaises(ValueError,Workspace,":memory:",config={"NOVA_AUDIT_DAYS":"7"})
 
     def test_reports(self):
         old=reports.export(self.ws.db,self.db.parent,self.now,7,0)
@@ -836,7 +836,7 @@ class Teams(unittest.TestCase):
         self.assertFalse(old.exists())
         self.assertTrue(json.loads(report.read_text())["events"])
         self.assertNotIn(self.master,report.read_text())
-        env={"FLUX_WEBHOOK":"https://events.test/incoming","FLUX_WEBHOOK_SECRET":"k"*43}
+        env={"NOVA_WEBHOOK":"https://events.test/incoming","NOVA_WEBHOOK_SECRET":"k"*43}
         def failed(_):
             raise OSError("offline")
         self.assertRaises(OSError,reports.forward,self.ws.db,self.db.parent,self.now,env,failed)
@@ -844,7 +844,7 @@ class Teams(unittest.TestCase):
         self.assertGreater(reports.forward(self.ws.db,self.db.parent,self.now,env,events.append),0)
         self.assertEqual(reports.forward(self.ws.db,self.db.parent,self.now,env,events.append),0)
         signature=hmac.new(b"k"*43,str(self.now).encode()+b"."+events[0].data,hashlib.sha256).hexdigest()
-        self.assertEqual(events[0].get_header("X-flux-signature"),"sha256="+signature)
+        self.assertEqual(events[0].get_header("X-nova-signature"),"sha256="+signature)
         self.assertNotIn(self.master.encode(),events[0].data)
         self.assertEqual(len(events),1)
 
@@ -886,8 +886,8 @@ class Teams(unittest.TestCase):
     def test_trusted_tls_device_binding(self):
         first, other = b"verified certificate fixture", b"other certificate fixture"
         pins = [hashlib.sha256(cert).hexdigest() for cert in (first, other)]
-        ws = Workspace(self.db, lambda:self.now, {"FLUX_DEVICE_CERTS":json.dumps({"1":pins}),
-                                                "FLUX_BROWSER_GUESTS":"1","FLUX_NETWORKS":"10.25.0.0/16"})
+        ws = Workspace(self.db, lambda:self.now, {"NOVA_DEVICE_CERTS":json.dumps({"1":pins}),
+                                                "NOVA_BROWSER_GUESTS":"1","NOVA_NETWORKS":"10.25.0.0/16"})
         self.addCleanup(ws.db.close)
         self.assertFalse(ws.browser_guests)
         def post(action,token,cert=None,network="10.25.0.2",verified="SUCCESS"):
@@ -911,7 +911,7 @@ class Teams(unittest.TestCase):
         self.assertEqual(post("directory",token,first)[0],200)
         self.assertEqual(post("logout",token,first)[0],200)
         self.assertFalse(ws.login_certs)
-        self.assertRaises(Error,Workspace,":memory:",config={"FLUX_DEVICE_CERTS":'{}'})
+        self.assertRaises(Error,Workspace,":memory:",config={"NOVA_DEVICE_CERTS":'{}'})
 
     def test_idle_connection(self):
         # Browsers open connections ahead of their requests. One left idle must not hold up the rest.
@@ -1132,7 +1132,7 @@ class Outbound(unittest.TestCase):
                 ("fleet", 10, head, lambda url: fleet.deliver(Request(url, b"{}", post))),
                 ("witness", 10, head, lambda url: witness.post(url, b"{}", "")),
                 ("calsync", 30, endless, lambda url: calsync.fetch("REPORT", url, {}, b"<x/>")),
-                ("vulns", 60, body, lambda url: vulns.download(vulns.Settings({"FLUX_VULNS": "1"}), url, "")),
+                ("vulns", 60, body, lambda url: vulns.download(vulns.Settings({"NOVA_VULNS": "1"}), url, "")),
                 ("identity", 10, head, identity.fetch),
                 ("directory", 10, endless, directory.well_known),
                 ("reports", 10, head, lambda url: reports.deliver(Request(url, b"{}", post))),
@@ -1145,7 +1145,7 @@ class Outbound(unittest.TestCase):
             self.cut(identity, 10, lambda: identity.fetch(f"https://127.0.0.1:{port}/"))
         with self.subTest("smtp"):
             port = self.serve(b"220-", b"a", read=False)
-            sender = mailer.Mailer(dict(FLUX_SMTP_HOST="smtp.example.org", FLUX_SMTP_FROM="desk@example.org"))
+            sender = mailer.Mailer(dict(NOVA_SMTP_HOST="smtp.example.org", NOVA_SMTP_FROM="desk@example.org"))
             sender.host, sender.port = "127.0.0.1", port
             self.cut(mailer, 60, lambda: sender.smtp([]))
         with self.subTest("imap"):

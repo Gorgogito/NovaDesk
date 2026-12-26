@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -12,23 +12,19 @@
 <p align="center">Lihat dan kendalikan komputer lain dengan kode 12 digit. Terenkripsi ujung ke ujung, tanpa perlu akun.</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="Unduh: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="Unduh: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="Unduh: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Situs web: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="Unduh: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="Unduh: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="Unduh: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="Situs web: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>Situs web</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">Fitur</a> ·
-  <a href="https://fluxdeskk.github.io/security/">Keamanan</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">Kecepatan</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">Perbandingan</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">Dokumentasi</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDesk saat digunakan: terhubung dengan kode 12 digit, mengizinkan koneksi, bekerja di komputer lain, menambahkan layar virtual, lalu SSH, transfer file, dan agen AI"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>Situs web</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Fitur</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Keamanan</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">Kecepatan</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">Perbandingan</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Dokumentasi</a>
 </p>
 
 <div align="center">
@@ -63,7 +59,7 @@
 
 ## Sambungkan dua komputer
 
-1. Buka FluxDesk di keduanya.
+1. Buka NovaDesk di keduanya.
 2. Di komputer yang ingin Anda jangkau, pilih **Tampilkan kode**.
 3. Ketik kode itu di komputer lain dan pilih **Sambungkan**.
 4. Pastikan keduanya menampilkan angka yang sama, lalu pilih **Izinkan**.
@@ -78,7 +74,7 @@ Agar bisa kembali tanpa kode, simpan komputer tersebut sebagai komputer yang [da
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[Layar dan kontrol](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[Layar dan kontrol](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 Teks tajam, jeda rendah, beberapa monitor, [layar virtual](../../guides/desktop.md#add-a-virtual-screen). Anda yang menentukan siapa yang hanya boleh melihat.
 
 </td>
@@ -86,7 +82,7 @@ Teks tajam, jeda rendah, beberapa monitor, [layar virtual](../../guides/desktop.
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[File, papan klip, suara](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[File, papan klip, suara](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 Seret file antarkomputer, salin di sini dan tempel di sana, dengarkan komputer lain, berbicara dan mengobrol.
 
 </td>
@@ -96,7 +92,7 @@ Seret file antarkomputer, salin di sini dan tempel di sana, dengarkan komputer l
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[Akses kapan saja](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[Akses kapan saja](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 Jangkau komputer Anda sendiri setelah mulai ulang, di Windows [sebelum ada yang masuk](../../guides/desktop.md#access-before-sign-in).
 
 </td>
@@ -104,7 +100,7 @@ Jangkau komputer Anda sendiri setelah mulai ulang, di Windows [sebelum ada yang 
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [Terminal, file, dan tunnel](../../guides/desktop.md#ssh-terminals-files-and-tunnels), juga ke komputer tersimpan tanpa port terbuka.
 
 </td>
@@ -114,7 +110,7 @@ Jangkau komputer Anda sendiri setelah mulai ulang, di Windows [sebelum ada yang 
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[Printer, USB, game](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[Printer, USB, game](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 Cetak di rumah, pinjamkan perangkat USB, gunakan gamepad, pena, dan HDR dengan host Windows.
 
 </td>
@@ -122,8 +118,8 @@ Cetak di rumah, pinjamkan perangkat USB, gunakan gamepad, pena, dan HDR dengan h
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[Agen AI](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Biarkan Claude Code, Codex, atau Cursor [mengoperasikan FluxDesk](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) lewat MCP. Nonaktif sampai Anda mengaktifkannya.
+**[Agen AI](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Biarkan Claude Code, Codex, atau Cursor [mengoperasikan NovaDesk](../../guides/desktop.md#let-ai-agents-operate-novadesk) lewat MCP. Nonaktif sampai Anda mengaktifkannya.
 
 </td>
 </tr>
@@ -132,7 +128,7 @@ Biarkan Claude Code, Codex, atau Cursor [mengoperasikan FluxDesk](../../guides/d
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 Jalankan [server ruang kerja](../../guides/teams.md) sendiri dengan anggota, kebijakan, dan log audit.
 
 </td>
@@ -155,14 +151,14 @@ Aplikasi ini tersedia dalam 22 bahasa dan mengikuti sistem Anda.
 
 ## Panduan (dalam bahasa Inggris)
 
-- Instal di [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [Koneksi pertama Anda, langkah demi langkah](https://fluxdeskk.github.io/docs/getting-started/)
-- [Mengakses komputer Anda saat tidak ada orang di depannya](https://fluxdeskk.github.io/docs/unattended-access/)
-- [Terhubung tanpa penerusan port](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [Bekerja lewat koneksi lambat](https://fluxdeskk.github.io/docs/slow-connection/)
-- [Perbandingan dengan TeamViewer, AnyDesk, Parsec, dan RustDesk](https://fluxdeskk.github.io/compare/)
-- [Menjalankan server Anda sendiri](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [Mengatasi masalah](https://fluxdeskk.github.io/docs/troubleshooting/)
+- Instal di [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [Koneksi pertama Anda, langkah demi langkah](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [Mengakses komputer Anda saat tidak ada orang di depannya](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [Terhubung tanpa penerusan port](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [Bekerja lewat koneksi lambat](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [Perbandingan dengan TeamViewer, AnyDesk, Parsec, dan RustDesk](https://github.com/Gorgogito/NovaDesk)
+- [Menjalankan server Anda sendiri](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [Mengatasi masalah](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Panduan desktop](../../guides/desktop.md) · [Panduan Teams](../../guides/teams.md)
 
 ## Status 1.0.1
@@ -171,9 +167,9 @@ Windows paling banyak diuji. Berbagi komputer Mac atau Linux, serta penampil And
 
 ## Lisensi
 
-[GNU AGPL 3.0](../../LICENSE) dengan [ketentuan tambahan](../../NOTICE). Gunakan secara bebas, juga di tempat kerja. Jika Anda membagikan versi yang diubah atau menawarkannya sebagai layanan, publikasikan sumbernya dan cantumkan kredit untuk FluxDesk. [Nama dan logo](../../TRADEMARKS.md) dilindungi. [Kontribusi](../../CONTRIBUTING.md) disambut baik, termasuk terjemahan.
+[GNU AGPL 3.0](../../LICENSE) dengan [ketentuan tambahan](../../NOTICE). Gunakan secara bebas, juga di tempat kerja. Jika Anda membagikan versi yang diubah atau menawarkannya sebagai layanan, publikasikan sumbernya dan cantumkan kredit untuk NovaDesk. [Nama dan logo](../../TRADEMARKS.md) dilindungi. [Kontribusi](../../CONTRIBUTING.md) disambut baik, termasuk terjemahan.
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

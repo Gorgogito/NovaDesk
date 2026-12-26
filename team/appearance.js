@@ -1,7 +1,7 @@
 "use strict";
 (() => {
     const root = document.documentElement;
-    const key = "fluxdesk.appearance";
+    const key = "novadesk.appearance";
     let saved;
     try { saved = window.localStorage.getItem(key); } catch { /* Storage is optional. */ }
     let toggle;

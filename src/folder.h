@@ -3,7 +3,7 @@
 #include <QString>
 class QFileInfo;
 class QIODevice;
-namespace flux {
+namespace nova {
 struct FolderArchive {
     QByteArray zip;
     QString name,error;

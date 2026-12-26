@@ -82,8 +82,8 @@ struct Machine {
         } else if (output) *output=text;
         return true;
     }
-    fluxservice::BootStore store() {
-        fluxservice::BootStore s;
+    novaservice::BootStore store() {
+        novaservice::BootStore s;
         s.safeMode=safeMode;
         s.bcdedit=[this](const std::wstring &arguments,std::string *output){return bcdedit(arguments,output);};
         s.recall=[this](std::wstring &entry){entry=remembered;return registered;};
@@ -106,12 +106,12 @@ struct Machine {
         }
         return true;
     }
-    // Nothing of FluxDesk's is left.
+    // Nothing of NovaDesk's is left.
     bool clean() const {return entries.size()==1 && entries.count(windows) && order==List{windows} && sequence.empty() && !registered;}
 };
 
 void identifiers() {
-    using fluxservice::bootId,fluxservice::copiedEntry;
+    using novaservice::bootId,novaservice::copiedEntry;
     expect(bootId(std::string(windows)) && bootId(std::wstring(L"{0B5E0001-ABCD-4000-8000-00000000000F}")),"an identifier was refused");
     for (const char *bad:{"","{current}","{0b5e0001-0000-4000-8000-00000000001}","0b5e0001-0000-4000-8000-000000000001",
                           "{0b5e0001-0000-4000-8000-00000000000g}","{0b5e000100-00-4000-8000-000000000001}",
@@ -135,14 +135,14 @@ void listings() {
         return "Windows Boot Loader\r\n-------------------\r\n"+name+"              "+value+"\r\ndescription             "+description+
                "\r\nresumeobject            {0b5e0002-0000-4000-8000-000000000002}\r\n\r\n";
     };
-    const auto found=fluxservice::bootEntries(
-        block("identifier","{current}","FluxDesk safe mode")+block("identifier","{default}","FluxDesk safe mode")+
-        block("identifier","{f1d0c0de-0000-4000-8000-000000000001}","FluxDesk safe mode")+
-        block("identifier","{f1d0c0de-0000-4000-8000-000000000002}","My FluxDesk safe mode")+
-        block("identifier","{f1d0c0de-0000-4000-8000-000000000003}","FluxDesk safe mode (old)")+
-        block("device","ramdisk=[C:]\\Recovery\\Winre.wim,{f1d0c0de-0000-4000-8000-000000000004}","FluxDesk safe mode")+
-        block("\x83\x7b\x83\x7b","{F1D0C0DE-0000-4000-8000-000000000005}","FluxDesk safe mode")+
-        "description             FluxDesk safe mode\r\n",fluxservice::safeModeEntry);
+    const auto found=novaservice::bootEntries(
+        block("identifier","{current}","NovaDesk safe mode")+block("identifier","{default}","NovaDesk safe mode")+
+        block("identifier","{f1d0c0de-0000-4000-8000-000000000001}","NovaDesk safe mode")+
+        block("identifier","{f1d0c0de-0000-4000-8000-000000000002}","My NovaDesk safe mode")+
+        block("identifier","{f1d0c0de-0000-4000-8000-000000000003}","NovaDesk safe mode (old)")+
+        block("device","ramdisk=[C:]\\Recovery\\Winre.wim,{f1d0c0de-0000-4000-8000-000000000004}","NovaDesk safe mode")+
+        block("\x83\x7b\x83\x7b","{F1D0C0DE-0000-4000-8000-000000000005}","NovaDesk safe mode")+
+        "description             NovaDesk safe mode\r\n",novaservice::safeModeEntry);
     std::vector<std::pair<std::wstring,bool>> expected{{L"{f1d0c0de-0000-4000-8000-000000000001}",true},
         {L"{f1d0c0de-0000-4000-8000-000000000002}",false},{L"{f1d0c0de-0000-4000-8000-000000000003}",false},
         {L"{f1d0c0de-0000-4000-8000-000000000005}",true}};
@@ -154,18 +154,18 @@ void restart(bool german,bool utf16) {
     m.german=german;m.utf16=utf16;
     if (german) m.copied="Der Eintrag wurde erfolgreich in % kopiert.";
     std::wstring made;
-    expect(fluxservice::startSafeBoot(m.store(),made),"safe mode was not prepared");
+    expect(novaservice::startSafeBoot(m.store(),made),"safe mode was not prepared");
     const auto copy=narrow(made);
-    expect(fluxservice::bootId(made) && m.entries.count(copy) && m.entries[copy].safeboot=="Network","the copy has no safe mode");
-    expect(m.entries[copy].description=="FluxDesk safe mode" && m.order==List{windows},"the copy is in the boot menu");
+    expect(novaservice::bootId(made) && m.entries.count(copy) && m.entries[copy].safeboot=="Network","the copy has no safe mode");
+    expect(m.entries[copy].description=="NovaDesk safe mode" && m.order==List{windows},"the copy is in the boot menu");
     expect(m.sequence==List{copy} && m.registered && m.remembered==made,"the copy does not start once or is not remembered");
     // In safe mode the copy is what runs. The boot sequence is used up.
     m.safeMode=true;m.current=copy;m.sequence.clear();
     std::wstring again;
-    fluxservice::settleSafeBoot(m.store());
-    expect(m.entries.count(copy) && m.registered && !fluxservice::startSafeBoot(m.store(),again),"safe mode changed the copy");
+    novaservice::settleSafeBoot(m.store());
+    expect(m.entries.count(copy) && m.registered && !novaservice::startSafeBoot(m.store(),again),"safe mode changed the copy");
     m.safeMode=false;m.current=windows;
-    fluxservice::settleSafeBoot(m.store());
+    novaservice::settleSafeBoot(m.store());
     expect(m.clean(),"a normal start left the copy or the registration");
     expect(m.untouched(),"the entry that runs normally was changed");
 }
@@ -173,12 +173,12 @@ void restart(bool german,bool utf16) {
 void cancelled() {
     Machine m;
     std::wstring first,second;
-    expect(fluxservice::startSafeBoot(m.store(),first) && fluxservice::endSafeBoot(m.store(),first) && m.clean(),
+    expect(novaservice::startSafeBoot(m.store(),first) && novaservice::endSafeBoot(m.store(),first) && m.clean(),
            "a cancelled request left something");
-    expect(fluxservice::startSafeBoot(m.store(),first) && fluxservice::startSafeBoot(m.store(),second),"a second request failed");
+    expect(novaservice::startSafeBoot(m.store(),first) && novaservice::startSafeBoot(m.store(),second),"a second request failed");
     expect(first!=second && !m.entries.count(narrow(first)) && m.entries.size()==2,"the older copy stayed");
-    expect(fluxservice::endSafeBoot(m.store(),first) && m.registered && m.sequence==List{narrow(second)},"an old request took a newer one back");
-    expect(fluxservice::endSafeBoot(m.store(),second) && m.clean() && m.untouched(),"the newer request left something");
+    expect(novaservice::endSafeBoot(m.store(),first) && m.registered && m.sequence==List{narrow(second)},"an old request took a newer one back");
+    expect(novaservice::endSafeBoot(m.store(),second) && m.clean() && m.untouched(),"the newer request left something");
 }
 // A step that fails takes back the ones before it.
 void steps() {
@@ -186,23 +186,23 @@ void steps() {
         Machine m;
         m.failing=step;
         std::wstring made;
-        expect(!fluxservice::startSafeBoot(m.store(),made) && made.empty() && m.clean() && m.untouched(),step);
+        expect(!novaservice::startSafeBoot(m.store(),made) && made.empty() && m.clean() && m.untouched(),step);
     }
     for (int write:{1,2}) {
         Machine m;
         m.refusedWrite=write;
         std::wstring made;
-        expect(!fluxservice::startSafeBoot(m.store(),made) && m.clean() && m.untouched(),"a registration that failed left something");
+        expect(!novaservice::startSafeBoot(m.store(),made) && m.clean() && m.untouched(),"a registration that failed left something");
     }
     Machine menu;
     menu.failing="/displayorder";
     std::wstring made;
-    expect(fluxservice::startSafeBoot(menu.store(),made) && menu.sequence==List{narrow(made)},"a copy in the boot menu stopped it");
+    expect(novaservice::startSafeBoot(menu.store(),made) && menu.sequence==List{narrow(made)},"a copy in the boot menu stopped it");
     // Output without exactly one identifier: the copy is found by its description.
     for (const char *text:{"Der Vorgang wurde erfolgreich beendet.","% {0b5e0001-0000-4000-8000-000000000001}"}) {
         Machine m;
         m.copied=text;
-        expect(!fluxservice::startSafeBoot(m.store(),made) && m.made==1 && m.clean() && m.untouched(),"an unread copy stayed");
+        expect(!novaservice::startSafeBoot(m.store(),made) && m.made==1 && m.clean() && m.untouched(),"an unread copy stayed");
     }
 }
 // What the service finds at a normal start when something went wrong earlier.
@@ -212,32 +212,32 @@ void leftovers() {
     // A crash between the copy and writing down its identifier.
     Machine m;
     m.registered=true;
-    m.entries[lost]={"FluxDesk safe mode","Network"};
-    m.entries[theirs]={"My FluxDesk safe mode",""};
-    m.entries[chosen]={"FluxDesk safe mode",""};
+    m.entries[lost]={"NovaDesk safe mode","Network"};
+    m.entries[theirs]={"My NovaDesk safe mode",""};
+    m.entries[chosen]={"NovaDesk safe mode",""};
     m.preferred=chosen;
-    fluxservice::settleSafeBoot(m.store());
+    novaservice::settleSafeBoot(m.store());
     expect(!m.entries.count(lost) && !m.registered,"a copy whose identifier got lost stayed");
-    expect(m.entries.count(theirs) && m.entries.count(chosen) && m.entries.count(windows),"an entry that is not FluxDesk's copy went");
+    expect(m.entries.count(theirs) && m.entries.count(chosen) && m.entries.count(windows),"an entry that is not NovaDesk's copy went");
     // Someone deleted the copy, or made it the default entry.
     for (bool deleted:{true,false}) {
         Machine n;
         std::wstring made;
-        fluxservice::startSafeBoot(n.store(),made);
+        novaservice::startSafeBoot(n.store(),made);
         const auto copy=narrow(made);
         if (deleted) n.bcdedit(L"/delete "+made,nullptr);
         else n.preferred=copy;
-        fluxservice::settleSafeBoot(n.store());
+        novaservice::settleSafeBoot(n.store());
         expect(deleted ? !n.registered : n.entries.count(copy) && n.registered,deleted ? "a registration outlived its copy" : "the default entry went");
     }
     // A store that cannot be read or changed keeps everything, and nothing new starts.
     for (const char *failing:{"/","/delete"}) {
         Machine n;
         std::wstring made,again;
-        fluxservice::startSafeBoot(n.store(),made);
+        novaservice::startSafeBoot(n.store(),made);
         n.failing=failing;
-        expect(!fluxservice::endSafeBoot(n.store()) && n.registered && n.entries.count(narrow(made)),"a registration went before its copy");
-        expect(!fluxservice::startSafeBoot(n.store(),again) && n.sequence==List{narrow(made)},"a new request ignored the old copy");
+        expect(!novaservice::endSafeBoot(n.store()) && n.registered && n.entries.count(narrow(made)),"a registration went before its copy");
+        expect(!novaservice::startSafeBoot(n.store(),again) && n.sequence==List{narrow(made)},"a new request ignored the old copy");
     }
 }
 }

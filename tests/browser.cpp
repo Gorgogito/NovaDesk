@@ -30,14 +30,14 @@
 #include <numbers>
 #include <stdexcept>
 
-using namespace flux;
-namespace flux { struct BrowserTest; } // browser.h only names it as a friend.
+using namespace nova;
+namespace nova { struct BrowserTest; } // browser.h only names it as a friend.
 // Polls as BrowserShare does, but without a screen to capture or a system
 // dialog to answer. The workspace is on loopback.
-struct flux::BrowserTest {
+struct nova::BrowserTest {
     BrowserShare &share;
     void begin(const QString &id,const QByteArray &key) {
-        share.id=id;share.key=key;share.live=true;share.aim(flux::Display{});
+        share.id=id;share.key=key;share.live=true;share.aim(nova::Display{});
     }
     void want(int bits) {share.wanted=bits;}
     void revoke() {share.wanted=0;share.stop(WebControl);}
@@ -51,7 +51,7 @@ const QString id="0123456789abcdef01234567";
 void check(bool ok,const char *what) {if (!ok) throw std::runtime_error(what);}
 struct Recorder {
     QVector<Input> events;
-    Link::InputSink sink() {return [this](const flux::Display &,Input e){events.append(e);};}
+    Link::InputSink sink() {return [this](const nova::Display &,Input e){events.append(e);};}
 };
 QString line(const Input &e) {
     static const char *names[]={"move","down","up","wheel","keydown","keyup","release","text","security","pen"};
@@ -164,7 +164,7 @@ void keys() {
 }
 void guestInput() {
     Recorder r;
-    GuestInput guest(r.sink(),flux::Display{"1","Test",{0,0,800,600},{800,600}});
+    GuestInput guest(r.sink(),nova::Display{"1","Test",{0,0,800,600},{800,600}});
     const auto apply=[&](const QByteArray &text,qint64 ms=0){r.events.clear();return guest.apply(text,ms);};
     check(apply(R"([["move",0,65535],["down",10,20,1],["up",10,20,5],["wheel",1,2,-120],["keydown","KeyA"],)"
                 R"(["keyup","IntlRo"],["keyup","KeyA"],["release"]])")==GuestInput::Applied,"valid batch");
@@ -189,7 +189,7 @@ void guestInput() {
     check(apply("[[\"keydown\",\""+QByteArray(3000,'A')+"\"]]")==GuestInput::Malformed,"too large");
     // Text comes before its key, as long as fits in one message, which other events never fill.
     QStringList order;
-    GuestInput typed([&](const flux::Display &,Input e){order<<line(e);},flux::Display{});
+    GuestInput typed([&](const nova::Display &,Input e){order<<line(e);},nova::Display{});
     typed.paste=[&](QString text,qint64 seen){order<<QString("paste %1 %2").arg(seen).arg(text.size());};
     const auto text=[](int size){return R"([["paste","KeyV",7,")"+QByteArray(size,'a')+"\"]]";};
     const int room=web::maxCopied-int(text(0).size());
@@ -203,13 +203,13 @@ void guestInput() {
     check(typed.apply(text(1),0)==GuestInput::Skipped && order==QStringList{"release"},"text while a question is open here");
     hostQuestion(false);
     // A burst beyond a human pace releases everything instead of typing on.
-    GuestInput fresh(r.sink(),flux::Display{});
+    GuestInput fresh(r.sink(),nova::Display{});
     r.events.clear();
     for (int i=0;i<4;++i) check(fresh.apply(burst,1000)==GuestInput::Applied,"within the burst");
     check(fresh.apply(burst,1000)==GuestInput::Throttled && r.events.last().action==Action::Release,"throttled");
     check(fresh.apply(burst,1600)==GuestInput::Applied,"refilled after a while");
     // Numbers only grow. An old number is skipped and a gap releases first.
-    GuestInput numbered(r.sink(),flux::Display{});
+    GuestInput numbered(r.sink(),nova::Display{});
     const auto receive=[&](qint64 n,const QByteArray &plain,qint64 sealedAs=-1,web::Sender from=web::Guest){
         r.events.clear();
         const auto label=web::label(id,"input",sealedAs<0?n:sealedAs);
@@ -228,7 +228,7 @@ void sharedInput() {
     // The dialog feeds SharedInput, which knows what each participant holds.
     Recorder r;
     auto group=std::make_shared<SharedInput>(r.sink());
-    GuestInput guest(group->participant(),flux::Display{});
+    GuestInput guest(group->participant(),nova::Display{});
     check(guest.apply(R"([["down",100,200,1],["down",100,200,2]])",0)==GuestInput::Applied && r.events.size()==2,"pressed");
     r.events.clear();
     guest.release();
@@ -245,7 +245,7 @@ void sharedInput() {
 // a viewer's, so that the guest cannot answer it.
 void question() {
     Recorder r;
-    GuestInput guest(r.sink(),flux::Display{});
+    GuestInput guest(r.sink(),nova::Display{});
     hostQuestion(true);
     const auto result=guest.apply(R"([["move",5,5],["down",5,5,1],["keydown","KeyY"]])",0);
     check(result==GuestInput::Skipped && std::all_of(r.events.begin(),r.events.end(),[](const Input &e){
@@ -340,7 +340,7 @@ void copiedText() {
     QImage picture(4,4,QImage::Format_RGB32);picture.fill(Qt::red);
     board()->setImage(picture);
     check(next()==QByteArray(1,GuestClipboard::Other),"a picture");
-    board()->setText("flux://10.0.0.2:4000/secret");
+    board()->setText("nova://10.0.0.2:4000/secret");
     check(next()==QByteArray(1,GuestClipboard::Other),"an invitation");
     auto secret=std::make_unique<QMimeData>();
     secret->setText("hunter2");secret->setData("x-kde-passwordManagerHint","secret");
@@ -421,7 +421,7 @@ void grants() {
         check(until(5000,[&]{return in;}),"no sign-in");
         // What the clipboard holds at the moment a key is pressed is what it pastes.
         QStringList pressed;
-        BrowserShare share(&team,nullptr,[&](const flux::Display &,Input e){
+        BrowserShare share(&team,nullptr,[&](const nova::Display &,Input e){
             if (e.action==Action::KeyDown) pressed<<board()->text();});
         check(share.findChildren<QCheckBox *>().first()->text().contains("copied text")==copies,"the host's checkbox");
         BrowserTest test{share};
@@ -515,7 +515,7 @@ int tool(const QStringList &args) {
     if (mode=="--input") {
         // Batches as the host's poll returns them. The dialog applies them the same way.
         QStringList lines;
-        GuestInput guest([&](const flux::Display &,Input e){lines<<line(e);},flux::Display{});
+        GuestInput guest([&](const nova::Display &,Input e){lines<<line(e);},nova::Display{});
         guest.paste=[&](QString text,qint64 seen){lines<<QString("paste %1 ").arg(seen)+text.replace('\n',"\\n");};
         for (const auto &item:QJsonDocument::fromJson(input()).array()) {
             const auto m=item.toObject();
@@ -578,7 +578,7 @@ int main(int argc,char **argv) {
     if (app.arguments().size()>2) return tool(app.arguments());
     QTemporaryDir temp;
     if (!temp.isValid()) return 2;
-    app.setOrganizationName("FluxDesk");app.setApplicationName("BrowserTests");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("BrowserTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     try {

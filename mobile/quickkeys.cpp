@@ -13,7 +13,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int longest=4000; // Characters typed in one go.
 // One place of the pad. The pad itself draws the lines between them.

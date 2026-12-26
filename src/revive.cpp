@@ -15,7 +15,7 @@
 extern char **environ;
 #endif
 
-namespace flux::Revive {
+namespace nova::Revive {
 namespace {
 constexpr const char *mark="--after-crash=";
 constexpr int most=5;

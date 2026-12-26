@@ -14,7 +14,7 @@
 
 extern "C" int fx_check(int options,const std::atomic<quint8> *cancel,quint32 *trip);
 
-namespace flux {
+namespace nova {
 using namespace parts;
 namespace {
 const QString product=QString::fromUtf8(brand::name);

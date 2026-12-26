@@ -11,7 +11,7 @@
 #include <dpapi.h>
 #include <sddl.h>
 
-namespace flux::Unattended {
+namespace nova::Unattended {
 namespace {
 QString hex(const QByteArray &key) {return QString::fromLatin1(key.toHex());}
 // Tells the saved access of one person and edition from another without
@@ -19,22 +19,22 @@ QString hex(const QByteArray &key) {return QString::fromLatin1(key.toHex());}
 QString owner() {
     const auto key=Saved::seed(Saved::Identity::GrantIntegrity);
     return key.isEmpty() ? QString() :
-        hex(QMessageAuthenticationCode::hash("FluxDesk unattended access",key,QCryptographicHash::Sha256));
+        hex(QMessageAuthenticationCode::hash("NovaDesk unattended access",key,QCryptographicHash::Sha256));
 }
 quint8 flags(const Saved::Device &d) {
-    return quint8((d.control?fluxservice::Control:0)|(d.files?fluxservice::Files:0)|(d.gamepads?fluxservice::Gamepads:0)|
-                  (d.privacy && d.control?fluxservice::Privacy:0)|(d.local?fluxservice::Local:0)|
-                  (d.displayChanges?fluxservice::DisplayChanges:0)|(d.powerControls?fluxservice::PowerControls:0));
+    return quint8((d.control?novaservice::Control:0)|(d.files?novaservice::Files:0)|(d.gamepads?novaservice::Gamepads:0)|
+                  (d.privacy && d.control?novaservice::Privacy:0)|(d.local?novaservice::Local:0)|
+                  (d.displayChanges?novaservice::DisplayChanges:0)|(d.powerControls?novaservice::PowerControls:0));
 }
 QByteArray grant(const Saved::Device &d) {
     const auto name=d.name.left(64),mark=d.watermark.left(256);
-    const fluxservice::Grant head{1,flags(d),DWORD(d.duration),DWORD(d.idle),WORD(name.size()),WORD(mark.size())};
+    const novaservice::Grant head{1,flags(d),DWORD(d.duration),DWORD(d.idle),WORD(name.size()),WORD(mark.size())};
     return QByteArray(reinterpret_cast<const char *>(&head),sizeof(head))+
         QByteArray(reinterpret_cast<const char *>(name.utf16()),name.size()*2)+
         QByteArray(reinterpret_cast<const char *>(mark.utf16()),mark.size()*2);
 }
 std::optional<Saved::Device> fromGrant(const QByteArray &key,const QByteArray &data) {
-    fluxservice::Grant head;
+    novaservice::Grant head;
     if (key.size()!=32 || data.size()<qsizetype(sizeof(head))) return {};
     memcpy(&head,data.constData(),sizeof(head));
     if (head.version!=1 || data.size()!=qsizetype(sizeof(head))+2*(head.name+head.watermark)) return {};
@@ -46,15 +46,15 @@ std::optional<Saved::Device> fromGrant(const QByteArray &key,const QByteArray &d
     Saved::Device d;
     d.key=key;
     d.name=text(sizeof(head),head.name);d.watermark=text(sizeof(head)+head.name*2,head.watermark);
-    d.local=head.flags&fluxservice::Local;d.control=head.flags&fluxservice::Control;
-    d.files=head.flags&fluxservice::Files;d.gamepads=head.flags&fluxservice::Gamepads;
-    d.privacy=d.control && (head.flags&fluxservice::Privacy);
-    d.displayChanges=head.flags&fluxservice::DisplayChanges;d.powerControls=head.flags&fluxservice::PowerControls;
+    d.local=head.flags&novaservice::Local;d.control=head.flags&novaservice::Control;
+    d.files=head.flags&novaservice::Files;d.gamepads=head.flags&novaservice::Gamepads;
+    d.privacy=d.control && (head.flags&novaservice::Privacy);
+    d.displayChanges=head.flags&novaservice::DisplayChanges;d.powerControls=head.flags&novaservice::PowerControls;
     d.duration=int(qMin<DWORD>(head.duration,0x7fffffff));d.idle=int(qMin<DWORD>(head.idle,0x7fffffff));
     return d;
 }
 void add(QByteArray &records,const QString &name,const QByteArray &value) {
-    const fluxservice::Record head{WORD(name.size()*2),DWORD(value.size())};
+    const novaservice::Record head{WORD(name.size()*2),DWORD(value.size())};
     records.append(reinterpret_cast<const char *>(&head),sizeof(head));
     records.append(reinterpret_cast<const char *>(name.utf16()),name.size()*2).append(value);
 }
@@ -72,7 +72,7 @@ Outcome run(const std::wstring &word,const QByteArray &settings) {
         return Outcome::Failed;
     }
     SECURITY_ATTRIBUTES security{sizeof(security),access,FALSE};
-    auto pipe=CreateNamedPipeW((L"\\\\.\\pipe\\FluxDesk.Setup."+token).c_str(),
+    auto pipe=CreateNamedPipeW((L"\\\\.\\pipe\\NovaDesk.Setup."+token).c_str(),
         PIPE_ACCESS_OUTBOUND|FILE_FLAG_FIRST_PIPE_INSTANCE|FILE_FLAG_OVERLAPPED,PIPE_TYPE_BYTE|PIPE_REJECT_REMOTE_CLIENTS,
         1,65536,0,0,&security);
     const auto pipeError=GetLastError();
@@ -91,7 +91,7 @@ Outcome run(const std::wstring &word,const QByteArray &settings) {
     }
     auto params=word;
     if (!settings.isEmpty()) params+=L" "+std::to_wstring(GetCurrentProcessId())+L" "+token;
-    if (!startElevated(L"FluxService.exe",serviceHash,params,process))
+    if (!startElevated(L"NovaService.exe",serviceHash,params,process))
         return GetLastError()==ERROR_CANCELLED ? Outcome::Cancelled : Outcome::Failed;
     const auto ready=[&](BOOL done) {
         DWORD size=0;
@@ -110,22 +110,22 @@ Outcome run(const std::wstring &word,const QByteArray &settings) {
         ULONG client=0;
         if (!ready(ConnectNamedPipe(pipe,&state)) || !GetNamedPipeClientProcessId(pipe,&client) || client!=GetProcessId(process)) {
             if (client && client!=GetProcessId(process))
-                qCWarning(lcAccess).noquote()<<QString("Refused process %1 on the setup pipe of FluxService.exe (process %2).").arg(client).arg(GetProcessId(process));
-            else qCWarning(lcAccess).noquote()<<"FluxService.exe did not connect to its setup pipe:"<<stuck()+".";
+                qCWarning(lcAccess).noquote()<<QString("Refused process %1 on the setup pipe of NovaService.exe (process %2).").arg(client).arg(GetProcessId(process));
+            else qCWarning(lcAccess).noquote()<<"NovaService.exe did not connect to its setup pipe:"<<stuck()+".";
             return Outcome::Failed;
         }
         const DWORD size=DWORD(settings.size());
         const auto data=QByteArray(reinterpret_cast<const char *>(&size),sizeof(size))+settings;
         ResetEvent(state.hEvent);
         if (!ready(WriteFile(pipe,data.constData(),DWORD(data.size()),nullptr,&state))) {
-            qCWarning(lcAccess).noquote()<<"Could not hand the settings to FluxService.exe:"<<stuck()+".";
+            qCWarning(lcAccess).noquote()<<"Could not hand the settings to NovaService.exe:"<<stuck()+".";
             return Outcome::Failed;
         }
     }
     DWORD code=1;
     const bool ended=WaitForSingleObject(process,240000)==WAIT_OBJECT_0 && GetExitCodeProcess(process,&code);
     if (ended && !code) return Outcome::Done;
-    qCWarning(lcAccess).noquote()<<"FluxService.exe"<<QString::fromStdWString(word)
+    qCWarning(lcAccess).noquote()<<"NovaService.exe"<<QString::fromStdWString(word)
                                  <<(ended?QString("failed with exit code %1.").arg(code):QString("did not finish within 4 minutes."));
     return Outcome::Failed;
 }
@@ -144,7 +144,7 @@ QByteArray unseal(const QByteArray &data,const char *what) {
 }
 
 QByteArray request(const QString &text) {
-    return QString::fromStdWString(fluxservice::ask(text.toStdWString())).toUtf8();
+    return QString::fromStdWString(novaservice::ask(text.toStdWString())).toUtf8();
 }
 Status status() {
     const auto lines=QString::fromUtf8(request("status")).split('\n');
@@ -152,12 +152,12 @@ Status status() {
     if (lines.size()<2) return now;
     now.running=true;
     now.ours=!lines[1].isEmpty() && lines[1]==owner();
-    now.current=lines[0]==QLatin1String(FLUX_VERSION);
+    now.current=lines[0]==QLatin1String(NOVA_VERSION);
     // Asked often, so only a change in how the service differs is noted.
     static std::atomic<int> differs{0};
     if (const int kind=!now.ours?2:!now.current?1:0;differs.exchange(kind)!=kind && kind)
         qCInfo(lcAccess).noquote()<<(kind==2?QString("The service for access before sign-in belongs to another account or edition."):
-            QString("The service for access before sign-in runs version %1, not %2.").arg(lines[0].left(32),QString::fromLatin1(FLUX_VERSION)));
+            QString("The service for access before sign-in runs version %1, not %2.").arg(lines[0].left(32),QString::fromLatin1(NOVA_VERSION)));
     for (const auto &line:lines.mid(2)) now.devices.append(QByteArray::fromHex(line.toLatin1()));
     return now;
 }
@@ -170,7 +170,7 @@ Outcome setUp(const Settings &settings,const QList<Saved::Device> &allowed) {
     add(records,"Owner",QByteArray(reinterpret_cast<const char *>(owner().utf16()),owner().size()*2));
     add(records,"Mode",int(settings.mode));add(records,"Fps",settings.fps);add(records,"Mbps",settings.mbps);
     add(records,"Resolution",settings.resolution);add(records,"Relays",int(settings.relays));
-    const auto relay=qEnvironmentVariable("FLUXDESK_RELAY_URL").left(500);
+    const auto relay=qEnvironmentVariable("NOVADESK_RELAY_URL").left(500);
     if (!relay.isEmpty()) add(records,"RelayUrl",QByteArray(reinterpret_cast<const char *>(relay.utf16()),relay.size()*2));
     for (const auto &device:allowed) add(records,"Device."+hex(device.key),grant(device));
     const auto now=status();
@@ -205,7 +205,7 @@ void apply(const Settings &s) {
 }
 std::optional<Store> store() {
     HKEY key=nullptr,list=nullptr;
-    if (const auto opened=RegOpenKeyExW(HKEY_LOCAL_MACHINE,fluxservice::store,0,KEY_READ|KEY_WOW64_64KEY,&key);opened!=ERROR_SUCCESS) {
+    if (const auto opened=RegOpenKeyExW(HKEY_LOCAL_MACHINE,novaservice::store,0,KEY_READ|KEY_WOW64_64KEY,&key);opened!=ERROR_SUCCESS) {
         // Missing means access before sign-in was turned off.
         if (opened!=ERROR_FILE_NOT_FOUND) qCWarning(lcAccess).noquote()<<"Could not read the service's store:"<<Log::systemError(opened);
         return {};
@@ -246,7 +246,7 @@ std::optional<Store> store() {
 }
 }
 #else
-namespace flux::Unattended {
+namespace nova::Unattended {
 Status status() {return {};}
 Outcome setUp(const Settings &,const QList<Saved::Device> &) {return Outcome::Failed;}
 Outcome turnOff() {return Outcome::Failed;}

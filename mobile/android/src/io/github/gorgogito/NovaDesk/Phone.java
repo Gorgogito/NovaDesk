@@ -1,4 +1,4 @@
-package io.github.fluxdeskk.FluxDesk;
+package io.github.gorgogito.NovaDesk;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -53,7 +53,7 @@ public final class Phone {
                 final WifiManager manager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 if (manager == null) return;
                 wifi = manager.createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
-                                                                          : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "FluxDesk:session");
+                                                                          : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "NovaDesk:session");
                 wifi.setReferenceCounted(false);
             }
             if (on) wifi.acquire();
@@ -139,7 +139,7 @@ public final class Phone {
             final Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".qtprovider", new File(path));
             final ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
             if (manager == null) return false;
-            manager.setPrimaryClip(ClipData.newUri(context.getContentResolver(), "FluxDesk", uri));
+            manager.setPrimaryClip(ClipData.newUri(context.getContentResolver(), "NovaDesk", uri));
             return true;
         } catch (RuntimeException e) {
             return false;
@@ -166,7 +166,7 @@ public final class Phone {
         }
     }
 
-    // Moves a received file to Downloads/FluxDesk, where every app finds it.
+    // Moves a received file to Downloads/NovaDesk, where every app finds it.
     // Android gives it another name rather than replace a file. Returns the
     // place, or an empty text.
     public static String keep(Context context, String path, String folder, String name) {

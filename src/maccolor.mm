@@ -5,7 +5,7 @@
 #include <QWidget>
 #import <AppKit/AppKit.h>
 
-namespace flux {
+namespace nova {
 QByteArray displayProfile(const Display &d) {
     const auto id=CGDirectDisplayID(macDisplay(d.id));
     if (!id || d.portal || !CGDisplayIsActive(id)) return {};

@@ -1,7 +1,7 @@
 #pragma once
 // USB devices of the viewer, used on the host. The host's own USB/IP client
 // (usbip with vhci-hcd on Linux, usbip-win2 on Windows) attaches each device
-// through a port on 127.0.0.1, and FluxDesk carries the standard USB/IP
+// through a port on 127.0.0.1, and NovaDesk carries the standard USB/IP
 // messages between that port and the device in the session's tool channel.
 // Both people approve each device. Either can take it back at any time.
 #include "usbip.h"
@@ -11,7 +11,7 @@
 #include <memory>
 #include <optional>
 
-namespace flux {
+namespace nova {
 namespace usb {
 // A tool message, with its first byte, may be 32 KiB on every lane of the
 // session. Requests and replies are cut into pieces below that.
@@ -46,7 +46,7 @@ bool decodeOffer(QByteArrayView message,Offer &out);
 Category categoryOf(const Offer &offer);
 // Adds a kind of interface once. A second HID report of the same kind makes it stricter.
 void addInterface(Offer &offer,quint8 cls,quint8 subclass,quint8 protocol,Category report);
-// Keyboards and mice cross only when FLUXDESK_USB_INPUT=1 on this computer.
+// Keyboards and mice cross only when NOVADESK_USB_INPUT=1 on this computer.
 bool inputAllowed();
 // The user that has the open connection on 127.0.0.1 from port `peer` to port
 // `port`, from the text of /proc/net/tcp or /proc/net/tcp6.
@@ -71,7 +71,7 @@ public:
     // Gives the device back to this computer. Nothing is answered after this.
     virtual void close()=0;
 signals:
-    void reply(flux::usbip::Reply reply);
+    void reply(nova::usbip::Reply reply);
     void lost(QString why);
 };
 class UsbSource {
@@ -131,7 +131,7 @@ public:
     // Cancels every transfer and returns once each one has ended.
     virtual void stop()=0;
 };
-// FluxDesk's own minimal USB/IP server. It runs requests on a UsbPort and
+// NovaDesk's own minimal USB/IP server. It runs requests on a UsbPort and
 // gives the device back to its drivers when it closes.
 class UsbServer final : public UsbDevice {
     Q_OBJECT
@@ -182,7 +182,7 @@ public:
     // Either side: take a device back.
     void remove(int id);
     QVector<Item> items() const;
-    // What attaches a device on this system, or nothing where FluxDesk knows no USB/IP client.
+    // What attaches a device on this system, or nothing where NovaDesk knows no USB/IP client.
     static QString attachCommand(quint16 port,const QString &busid);
     static QString attachTool();
     static bool canAttach();

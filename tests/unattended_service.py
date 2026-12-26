@@ -8,8 +8,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from team.service import Workspace, DEFAULT, Error, CHAT, CONTROL, FILES, totp
 
 PLACE = "ab" * 16
-ROUTES = {"FLUX_GROUP_ROUTES": '[["Desk","IT"],["Desk","Sales"],["Desk","Support"]]',
-          "FLUX_GROUP_PARENTS": '{"IT":"Support"}'}
+ROUTES = {"NOVA_GROUP_ROUTES": '[["Desk","IT"],["Desk","Sales"],["Desk","Support"]]',
+          "NOVA_GROUP_PARENTS": '{"IT":"Support"}'}
 
 
 class Unattended(unittest.TestCase):
@@ -25,7 +25,7 @@ class Unattended(unittest.TestCase):
         self.hana = self.issue("Hana", "member", "Desk")
         self.tess = self.issue("Tess", "member", "IT")
         self.omar = self.issue("Omar", "member", "Sales")
-        self.invite = "flux://127.0.0.1:43132/" + "x" * 43
+        self.invite = "nova://127.0.0.1:43132/" + "x" * 43
 
     def issue(self, name, role, group, **extra):
         user = self.ws.call(self.owner["session"], "issue", dict(name=name, role=role, team=group, days=1, **extra))

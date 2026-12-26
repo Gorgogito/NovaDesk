@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles the Windows or Linux code of FluxDesk on another computer, to catch
+# Compiles the Windows or Linux code of NovaDesk on another computer, to catch
 # errors in code behind #ifdef that the local build never sees. It uses Zig's
 # clang with its MinGW-w64 or glibc headers and the Qt headers of the target
 # platform. It neither links nor runs anything, so it proves no behavior.
@@ -22,9 +22,9 @@ logs="$tools/crosscheck/logs"
 mkdir -p "$gen" "$logs"
 # Stand-ins for the headers CMake generates.
 printf 'constexpr char screenHelperHash[] = "0";\nconstexpr char serviceHash[] = "0";\n' > "$gen/screenhash.h"
-sed -e 's/@flux_branded@/false/;s/@flux_brand_lock@/false/;s/@flux_brand_icon@//' \
-    -e 's/@FLUX_BRAND_NAME@/FluxDesk/;s/@FLUX_BRAND_ID@/io.github.fluxdeskk.FluxDesk/' \
-    -e 's/@FLUX_BRAND_ORGANIZATION@/FluxDesk/;s/@FLUX_BRAND_ACCENT@//;s/@FLUX_BRAND_WORKSPACE@//' \
+sed -e 's/@nova_branded@/false/;s/@nova_brand_lock@/false/;s/@nova_brand_icon@//' \
+    -e 's/@NOVA_BRAND_NAME@/NovaDesk/;s/@NOVA_BRAND_ID@/io.github.gorgogito.NovaDesk/' \
+    -e 's/@NOVA_BRAND_ORGANIZATION@/NovaDesk/;s/@NOVA_BRAND_ACCENT@//;s/@NOVA_BRAND_WORKSPACE@//' \
     "$root/src/brandinfo.h.in" > "$gen/brandinfo.h"
 ssl=${OPENSSL_INCLUDE:-$(include openssl@3)}
 ff=${FFMPEG_INCLUDE:-$(include ffmpeg)}
@@ -42,7 +42,7 @@ elif [ "$os" = linux ]; then
   qt="$tools/qt-linux/6.8.3/gcc_64/include"
   # Homebrew links the headers of libx11 and xorgproto into one shared folder.
   x11=${X11_INCLUDE:-$(command -v brew >/dev/null 2>&1 && echo "$(brew --prefix)/include" || echo /usr/include)}
-  target="-target x86_64-linux-gnu -DFLUX_X11_ONLY -I$tools/crosscheck/linux-include -I$ssl -idirafter$x11"
+  target="-target x86_64-linux-gnu -DNOVA_X11_ONLY -I$tools/crosscheck/linux-include -I$ssl -idirafter$x11"
   default="src/*.cpp"
   skip="$skip colorpass.cpp agent.cpp companion.cpp courier.cpp hdrwindow.cpp"
 else
@@ -50,13 +50,13 @@ else
 fi
 [ -d "$qt/QtCore" ] || { echo "Run packaging/crosscheck-setup.sh first." >&2; exit 2; }
 flags="-std=c++20 -O0 -ferror-limit=30 -Wno-everything -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DQT_NETWORK_LIB
- -DQT_CONCURRENT_LIB -DQT_MULTIMEDIA_LIB -DQT_PRINTSUPPORT_LIB -DQT_NO_DEBUG -DFLUX_VERSION=\"0.0.0\" -DFLUX_STATS_URL=\"\" -DFLUX_UPDATE_REPO=\"o/r\" -DFLUX_UPDATE_HOST=\"\" -DFLUX_UPDATE_PROGRAM=\"FluxDesk\" -I$root/src -I$root/lib/weave
+ -DQT_CONCURRENT_LIB -DQT_MULTIMEDIA_LIB -DQT_PRINTSUPPORT_LIB -DQT_NO_DEBUG -DNOVA_VERSION=\"0.0.0\" -DNOVA_STATS_URL=\"\" -DNOVA_UPDATE_REPO=\"o/r\" -DNOVA_UPDATE_HOST=\"\" -DNOVA_UPDATE_PROGRAM=\"NovaDesk\" -I$root/src -I$root/lib/weave
  -I$root/third_party/lz4 -I$root/third_party/miniaudio -I$qt -I$gen -I$usb"
 for m in Core Gui Widgets Network Concurrent Multimedia PrintSupport OpenGL OpenGLWidgets DBus Test Pdf; do
   [ -d "$qt/Qt$m" ] && flags="$flags -I$qt/Qt$m"
 done
 if [ "$edition" = lite ]; then
-  flags="$flags -DFLUX_LITE"; skip="$skip hdrwindow.cpp colorpass.cpp"
+  flags="$flags -DNOVA_LITE"; skip="$skip hdrwindow.cpp colorpass.cpp"
 else
   flags="$flags -idirafter$ff"
 fi

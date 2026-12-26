@@ -3,7 +3,7 @@
 
 class QVBoxLayout;
 
-namespace flux {
+namespace nova {
 // The messages of a session: ours on the right, theirs on the left. One held
 // for a moment is copied.
 class ChatView final : public QWidget {

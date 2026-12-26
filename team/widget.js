@@ -36,7 +36,7 @@
         button.setAttribute("aria-expanded", "true");
     };
     window.addEventListener("message", event => {
-        if (event.origin === origin && event.data === "fluxdesk:close") close();
+        if (event.origin === origin && event.data === "novadesk:close") close();
     });
     document.addEventListener("keydown", event => { if (event.key === "Escape" && frame) close(); });
     const start = () => document.body.append(button);

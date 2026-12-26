@@ -7,8 +7,8 @@
 // What the pointer of a computer looks like, as a picture that can be seen on
 // any background. Plain functions, so that tests need no pointer.
 class QWidget;
-namespace flux {
-#if defined(Q_OS_MACOS) && !defined(FLUX_MOBILE)
+namespace nova {
+#if defined(Q_OS_MACOS) && !defined(NOVA_MOBILE)
 // macOS changes the pointer by itself only over the window with the keyboard. A
 // person has the mouse over any of several displays.
 void showCursorNow(QWidget *widget);

@@ -26,10 +26,10 @@ int main(int argc,char **argv) {
 #endif
     QSurfaceFormat::setDefaultFormat(format);
     QApplication app(argc,argv);
-    const QString product=QString::fromUtf8(flux::brand::name);
-    QCoreApplication::setOrganizationName(QString::fromUtf8(flux::brand::organization));
+    const QString product=QString::fromUtf8(nova::brand::name);
+    QCoreApplication::setOrganizationName(QString::fromUtf8(nova::brand::organization));
     QCoreApplication::setApplicationName(product);
-    QCoreApplication::setApplicationVersion(FLUX_VERSION);
+    QCoreApplication::setApplicationVersion(NOVA_VERSION);
     if (app.arguments().contains("--check-runtime")) {
         // No invitation, network or saved settings.
         QImage sample(64,64,QImage::Format_RGB32);sample.fill(Qt::darkCyan);
@@ -45,23 +45,23 @@ int main(int argc,char **argv) {
     }
     // The home screen hides during a session, and comes back after it.
     app.setQuitOnLastWindowClosed(false);
-    flux::Phone::start();
-    flux::Language::start();
-    flux::styleApp();
+    nova::Phone::start();
+    nova::Language::start();
+    nova::styleApp();
     int result;
     do {
-        flux::Connect window;
+        nova::Connect window;
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
         window.showMaximized();
 #else
         window.resize(412,860);window.show();
 #endif
         result=app.exec();
-        if (result!=flux::Language::changed) break;
-        flux::Language::start();
+        if (result!=nova::Language::changed) break;
+        nova::Language::start();
         // The style depends on the script.
-        if (flux::ui::followsSystem()) flux::ui::followSystem();
-        else flux::ui::setDarkMode(flux::ui::darkMode());
+        if (nova::ui::followsSystem()) nova::ui::followSystem();
+        else nova::ui::setDarkMode(nova::ui::darkMode());
     } while (true);
     return result;
 }

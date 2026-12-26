@@ -1,6 +1,6 @@
-# Contributing to FluxDesk
+# Contributing to NovaDesk
 
-Thank you for helping. FluxDesk is free software under the [GNU AGPL 3.0](LICENSE) with the [additional terms in NOTICE](NOTICE). By sending a change you agree that it is distributed under the same terms. The FluxDesk name and logo follow the [name and logo policy](TRADEMARKS.md).
+Thank you for helping. NovaDesk is free software under the [GNU AGPL 3.0](LICENSE) with the [additional terms in NOTICE](NOTICE). By sending a change you agree that it is distributed under the same terms. The NovaDesk name and logo follow the [name and logo policy](TRADEMARKS.md).
 
 ## What goes where
 
@@ -15,7 +15,7 @@ Thank you for helping. FluxDesk is free software under the [GNU AGPL 3.0](LICENS
 | Packaging and release checks | `packaging/` | CMake, PowerShell, shell, Python |
 | Tests | `tests/` | C++, Python, Node |
 
-Pick a bug or an idea from the [issues](https://github.com/Fluxdeskk/FluxDesk/issues), and describe what you plan before large changes.
+Pick a bug or an idea from the [issues](https://github.com/Gorgogito/NovaDesk/issues), and describe what you plan before large changes.
 
 ## Text and languages
 
@@ -33,7 +33,7 @@ To correct a translation, edit its line in `src/languages/CODE.txt`. An empty li
 Follow [Build from source](guides/desktop.md#build-from-source) and the [platform guide](guides/distribution.md). Every change needs the CTest suite to pass on the platforms it touches:
 
 ```sh
-cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DFLUX_LITE=ON   # plus your Qt, OpenSSL and Rust settings
+cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DNOVA_LITE=ON   # plus your Qt, OpenSSL and Rust settings
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```

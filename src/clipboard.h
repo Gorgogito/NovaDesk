@@ -4,11 +4,11 @@
 #include <QString>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // Only text and a bounded list of emphasis runs cross the connection.
 // Never pass HTML, URLs, image data or stylesheet rules from a peer to Qt.
 struct ClipboardText {
-    static constexpr auto marker="application/x-fluxdesk-clipboard";
+    static constexpr auto marker="application/x-novadesk-clipboard";
     QString text,html;
     static QByteArray encode(const QMimeData *source,bool formatted,bool automatic);
     static ClipboardText decode(const QByteArray &packet);
@@ -27,7 +27,7 @@ struct ClipboardContents {
     bool secret=false;
     bool empty() const {return text.text.isEmpty() && image.isNull();}
     // `passOn` takes what another session placed, and `secrets` what a
-    // password manager did, which stays marked. Never a FluxDesk invitation.
+    // password manager did, which stays marked. Never a NovaDesk invitation.
     static ClipboardContents take(const QMimeData *source,bool formatted,bool passOn,bool secrets,Kept &why);
     // An image takes a while. Call these off the main thread for one.
     QByteArray pack() const;

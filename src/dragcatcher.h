@@ -4,7 +4,7 @@
 #include <QTimer>
 #include <QWidget>
 
-namespace flux {
+namespace nova {
 // Host: which files are being dragged on this desktop. Only a place where they
 // could be dropped learns that, so this small window goes under the pointer and
 // is one. When the files go to the other computer it also takes the drop, and

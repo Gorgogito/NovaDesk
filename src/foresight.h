@@ -6,7 +6,7 @@
 #include <QString>
 #include <deque>
 
-namespace flux {
+namespace nova {
 // Shows a typed letter at once and lets the other computer confirm it later.
 //
 // It knows nothing about fonts or applications. It watches what each key draws

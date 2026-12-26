@@ -12,7 +12,7 @@
 #include <mutex>
 #include <vector>
 
-namespace flux {
+namespace nova {
 namespace {
 std::atomic<int> changes{0};
 std::atomic<qint64> calmAfter{0};
@@ -25,7 +25,7 @@ struct Change {
 std::mutex desk;
 std::atomic<quint32> opened{0},closing{0};
 constexpr quint32 bit(int slot) {return 1u<<slot;}
-constexpr wchar_t instance[]=L"SWD\\FluxDesk\\Screen";
+constexpr wchar_t instance[]=L"SWD\\NovaDesk\\Screen";
 // Screens as "1, 3", for the log.
 QString slotList(quint32 bits) {
     QStringList list;
@@ -75,7 +75,7 @@ int slotOf(const DISPLAYCONFIG_PATH_INFO &path) {
 struct Layout {
     std::vector<DISPLAYCONFIG_PATH_INFO> paths;
     std::vector<DISPLAYCONFIG_MODE_INFO> modes;
-    std::vector<int> owners; // The FluxDesk screen each active path leads to.
+    std::vector<int> owners; // The NovaDesk screen each active path leads to.
     static Layout query(UINT32 flags) {
         // Hotplug can invalidate the buffer sizes between the two calls.
         for (int attempt=0;attempt<5;++attempt) {
@@ -330,7 +330,7 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
         if (cancelled->load()) return {};
         if (micros()-begun>=10000000) {
             qCWarning(lcCapture).noquote()<<QString("The displays kept changing for 10 s before a virtual screen could be added: %1 displays, "
-                "FluxDesk screens connected: %2, open here: %3, closing: %4.").arg(before.size()).arg(slotList(taken),slotList(opened),slotList(closing));
+                "NovaDesk screens connected: %2, open here: %3, closing: %4.").arg(before.size()).arg(slotList(taken),slotList(opened),slotList(closing));
             return VirtualScreen::failed("The displays on this computer are changing. Try again in a moment.");
         }
         auto now=displays();
@@ -370,10 +370,10 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (!helper.start(lease->helper,std::to_wstring(slot))) {
         const auto error=GetLastError();
         if (error==ERROR_CANCELLED) qCInfo(lcCapture)<<"The administrator prompt for the display helper was declined.";
-        else qCWarning(lcCapture).noquote()<<"Could not start the display helper FluxScreen.exe:"<<(error==ERROR_INVALID_DATA ?
+        else qCWarning(lcCapture).noquote()<<"Could not start the display helper NovaScreen.exe:"<<(error==ERROR_INVALID_DATA ?
             QString("it is not the one this build came with") : Log::systemError(error));
         return VirtualScreen::failed(error==ERROR_CANCELLED ? "Administrator approval was cancelled." :
-            "Cannot start the display helper. Extract the complete FluxDesk package and try again.",error==ERROR_CANCELLED);
+            "Cannot start the display helper. Extract the complete NovaDesk package and try again.",error==ERROR_CANCELLED);
     }
     bool identified=false;
     qint64 seen=0; // When Windows showed the monitor, for the log.
@@ -454,10 +454,10 @@ VirtualScreen createVirtualScreen(const CancelScreen &cancelled) {
     if (cancelled->load()) qCInfo(lcCapture).noquote()<<QString("Adding virtual screen slot %1 was cancelled after %2.").arg(slot)
         .arg(Log::duration((micros()-begun)/1000));
     else if (!identified) qCWarning(lcCapture).noquote()<<QString("Windows showed no monitor for virtual screen slot %1 within 60 s. "
-        "FluxDesk screens connected: %2.").arg(slot).arg(slotList(connected()));
+        "NovaDesk screens connected: %2.").arg(slot).arg(slotList(connected()));
     else qCWarning(lcCapture).noquote()<<QString("Virtual screen slot %1 did not settle beside the other displays within 60 s: %2.")
         .arg(slot).arg(unsettled(slot,before,applied));
-    if (!identified) return VirtualScreen::failed("Windows did not expose the FluxDesk adapter. Check Display adapters in Device Manager.");
+    if (!identified) return VirtualScreen::failed("Windows did not expose the NovaDesk adapter. Check Display adapters in Device Manager.");
     return VirtualScreen::failed("Windows could not extend your desktop without changing the existing displays.");
 }
 
@@ -465,7 +465,7 @@ namespace {
 // What someone does under Display in the Windows settings.
 class WinArranger final : public Arranger {
 public:
-    QVector<Display> displays() override {joinInputDesktop();return flux::displays();}
+    QVector<Display> displays() override {joinInputDesktop();return nova::displays();}
     bool place(const QVector<Display> &wanted) override {
         Change changing;
         const std::lock_guard lock(desk);

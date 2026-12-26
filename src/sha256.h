@@ -2,7 +2,7 @@
 #include <QByteArray>
 #include <openssl/evp.h>
 
-namespace flux {
+namespace nova {
 // SHA-256 with the instructions that processors have for it. The one in Qt
 // does without them, which makes it the slowest step of a file transfer.
 class Sha256 {

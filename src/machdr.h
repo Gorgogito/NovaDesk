@@ -8,7 +8,7 @@
 // HDR from a Mac host. ScreenCaptureKit hands over half floats in linear
 // BT.2020 with ordinary white at 1. Viewers get what Windows hosts send:
 // 10 bits, BT.2020 and PQ in P010, with ordinary white at 203 nits.
-namespace flux {
+namespace nova {
 // The capture of a Mac display. The encoder asks it before every picture.
 class DeepSwitch {
 public:
@@ -26,7 +26,7 @@ bool deepToP010(void *pixelBuffer,QSize size,uint8_t *const planes[2],const int 
 }
 #ifdef __OBJC__
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
-namespace flux {
+namespace nova {
 // Moves one ScreenCaptureKit stream to HDR while the encoder wants it and the
 // display shows it, and back. Stream and display come in as functions, so
 // that tests can stand in for them.

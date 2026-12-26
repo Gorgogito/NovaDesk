@@ -3,7 +3,7 @@
 #include <wrl/client.h>
 #include <QSize>
 
-namespace flux {
+namespace nova {
 // The desktop of an HDR display, linear and without limits, in a form that can
 // be sent. White of ordinary windows always ends up at the same place, however
 // bright this display shows it. Use from one thread.

@@ -8,8 +8,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from team.service import Workspace, Error
 from team import assistant
 
-CONFIG = {"FLUX_AI_URL": "http://127.0.0.1:11434/v1/", "FLUX_AI_MODEL": "local-test",
-          "FLUX_AI_KEY_ENV": "AI_TOKEN", "AI_TOKEN": "model-token-value", "FLUX_GROUP_PARENTS": '{"Mix":"Audio"}'}
+CONFIG = {"NOVA_AI_URL": "http://127.0.0.1:11434/v1/", "NOVA_AI_MODEL": "local-test",
+          "NOVA_AI_KEY_ENV": "AI_TOKEN", "AI_TOKEN": "model-token-value", "NOVA_GROUP_PARENTS": '{"Mix":"Audio"}'}
 
 
 class Assistant(unittest.TestCase):
@@ -138,24 +138,24 @@ class Assistant(unittest.TestCase):
         self.call(self.bob, "assistant-ask", question="Which relay does a private list use?")
 
     def test_endpoint_policy(self):
-        good = [({"FLUX_AI_URL": "http://192.168.1.5:8080/v1"}, True), ({"FLUX_AI_URL": "https://localhost/v1"}, True),
-                ({"FLUX_AI_URL": "http://[::1]:9000"}, True),
-                ({"FLUX_AI_URL": "https://ai.example.com/v1", "FLUX_AI_ALLOW_REMOTE": "1"}, False)]
+        good = [({"NOVA_AI_URL": "http://192.168.1.5:8080/v1"}, True), ({"NOVA_AI_URL": "https://localhost/v1"}, True),
+                ({"NOVA_AI_URL": "http://[::1]:9000"}, True),
+                ({"NOVA_AI_URL": "https://ai.example.com/v1", "NOVA_AI_ALLOW_REMOTE": "1"}, False)]
         for change, local in good:
             with self.subTest(change=change):
-                ws = Workspace(":memory:", config=dict(FLUX_AI_MODEL="m", **change))
+                ws = Workspace(":memory:", config=dict(NOVA_AI_MODEL="m", **change))
                 self.addCleanup(ws.db.close)
                 self.assertEqual(ws.assistant.model["local"], local)
-        bad = [{"FLUX_AI_URL": "https://ai.example.com/v1"}, {"FLUX_AI_URL": "http://ai.example.com/v1", "FLUX_AI_ALLOW_REMOTE": "1"},
-               {"FLUX_AI_URL": "http://169.254.169.254/v1"}, {"FLUX_AI_URL": "http://0.0.0.0:1/v1"},
-               {"FLUX_AI_URL": "http://user@127.0.0.1/v1"}, {"FLUX_AI_URL": "http://127.0.0.1/v1?x=1"},
-               {"FLUX_AI_URL": "ftp://127.0.0.1/v1"}, {"FLUX_AI_URL": "http://127.0.0.1/v1", "FLUX_AI_MODEL": ""},
-               {"FLUX_AI_URL": "http://127.0.0.1/v1", "FLUX_AI_KEY_ENV": "MISSING_TOKEN"},
-               {"FLUX_AI_URL": "http://127.0.0.1/v1", "FLUX_AI_TIMEOUT": "1"},
-               {"FLUX_AI_URL": "http://127.0.0.1/v1", "FLUX_AI_MAX_TOKENS": "lots"}]
+        bad = [{"NOVA_AI_URL": "https://ai.example.com/v1"}, {"NOVA_AI_URL": "http://ai.example.com/v1", "NOVA_AI_ALLOW_REMOTE": "1"},
+               {"NOVA_AI_URL": "http://169.254.169.254/v1"}, {"NOVA_AI_URL": "http://0.0.0.0:1/v1"},
+               {"NOVA_AI_URL": "http://user@127.0.0.1/v1"}, {"NOVA_AI_URL": "http://127.0.0.1/v1?x=1"},
+               {"NOVA_AI_URL": "ftp://127.0.0.1/v1"}, {"NOVA_AI_URL": "http://127.0.0.1/v1", "NOVA_AI_MODEL": ""},
+               {"NOVA_AI_URL": "http://127.0.0.1/v1", "NOVA_AI_KEY_ENV": "MISSING_TOKEN"},
+               {"NOVA_AI_URL": "http://127.0.0.1/v1", "NOVA_AI_TIMEOUT": "1"},
+               {"NOVA_AI_URL": "http://127.0.0.1/v1", "NOVA_AI_MAX_TOKENS": "lots"}]
         for change in bad:
             with self.subTest(change=change), self.assertRaises(Error):
-                Workspace(":memory:", config={"FLUX_AI_MODEL": "m", **change})
+                Workspace(":memory:", config={"NOVA_AI_MODEL": "m", **change})
 
     def test_cleaning(self):
         self.assertEqual(assistant.clean("a\x00b\u200bc\td\ne\u202ef"), "a b c d e f")

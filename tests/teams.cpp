@@ -46,7 +46,7 @@
 #include <QtEndian>
 #include <stdexcept>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *why) {if (!ok) throw std::runtime_error(why);}
 template<class Pred> bool until(Pred pred,int timeout=4000) {
@@ -66,7 +66,7 @@ struct Pattern final : Capture {
     void release() override {}
     QImage pixels() override {return img;}
 };
-std::unique_ptr<Capture> source(const flux::Display &,int,Sound) {return std::make_unique<Pattern>();}
+std::unique_ptr<Capture> source(const nova::Display &,int,Sound) {return std::make_unique<Pattern>();}
 Config settings() {
     Config cfg;cfg.mode=Mode::Weave;cfg.fps=30;
     cfg.screens.append({"synthetic","Display",{},{320,180}});return cfg;
@@ -79,7 +79,7 @@ void resumeFiles(const QString &root) {
     const QString target=root+"/resumed.bin";
     QByteArray content(2*1024*1024+31,'A');
     content.replace(0,4,"test");
-    auto partials=[&]{return QDir(root).entryList({"*.fluxpart"},QDir::Files);};
+    auto partials=[&]{return QDir(root).entryList({"*.novapart"},QDir::Files);};
     {
         Transfer sender,receiver;
         sender.enableWindow();receiver.enableWindow();
@@ -321,9 +321,9 @@ void testPackages(QString root) {
         check(file.open(QIODevice::WriteOnly) && file.write(content)==content.size(),"library file");
     }
     auto environment=QProcessEnvironment::systemEnvironment();
-    environment.insert("FLUX_JOBS","1");
-    environment.insert("FLUX_JOB_LIBRARY",library);
-    environment.insert("FLUX_JOB_PUBLIC_KEY",folder+"/library.pem");
+    environment.insert("NOVA_JOBS","1");
+    environment.insert("NOVA_JOB_LIBRARY",library);
+    environment.insert("NOVA_JOB_PUBLIC_KEY",folder+"/library.pem");
     Server server(folder,environment);
     Team owner(nullptr);
     login(owner,server.url,server.key);
@@ -386,10 +386,10 @@ void testDevice(QString root) {
     auto environment=QProcessEnvironment::systemEnvironment();
     QByteArray vaultKey(32,0);
     for (auto &byte:vaultKey) byte=char(QRandomGenerator::global()->bounded(256));
-    environment.insert("FLUX_JOBS","1");
-    environment.insert("FLUX_ARCHIVE_DIR",QDir(root).absoluteFilePath("device/archive"));
-    environment.insert("FLUX_ARCHIVE_COLLECT","1");
-    environment.insert("FLUX_VAULT_KEY",QString::fromLatin1(vaultKey.toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals)));
+    environment.insert("NOVA_JOBS","1");
+    environment.insert("NOVA_ARCHIVE_DIR",QDir(root).absoluteFilePath("device/archive"));
+    environment.insert("NOVA_ARCHIVE_COLLECT","1");
+    environment.insert("NOVA_VAULT_KEY",QString::fromLatin1(vaultKey.toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals)));
     Server server(root+"/device",environment);
     Team owner(nullptr);
     login(owner,server.url,server.key);
@@ -635,8 +635,8 @@ void testAssistant(QString root) {
     });
     check(QDir(root).mkpath("assistant"),"assistant fixture");
     auto environment=QProcessEnvironment::systemEnvironment();
-    environment.insert("FLUX_AI_URL",QString("http://127.0.0.1:%1/v1").arg(model.serverPort()));
-    environment.insert("FLUX_AI_MODEL","local-test");
+    environment.insert("NOVA_AI_URL",QString("http://127.0.0.1:%1/v1").arg(model.serverPort()));
+    environment.insert("NOVA_AI_MODEL","local-test");
     Server server(root+"/assistant",environment);
     QWidget window;
     auto *layout=new QVBoxLayout(&window);auto *search=new QLineEdit;layout->addWidget(search);
@@ -705,7 +705,7 @@ void testManaged(Server &server) {
     check(hostTeam.apply(cfg,who["id"].toInt(),false).isEmpty() && cfg.options.managed &&
           cfg.options.watermark.contains("Alex") && cfg.options.durationSeconds==3600,"team policy");
     std::atomic<int> moves=0;
-    auto controls=std::make_shared<SharedInput>([&](const flux::Display &,Input event){
+    auto controls=std::make_shared<SharedInput>([&](const nova::Display &,Input event){
         if (event.action==Action::Move) ++moves;
     });
     Link host(source,{},controls->participant()),viewer;
@@ -911,7 +911,7 @@ void testLauncher(Server &server) {
     check(button(home,"Share")->isEnabled() && home.findChild<QPushButton *>("workspace")->isHidden(),"personal recovery");
     for (auto key:QSettings().allKeys()) {
         auto stored=QSettings().value(key).toByteArray();
-        check(!stored.contains(who["key"].toString().toUtf8()) && !stored.contains("flux://"),"invitation or key saved");
+        check(!stored.contains(who["key"].toString().toUtf8()) && !stored.contains("nova://"),"invitation or key saved");
     }
 }
 void limits() {
@@ -970,15 +970,15 @@ int main(int argc,char **argv) {
         client.signOut();
         return client.signedIn()?1:0;
     }
-    if (app.arguments().contains("--relay")) qputenv("FLUXDESK_RELAY_ONLY","1");
+    if (app.arguments().contains("--relay")) qputenv("NOVADESK_RELAY_ONLY","1");
     QTemporaryDir temp;
     if (!temp.isValid() || argc<3) return 2;
-    app.setOrganizationName("FluxDesk");app.setApplicationName("TeamTests");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("TeamTests");
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     // These sessions accept each file by hand. Never save to the real Downloads.
     QSettings().setValue("askWhereToSave",true);
     // Device keys go to a test-only service, kept in the temporary folder where the platform allows.
-    Secrets::setService("FluxDesk team tests");
+    Secrets::setService("NovaDesk team tests");
 #ifndef Q_OS_WIN
     Secrets::setFolder(temp.path()+"/secrets");
 #endif

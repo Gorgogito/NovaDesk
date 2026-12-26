@@ -2,7 +2,7 @@
 #include "model.h"
 class QMenu;
 
-namespace flux {
+namespace nova {
 struct MicSelection {
     bool send=false,listen=false;
     Audio::Output output;

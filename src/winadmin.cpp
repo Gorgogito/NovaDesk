@@ -12,12 +12,12 @@
 #include <mutex>
 #include <thread>
 
-// The client side of administrator access. FluxDesk without administrator
-// rights asks Windows to start its own helper, FluxScreen.exe as checked
+// The client side of administrator access. NovaDesk without administrator
+// rights asks Windows to start its own helper, NovaScreen.exe as checked
 // against the hash of this build, and Windows shows its prompt for that. The
 // helper serves a pipe that only this account may open and only this process
 // may use, and injects what arrives there until the pipe or this process ends.
-namespace flux {
+namespace nova {
 namespace {
 namespace S=screeninput;
 static_assert(S::extendedKey==KEYEVENTF_EXTENDEDKEY && S::keyUp==KEYEVENTF_KEYUP);
@@ -166,7 +166,7 @@ void watch(std::shared_ptr<Watch> w,HWND owner) {
     HANDLE helper=nullptr;
     const auto params=std::to_wstring(GetCurrentProcessId())+L" "+w->token+L" input";
     // Windows asks here, for as long as the person takes.
-    if (!startElevated(L"FluxScreen.exe",screenHelperHash,params,helper,owner)) {
+    if (!startElevated(L"NovaScreen.exe",screenHelperHash,params,helper,owner)) {
         const auto error=GetLastError();
         return w->say(error==ERROR_CANCELLED?Elevation::Cancelled:Elevation::Failed);
     }
@@ -217,8 +217,8 @@ std::unique_ptr<Elevation> elevateInput(quintptr owner,std::function<void(Elevat
     return std::make_unique<WindowsElevation>(reinterpret_cast<HWND>(owner),std::move(tell));
 }
 bool elevationSupported() {
-    // FluxDesk that runs as administrator reaches those programs anyway.
-    return !screentask::administrator() && QFileInfo::exists(QCoreApplication::applicationDirPath()+"/FluxScreen.exe");
+    // NovaDesk that runs as administrator reaches those programs anyway.
+    return !screentask::administrator() && QFileInfo::exists(QCoreApplication::applicationDirPath()+"/NovaScreen.exe");
 }
 bool elevatedInput(const INPUT *events,UINT count) {
     S::Record records[S::maxRecords];

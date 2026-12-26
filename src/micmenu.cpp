@@ -8,7 +8,7 @@
 #include <QMenu>
 #include <QToolTip>
 
-namespace flux {
+namespace nova {
 QString MicSelection::summary() const {
     QStringList items;
     if (send) items.append(tr("Share my microphone"));

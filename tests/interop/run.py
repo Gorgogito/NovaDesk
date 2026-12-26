@@ -9,21 +9,21 @@ A check whose server is not installed is skipped.
 
 Exit status 0 means every selected check passed, 77 that all of them were
 skipped and 1 that one failed. Servers are found in build-tools/interop, or
-FLUX_INTEROP_DIR, unless a variable names them:
+NOVA_INTEROP_DIR, unless a variable names them:
 
     caldav  Radicale importable from this Python (pip install radicale).
     mail    GreenMail standalone: greenmail/greenmail-standalone-*.jar or
-            FLUX_INTEROP_GREENMAIL, and a Java 17 runtime (FLUX_INTEROP_JAVA,
+            NOVA_INTEROP_GREENMAIL, and a Java 17 runtime (NOVA_INTEROP_JAVA,
             JAVA_HOME or Homebrew openjdk).
-    oidc    Dex built from source: bin/dex or FLUX_INTEROP_DEX
+    oidc    Dex built from source: bin/dex or NOVA_INTEROP_DEX
             (go build ./cmd/dex in a release checkout).
-    ldap    GLAuth built from source: bin/glauth or FLUX_INTEROP_GLAUTH, and
+    ldap    GLAuth built from source: bin/glauth or NOVA_INTEROP_GLAUTH, and
             an upstream OpenLDAP slapd for password changes: openldap/libexec/slapd
             (configure --prefix=build-tools/interop/openldap --with-tls=openssl),
-            FLUX_INTEROP_SLAPD or /usr/sbin/slapd. The slapd of macOS does not work:
+            NOVA_INTEROP_SLAPD or /usr/sbin/slapd. The slapd of macOS does not work:
             it passes every simple bind to Apple's password server.
     saml    The example identity provider of github.com/crewjam/saml:
-            bin/saml-idp or FLUX_INTEROP_SAML_IDP (go build ./example/idp).
+            bin/saml-idp or NOVA_INTEROP_SAML_IDP (go build ./example/idp).
 
 Every check needs the packages of the optional features: cryptography,
 PyJWT, ldap3, signxml and lxml. Certificates come from a certificate
@@ -50,7 +50,7 @@ def main(argv):
         print("Unknown checks:", ", ".join(unknown), "- choose from", ", ".join(CHECKS))
         return 2
     results = {}
-    with tempfile.TemporaryDirectory(prefix="flux-interop-") as folder:
+    with tempfile.TemporaryDirectory(prefix="nova-interop-") as folder:
         try:
             authority = Authority(folder)
         except Skip as exc:

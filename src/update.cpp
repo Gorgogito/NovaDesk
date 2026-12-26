@@ -49,7 +49,7 @@
 #include <crt_externs.h>
 #include <spawn.h>
 #endif
-namespace flux {
+namespace nova {
 namespace {
 constexpr qint64 answerLimit=1<<20;
 constexpr int every=6*3600; // Seconds between two looks.
@@ -73,13 +73,13 @@ template<class Work,class Done> void inBackground(QObject *owner,Work work,Done 
 }
 bool canChange(const QString &folder) {
 #ifdef Q_OS_WIN
-    QTemporaryFile probe(folder+"/.fluxdesk-XXXXXX");
+    QTemporaryFile probe(folder+"/.novadesk-XXXXXX");
     return probe.open();
 #else
     return !::access(QFile::encodeName(folder).constData(),W_OK);
 #endif
 }
-constexpr char putAside[]="/.fluxdesk-update/old"; // Where the earlier files of a folder go.
+constexpr char putAside[]="/.novadesk-update/old"; // Where the earlier files of a folder go.
 struct Step {bool ok=false,declined=false;QString why;};
 // Runs a step of a program after the system's administrator prompt.
 Step elevated(const QString &program,const QStringList &arguments,const QString &prompt) {
@@ -184,7 +184,7 @@ Step unpackPackage(const QString &package,const QByteArray &sum,const Update::Pl
 }
 QNetworkRequest request(const QString &url,bool follow=true) {
     QNetworkRequest request{QUrl(url)};
-    request.setHeader(QNetworkRequest::UserAgentHeader,product()+"/"+QStringLiteral(FLUX_VERSION));
+    request.setHeader(QNetworkRequest::UserAgentHeader,product()+"/"+QStringLiteral(NOVA_VERSION));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
         follow?QNetworkRequest::NoLessSafeRedirectPolicy:QNetworkRequest::ManualRedirectPolicy);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute,QNetworkRequest::AlwaysNetwork);
@@ -218,7 +218,7 @@ QString arrivalPath() {return Update::folder()+"/arrival";}
 // ------------------------------------------------------------------ this copy
 QString Update::folder() {return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath("updates");}
 Update::Source Update::Source::built() {
-    const auto repo=QStringLiteral(FLUX_UPDATE_REPO),host=QStringLiteral(FLUX_UPDATE_HOST);
+    const auto repo=QStringLiteral(NOVA_UPDATE_REPO),host=QStringLiteral(NOVA_UPDATE_HOST);
     if (repo.isEmpty()) return {};
     if (!host.isEmpty()) return {host+"/api/"+repo,host+"/web/"+repo}; // A server for trying out the whole update.
     return {"https://api.github.com/repos/"+repo,"https://github.com/"+repo};
@@ -226,7 +226,7 @@ Update::Source Update::Source::built() {
 QString Update::Place::stage() const {
     if (way==Way::Flatpak || !writable) return folder()+"/stage";
     if (way==Way::App) return QFileInfo(root).path()+"/."+QFileInfo(root).completeBaseName()+"-update";
-    return root+"/.fluxdesk-update";
+    return root+"/.novadesk-update";
 }
 Update::Place Update::Place::find() {
     Place p;
@@ -261,7 +261,7 @@ Update::Place Update::Place::find() {
         p.root=folder+"/"+QFileInfo(p.root).fileName();
         // Never replace another edition or another app of that name.
         if (QFileInfo::exists(p.root) &&
-            QSettings(p.root+"/Contents/Info.plist",QSettings::NativeFormat).value("FluxDeskEdition").toString()!=(Build::current(Way::App).lite?"lite":"full")) {
+            QSettings(p.root+"/Contents/Info.plist",QSettings::NativeFormat).value("NovaDeskEdition").toString()!=(Build::current(Way::App).lite?"lite":"full")) {
             p.way=Way::ByHand;p.why=tr("Move %1 to the Applications folder first. Another app has its name there.").arg(QCoreApplication::applicationName());
             return p;
         }
@@ -282,7 +282,7 @@ Update::Place Update::Place::find() {
 }
 Update::Build Update::Build::current(Way way) {
     Build b;
-    b.program=QStringLiteral(FLUX_UPDATE_PROGRAM);
+    b.program=QStringLiteral(NOVA_UPDATE_PROGRAM);
     b.arch=QSysInfo::buildCpuArchitecture();
 #if defined(Q_OS_WIN)
     b.system="windows";
@@ -292,10 +292,10 @@ Update::Build Update::Build::current(Way way) {
     b.system="linux";
 #endif
     if (way==Way::Flatpak) b.system="flatpak";
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     b.lite=true;
 #endif
-#ifdef FLUX_FREERDP
+#ifdef NOVA_FREERDP
     b.rdp=true;
 #endif
     return b;
@@ -410,7 +410,7 @@ QString Update::partial() const {return packageFile()+".part";}
 int Update::percent() const {return latest.size>0?int(qBound(qint64(0),got*100/latest.size,qint64(100))):-1;}
 
 QNetworkReply *Update::get(const QString &url,bool follow,qint64 from) {
-    auto request=flux::request(url,follow);
+    auto request=nova::request(url,follow);
     // Ranges count bytes of the file itself.
     request.setRawHeader("Accept-Encoding","identity");
     if (from) request.setRawHeader("Range","bytes="+QByteArray::number(from)+"-");
@@ -506,7 +506,7 @@ void Update::answer(Release next,bool asked) {
     noticed=next.version;QSettings().setValue(noticedKey,noticed);
     emit found();
     // Only builds that try out the whole update, away from GitHub, may start it without a person.
-    if constexpr (sizeof(FLUX_UPDATE_HOST)>1) if (QSettings().value("updateAtOnce").toBool()) install();
+    if constexpr (sizeof(NOVA_UPDATE_HOST)>1) if (QSettings().value("updateAtOnce").toBool()) install();
 }
 
 // ---------------------------------------------------------------- the download
@@ -942,7 +942,7 @@ int Handover::run(int argc,char **argv) {
         // This step has more rights than whoever asks for it, so it takes nobody's word: the
         // checksum comes from the release itself, and only a newer version may take the place.
         const auto version=given[3],name=QFileInfo(given[2]).fileName();
-        if (!Update::newer(version,FLUX_VERSION)) why=version+" is not newer than "+FLUX_VERSION+".";
+        if (!Update::newer(version,NOVA_VERSION)) why=version+" is not newer than "+NOVA_VERSION+".";
         else if (!Update::Build::current(place.way).packages(version).contains(name)) why=name+" is not a package for this computer.";
         else {
             QSslSocket::setActiveBackend("openssl");

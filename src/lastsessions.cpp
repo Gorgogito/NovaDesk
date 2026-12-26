@@ -21,11 +21,11 @@
 #include <QtConcurrentRun>
 
 // The sessions that are open are written down all the time, and open again when
-// FluxDesk starts: after a restart, a power cut or an update, with their
+// NovaDesk starts: after a restart, a power cut or an update, with their
 // windows, displays and virtual screens. It works with the lid closed and the
 // monitor off as well. Until a computer answers, this one can be used and
 // reached as usual.
-namespace flux {
+namespace nova {
 namespace {
 constexpr auto openKey="openSessions";
 QJsonObject write(const WindowPlace &p) {
@@ -107,7 +107,7 @@ void Home::reopenSessions() {
         waiting.append(std::move(next));
     }
     if (waiting.isEmpty()) return;
-    qCInfo(lcSession)<<"Opening"<<waiting.size()<<"sessions again that were open when FluxDesk ended.";
+    qCInfo(lcSession)<<"Opening"<<waiting.size()<<"sessions again that were open when NovaDesk ended.";
     asked.start();
     showWaiting();
     rejoin();

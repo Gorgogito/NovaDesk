@@ -7,7 +7,7 @@
 #include <memory>
 class QWidget;
 
-namespace flux {
+namespace nova {
 class Team;
 // Recordings that a workspace collects, uploaded one at a time. The list is kept in the settings,
 // so uploads survive restarts, and an interrupted upload continues where the workspace stopped

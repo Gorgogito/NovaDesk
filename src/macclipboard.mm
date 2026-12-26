@@ -3,7 +3,7 @@
 #include <QString>
 
 // What Qt leaves out about the Mac's clipboard. The main thread only.
-namespace flux {
+namespace nova {
 qint64 clipboardChanges() {
     // Reading the counter reads nothing that was copied, so macOS never asks.
     @autoreleasepool {return [NSPasteboard generalPasteboard].changeCount;}
@@ -31,7 +31,7 @@ void placeConcealed(const QString &text,const QByteArray &png,const QByteArray &
         if (!text.isEmpty()) [board setString:text.toNSString() forType:NSPasteboardTypeString];
         [board setData:[NSData data] forType:@"org.nspasteboard.ConcealedType"];
         // As Qt names a type of its own, so that it reads it back.
-        [board setData:mark.toNSData() forType:@"com.trolltech.anymime.application--x-fluxdesk-clipboard"];
+        [board setData:mark.toNSData() forType:@"com.trolltech.anymime.application--x-novadesk-clipboard"];
     }
 }
 }

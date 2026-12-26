@@ -7,7 +7,7 @@ Portapapeles
 Compartir el portapapeles
 Archivos
 Enviar archivos
-Los archivos del otro equipo van a Descargas > FluxDesk
+Los archivos del otro equipo van a Descargas > NovaDesk
 Detener
 Mensajes
 Copiado
@@ -81,7 +81,7 @@ Las invitaciones de fuera de tu organización requieren el uso personal. Las de 
 Revisa la invitación
 La firma del anfitrión no coincide. Pide una nueva invitación.
 Escribe el código que muestra el otro equipo o pega una invitación.
-Escribe los 12 dígitos del código o pega la invitación completa. Empieza por flux://.
+Escribe los 12 dígitos del código o pega la invitación completa. Empieza por nova://.
 Revisa el código
 Un código tiene %1 dígitos. Faltan %2.
 Este código tiene un error. Compáralo con la otra pantalla.
@@ -138,10 +138,10 @@ Abre un submenú
 Atrás
 Elegido
 Esta app ve y controla otros equipos. No puede compartir la pantalla de este dispositivo.
-Esta app no puede añadir pantallas.
+Esta app no puede agregar pantallas.
 Esta app no puede ofrecer un micrófono a otras apps.
 Micrófono de %1
-Los mandos de juego no están disponibles en este dispositivo.
+Los controles de juego no están disponibles en este dispositivo.
 Copiar
 Cortar
 Deshacer
@@ -165,7 +165,7 @@ Un dedo
 Mueve el puntero
 Toca directamente
 Un toque hace clic justo donde tocas. Ideal para botones grandes y tabletas.
-La pantalla funciona como el panel táctil de un portátil, y un toque hace clic donde está el puntero.
+La pantalla funciona como el panel táctil de una laptop, y un toque hace clic donde está el puntero.
 Teclas bajo la imagen
 Ctrl, Alt, Esc, flechas, F1 a F12 y más
 Vibrar al mantener pulsado
@@ -190,7 +190,7 @@ Versión %1
 Proyecto
 Sitio web
 Código fuente
-Licencia de FluxDesk
+Licencia de NovaDesk
 Aviso
 Componentes
 Bibliotecas de red
@@ -265,7 +265,7 @@ Pantallas de todos los equipos
 %1%2 está seleccionada. Las flechas la mueven a un lado de las demás.
 , la pantalla principal,
 Organizar pantallas
-Arrastra las pantallas del otro equipo adonde quieras. Allí las ventanas y el ratón pasan de una a otra por donde se tocan.
+Arrastra las pantallas del otro equipo adonde quieras. Allí las ventanas y el mouse pasan de una a otra por donde se tocan.
 Usar como pantalla principal
 La pantalla principal tiene la barra de menús o la barra de tareas, y las ventanas nuevas suelen abrirse en ella.
 Aplicar
@@ -282,7 +282,7 @@ El archivo de la persona invitada no llegó intacto.
 No se puede escribir el archivo de la persona invitada.
 El archivo de la persona invitada no coincide con su suma de verificación.
 No se puede guardar el archivo de la persona invitada.
-FluxDesk · Invitado por navegador
+NovaDesk · Invitado por navegador
 Compartir una pantalla
 Alguien externo puede ver esta pantalla tras tu aprobación. No necesita cuenta. El enlace caduca en cinco minutos. La sesión dura hasta 30 minutos.
 Una vez aprobada, la persona invitada también puede, solo mientras esté marcado:
@@ -351,7 +351,7 @@ No se puede guardar en la carpeta de archivos recibidos.
 No se pudo guardar %1.
 Perdida
 Tu cámara está apagada
-Esperando el vídeo de la otra persona
+Esperando el video de la otra persona
 Señalar
 Flecha
 Círculo
@@ -359,11 +359,11 @@ Dibujar
 Borrar marcas
 Haz clic en la imagen de la otra cámara para señalar. Si sales de esta pestaña, tu cámara se detiene.
 Iniciar mi cámara
-Permite el acceso a la cámara en los ajustes del sistema para enviar vídeo.
+Permite el acceso a la cámara en los ajustes del sistema para enviar video.
 No hay ninguna cámara disponible. Revisa el dispositivo y los permisos.
 La cámara se detuvo. %1
 Detener mi cámara
-Estás compartiendo tu cámara. Haz clic en el otro vídeo para señalar. Si sales de esta pestaña, dejarás de compartir.
+Estás compartiendo tu cámara. Haz clic en el otro video para señalar. Si sales de esta pestaña, dejarás de compartir.
 Tu cámara está apagada.
 Elige una marca y colócala en la vista de la otra cámara. Se queda sobre el objeto aunque la cámara se mueva. Haz clic derecho en una marca para quitarla.
 Espera un momento antes de colocar otra marca.
@@ -372,7 +372,7 @@ Hay muy poco detalle para seguirlo. Coloca la marca en un borde o una esquina de
 Una marca perdió su objeto y está oculta. Volverá si vuelve el objeto. Si no, colócala de nuevo.
 Una marca no llegó a la otra cámara. Colócala de nuevo.
 Un código tiene %1 dígitos. Este tiene %2.
-FluxDesk · Herramientas de sesión
+NovaDesk · Herramientas de sesión
 Disponibles solo durante esta conexión.
 Revocar herramientas de sesión
 Guardar archivo…
@@ -421,10 +421,10 @@ No se pudo enviar %1. %2
 Hay un archivo en espera. Termina el diálogo abierto y elige Guardar archivo en esta sesión.
 Guardar archivo entrante (%1)
 Más opciones
-Conservar un archivo .fluxpart al desconectar
+Conservar un archivo .novapart al desconectar
 Reanudar desde archivo parcial…
 Selecciona un archivo parcial
-Parcial de FluxDesk (*.fluxpart)
+Parcial de NovaDesk (*.novapart)
 Reanudar desde %1
 Vista previa de impresión
 Ya existe
@@ -433,7 +433,7 @@ Reemplazar
 Elige una carpeta para %1 elementos (%2)
 Suelta archivos o carpetas aquí o en una ventana de sesión. Usa Explorar para arrastrar archivos compartidos entre sesiones.
 Suelta archivos en el escritorio remoto o en una carpeta abierta para guardarlos ahí. Los demás se guardan en %1.
-Descargas > FluxDesk
+Descargas > NovaDesk
 Preguntar dónde guardar cada archivo
 Abre una ventana Guardar en este equipo por cada archivo entrante. Incluye vista previa de impresión y reanudación de archivos parciales.
 No hay ninguna transferencia en curso.
@@ -464,7 +464,7 @@ No se pudo preparar %1 para el otro equipo.
 Guardando en %1 en el otro equipo.
 Reenviar archivo compartido
 ¿Recibir %1 (%2) de %3 y enviarlo a %4?
-FluxDesk verifica una copia temporal privada antes de ofrecerla al destinatario.
+NovaDesk verifica una copia temporal privada antes de ofrecerla al destinatario.
 Pizarra
 Dibuja aquí en azul. Quien mira también puede marcar tus pantallas compartidas.
 Dibuja aquí en azul. Para marcas en vivo, usa Sesiones → Marcar esta pantalla.
@@ -480,16 +480,16 @@ Grabar clip
 No se puede empezar. Revisa la pantalla y el destino.
 Detener y guardar
 Grabando un clip sin sonido…
-Graba vídeo con el sonido estéreo recibido a 10 fps, o guarda solo el sonido. El AVI rellena los huecos con silencio. Ninguno incluye micrófonos.
-Grabar vídeo con sonido
+Graba video con el sonido estéreo recibido a 10 fps, o guarda solo el sonido. El AVI rellena los huecos con silencio. Ninguno incluye micrófonos.
+Grabar video con sonido
 Espera a que empiece la pantalla seleccionada.
-Detener y guardar vídeo
-Grabando vídeo AVI y el sonido compartido del sistema…
+Detener y guardar video
+Grabando video AVI y el sonido compartido del sistema…
 Grabar audio del sistema
 No se puede crear el archivo de audio.
 Detener y guardar audio
 Grabando audio del sistema…
-Vídeo y sonido guardados.
+Video y sonido guardados.
 No se pudo guardar la película.
 Audio guardado.
 No se recibió audio o el archivo no está disponible.
@@ -510,18 +510,18 @@ Herramientas de sesión
 Cambiar a solo ver
 Quitar acceso guardado
 Dejar de compartir
-Revocar el acceso al teclado y al ratón durante el resto de esta sesión.
+Revocar el acceso al teclado y al mouse durante el resto de esta sesión.
 Este dispositivo necesitará un nuevo código después de esta sesión.
 Este dispositivo necesitará aprobación la próxima vez. Deja de compartir para terminar esta sesión.
-No se pudo quitar el acceso guardado. Desactiva el acceso antes de iniciar sesión en FluxDesk.
-%1 se ha conectado - FluxDesk
+No se pudo quitar el acceso guardado. Desactiva el acceso antes de iniciar sesión en NovaDesk.
+%1 se ha conectado - NovaDesk
 %1 se ha conectado
-Teclado y ratón
+Teclado y mouse
 Solo ver
 Compartir archivos
-%1 mandos
-1 mando
-Mandos de juego
+%1 controles de juego
+1 control de juego
+Controles de juego
 Modo de privacidad
 Terminando la sesión…
 Más
@@ -541,7 +541,7 @@ Terminar el acceso de administrador
 Esperando el acceso de administrador…
 Pedir acceso de administrador…
 Tu entrada vuelve a ir por la vía normal, y los programas de allí que se ejecutan como administrador dejan de recibirla.
-Se le pregunta a la persona que está allí. Cuando lo permita y apruebe el aviso de Windows, tu teclado y ratón llegarán también a los programas que se ejecutan como administrador. Los avisos de Windows siguen fuera de alcance.
+Se le pregunta a la persona que está allí. Cuando lo permita y apruebe el aviso de Windows, tu teclado y mouse llegarán también a los programas que se ejecutan como administrador. Los avisos de Windows siguen fuera de alcance.
 Acceso de administrador
 El acceso de administrador está activado
 %1 también puede usar los programas que se ejecutan como administrador en este equipo. Los avisos de Windows siguen fuera de alcance. Termina con la sesión.
@@ -556,7 +556,7 @@ Aprueba el aviso de Windows como administrador para dar a %1 acceso de administr
 %1 tiene acceso de administrador. Puedes terminarlo en el aviso de la parte superior de la pantalla.
 No se permitió el acceso de administrador.
 Se canceló el aviso de Windows. El acceso de administrador está desactivado.
-No se pudo iniciar el acceso de administrador. Mantén FluxScreen.exe junto a FluxDesk.
+No se pudo iniciar el acceso de administrador. Mantén NovaScreen.exe junto a NovaDesk.
 %1 terminó el acceso de administrador.
 El acceso de administrador terminó porque se detuvo su asistente.
 El acceso de administrador ha terminado.
@@ -566,7 +566,7 @@ Suelta para copiar en el escritorio de este equipo
 Copiar en %1
 %1 no acepta archivos
 Copiar en este equipo
-FluxDesk · Explorar archivos compartidos
+NovaDesk · Explorar archivos compartidos
 Elige hasta 96 archivos. Solo se comparten sus nombres y tamaños. Arrastra una fila a una sesión para enviar o pedir ese archivo. Retira la lista para dejar de compartirla.
 Compartido por ti
 Compartido por la otra persona
@@ -602,7 +602,7 @@ Abrir ajustes
 Abrir los ajustes de %1
 Mostrar esta pantalla
 En Ajustes del Sistema se llama Grabación de pantalla.
-Usar el ratón y el teclado
+Usar el mouse y el teclado
 En Ajustes del Sistema se llama Accesibilidad.
 Si macOS ofrece salir y volver a abrir %1, elige eso. Podrás continuar enseguida.
 Solo dejar mirar
@@ -628,7 +628,7 @@ Listo, mediante un retransmisor
 Conéctate a una red wifi o enchufa un cable de red y vuelve a comprobar.
 Las conexiones por Internet están desactivadas, así que solo pueden conectarse equipos de la misma red. Puedes activarlas en Ajustes, Conexión.
 Abre una página web en el navegador e inicia sesión en esta red, como en un hotel o una cafetería. Después vuelve a comprobar.
-Internet no respondió. Los equipos de la misma red aún pueden conectarse. Revisa tu conexión a Internet o el cortafuegos y vuelve a comprobar.
+Internet no respondió. Los equipos de la misma red aún pueden conectarse. Revisa tu conexión a Internet o el firewall y vuelve a comprobar.
 Otros equipos pueden llegar a este desde cualquier red.
 Otros equipos pueden llegar a este desde cualquier red. Esta red bloquea las conexiones directas, así que la imagen da un rodeo y puede ir un poco más lenta.
 Sin red
@@ -652,7 +652,7 @@ Volver a la respuesta
 <p>Preguntando al asistente del espacio de trabajo…</p>
 Windows pedirá un administrador en este equipo. Apruébalo una vez y las siguientes pantallas se abrirán sin preguntar.
 Tu escritorio preguntará en este equipo. Elige la pantalla virtual.
-Añadiendo una pantalla virtual.
+Agregando una pantalla virtual.
 Pantalla %1
 Principal
 Elige una pantalla tras la aprobación
@@ -693,11 +693,11 @@ Ambos micrófonos
 Enviar micrófono
 Recibir micrófono
 Micrófonos apagados
-Mandos · no disponibles aquí
+Controles de juego · no disponibles aquí
 %1 más
 ¿Configurar el modo de privacidad en este equipo?
 Configurar
-Añade un pequeño servicio de Windows que puede tapar todas las ventanas mientras alguien trabaja aquí a distancia. Windows pide un administrador una vez. Puedes quitarlo en Ajustes, Arranque e inicio de sesión.
+Agrega un pequeño servicio de Windows que puede tapar todas las ventanas mientras alguien trabaja aquí a distancia. Windows pide un administrador una vez. Puedes quitarlo en Ajustes, Arranque e inicio de sesión.
 No se configuró el modo de privacidad. Aprueba el aviso de Windows como administrador.
 Funciona en la misma red o por Internet. No hay que configurar nada.
 Ambos equipos necesitan acceso a Internet. El enlace no incluye direcciones locales.
@@ -751,14 +751,13 @@ En una sesión: ir a una pantalla o ponerlas en mosaico
 En una sesión: cómo va la conexión
 Software libre que puedes compartir bajo AGPL 3.0, sin garantía. Consulta LICENSE y NOTICE.
 %1 es una versión modificada de FluxDesk.
-© 2026 Los autores de FluxDesk. %1
 Comprobar mi conexión
 Mostrar archivos de registro
 Elige al menos una pantalla.
 Este equipo no está en ninguna red. Conéctate a una red wifi o enchufa un cable e inténtalo de nuevo.
 Desactiva el control, el audio, los micrófonos y todas las herramientas de colaboración para aprobar de antemano.
 Aprobar una sesión de antemano
-¿Permitir que %1 vea %2 pantalla(s) seleccionada(s) sin más preguntas? Tiene %3 minutos para unirse con un autenticador. La visión termina tras 15 minutos como máximo. Mantén FluxDesk abierto.
+¿Permitir que %1 vea %2 pantalla(s) seleccionada(s) sin más preguntas? Tiene %3 minutos para unirse con un autenticador. La visión termina tras 15 minutos como máximo. Mantén NovaDesk abierto.
 Vista aprobada de antemano
 Invitación entregada
 Esperando a que %1 se conecte mediante %2.
@@ -769,7 +768,7 @@ Creando la invitación
 Comprobando esta red…
 ver esta pantalla
 ver %1 pantallas
-usar el ratón y el teclado
+usar el mouse y el teclado
 oír el sonido
 oír el micrófono
 hablar aquí
@@ -779,7 +778,7 @@ chatear
 dibujar en la pantalla
 grabar
 compartir una cámara
-usar mandos de juego
+usar controles de juego
 activar el modo de privacidad
 prestar dispositivos USB
 Podrá %1.
@@ -827,8 +826,8 @@ Allí también se muestra este número. Si es distinto, elige Cancelar.
 Allí preguntan si dejarte entrar. Tienes un minuto.
 Ya casi está
 %1 · %2 · %3 · %4 pantalla(s)
-¿Permitir que quien mira añada una pantalla virtual?
-Añadir pantalla
+¿Permitir que quien mira agregue una pantalla virtual?
+Agregar pantalla
 Esto amplía tu escritorio y comparte la pantalla nueva hasta que termine la sesión. Tus permisos de control actuales no cambian.
 Participante principal
 Herramientas de sesión revocadas.
@@ -863,7 +862,7 @@ Organizar todas las pantallas…
 Indique cómo están colocadas las pantallas de todos los equipos. El puntero pasa de una a otra de esa manera.
 Poner aquí todas las sesiones en mosaico
 Repartir las sesiones entre los monitores
-Replicar teclado y ratón en %1 sesiones
+Replicar teclado y mouse en %1 sesiones
 Conexión pendiente
 La solicitud de conexión o la aprobación caducó.
 %1 no volvió a tiempo. Muestra un código nuevo para continuar.
@@ -910,7 +909,7 @@ Opciones
 Más opciones para compartir
 Usar este equipo
 Solo mirar
-Ve la pantalla, usa el ratón y el teclado, oye el sonido y copia archivos.
+Ve la pantalla, usa el mouse y el teclado, oye el sonido y copia archivos.
 Ve la pantalla y no puede cambiar nada.
 Muestra un código para escribirlo en el otro equipo
 Cómo conectar dos equipos
@@ -997,7 +996,7 @@ Conexión restablecida.
 Selección de pantallas no admitida. Selecciona menos pantallas o más pequeñas.
 No se pudo crear una identidad TLS. Comprueba la compatibilidad con OpenSSL.
 Esta red no está disponible. Actualiza la lista o elige Automático.
-Pega una invitación completa de FluxDesk.
+Pega una invitación completa de NovaDesk.
 Esta invitación local requiere la misma red. Pide un enlace Automático para conectarte por Internet.
 No se puede crear una invitación segura.
 Vuelve a emparejar estos equipos con una nueva invitación.
@@ -1010,7 +1009,7 @@ Las conexiones por Internet están desactivadas. Actívalas en Ajustes o conéct
 No se pudo iniciar la conexión. Revisa tu red e inténtalo de nuevo.
 No se pudo admitir a otra persona.
 La otra persona que miraba se fue antes de empezar la sesión.
-No se puede llegar a este equipo. Asegúrate de que FluxDesk esté abierto y de que aún tengas acceso.
+No se puede llegar a este equipo. Asegúrate de que NovaDesk esté abierto y de que aún tengas acceso.
 Invitación por Internet no válida.
 Transmisión por Internet no válida.
 Falló la conexión.
@@ -1043,18 +1042,18 @@ Claude Code
 %1 Las sesiones nuevas de Claude Code se conectan solas. En una abierta, usa /mcp.
 %1 Codex inicia por sí mismo el conector de %2 y no necesita clave.
 Gemini CLI
-Elige Instalar en VS Code o añade esto a mcp.json (MCP: Open User Configuration).
+Elige Instalar en VS Code o agrega esto a mcp.json (MCP: Open User Configuration).
 Elige Instalar en VS Code o ejecuta esto en una terminal.
 Instalar en VS Code
-Elige Instalar en Cursor o añade esto a ~/.cursor/mcp.json.
+Elige Instalar en Cursor o agrega esto a ~/.cursor/mcp.json.
 Instalar en Cursor
 ~/Library/Application Support/Claude/claude_desktop_config.json
 Claude Desktop
-Añade esto a %1 (Settings, Developer, Edit Config), luego cierra Claude y vuelve a abrirlo.
+Agrega esto a %1 (Settings, Developer, Edit Config), luego cierra Claude y vuelve a abrirlo.
 GitHub Copilot CLI
-Añade esto a ~/.copilot/mcp-config.json.
-Añade esto a la configuración MCP de Windsurf (Cascade, MCP servers, View raw config) y actualiza.
-Añade esto al archivo de ajustes de Zed (zed: open settings file).
+Agrega esto a ~/.copilot/mcp-config.json.
+Agrega esto a la configuración MCP de Windsurf (Cascade, MCP servers, View raw config) y actualiza.
+Agrega esto al archivo de ajustes de Zed (zed: open settings file).
 %1 opencode inicia por sí mismo el conector de %2 y no necesita clave.
 Cline
 Otro agente · HTTP
@@ -1087,14 +1086,14 @@ Agente de IA
 Los agentes de IA no pueden conectarse
 %1 trabajando
 Los agentes de IA pueden manejar %1 mediante MCP. Haz clic para cambiarlo.
-Añadir pantalla virtual
+Agregar pantalla virtual
 Compartir mi micrófono
 Recibir micrófono en %1
 Ofrecer mi micrófono a quien mira
 Enviar mi micrófono al anfitrión
 Permite el acceso al micrófono en los Ajustes del Sistema.
 Cancelar eco
-Elimina de tu micrófono la voz del otro lado cuando suena por tus altavoces.
+Elimina de tu micrófono la voz del otro lado cuando suena por tus parlantes.
 Recibir micrófono de quien mira: activado
 Recibir micrófono del anfitrión: activado
 Desactivado
@@ -1126,16 +1125,16 @@ Confirma quién mira en %1 antes de aprobar.
 Control revocado. Solo ver.
 Participante principal
 Cedido a %1. Quitar al principal detiene todo lo compartido.
-Conectado · teclado y ratón
+Conectado · teclado y mouse
 Conectado · solo ver
-mandos
+controles de juego
 El participante se desconectó.
 Invitar a más personas
 Cada persona que invites aquí necesita aprobación aparte. Hasta tres personas más que abran tu enlace de invitación entran sin aprobación y también aparecen aquí. La entrada remota se pausa mientras este panel está abierto o hay una invitación pendiente. Cierra el panel para reanudarla. Se cierra tras 30 segundos sin actividad. Ceder desconecta al primer participante y conserva los permisos del seleccionado.
 Invitar participante
 Permitir que este participante controle todo el escritorio
 Permitir compartir archivos con este participante
-Permitir mandos de este participante
+Permitir controles de juego de este participante
 No quedan plazas
 No hay otros miembros que puedan entrar
 La autorización del espacio de trabajo caducó.
@@ -1165,15 +1164,15 @@ Esperando actualizaciones
 p95   /   Últimos 60 segundos
 objetivo de 20 ms
 %1 fps
-Vídeo
+Video
 Codificación
 Decodificación
-Esperando vídeo
+Esperando video
 Inactivo
 Comprobando…
 Comprobando si se puede llegar a este equipo.
 Listo para conectar.
-No responde. FluxDesk está cerrado o ya en una sesión allí, o el equipo está apagado.
+No responde. NovaDesk está cerrado o ya en una sesión allí, o el equipo está apagado.
 Sin acceso
 Este equipo ya no permite este dispositivo. Pide un nuevo código.
 Conectado
@@ -1192,11 +1191,11 @@ no es un PDF legible (error %1 de QPdfDocument)
 iniciar la impresión
 iniciar la página %1 de %2
 finalizar la impresión
-FluxDesk · Vista previa de impresión local
-lpadmin no se ejecutó, así que no se pudo añadir la impresora.
-Para añadir una impresora se necesitan permisos de administrador en este equipo.
-Para añadir una impresora se necesita aquí una cuenta de administrador o pertenecer al grupo lpadmin.
-No se pudo añadir la impresora.
+NovaDesk · Vista previa de impresión local
+lpadmin no se ejecutó, así que no se pudo agregar la impresora.
+Para agregar una impresora se necesitan permisos de administrador en este equipo.
+Para agregar una impresora se necesita aquí una cuenta de administrador o pertenecer al grupo lpadmin.
+No se pudo agregar la impresora.
 El nombre de esta cuenta no se puede usar para limitar quién imprime.
 No se pudo preparar la impresora.
 Encuentra herramientas, ajustes y registros locales
@@ -1214,12 +1213,12 @@ compartir este equipo anfitrión invitar a alguien
 pantalla anfitrión crear invitación enlace opciones pantallas
 Todos los equipos
 dispositivos grupo unirse verificado confianza anfitrión id firma wake lan rdp vnc
-Añadir equipo
+Agregar equipo
 nuevo guardar dispositivo dirección
 terminal shell servidor consola comando sftp archivos túnel reenvío puertos socks clave
 Historial local
 actividad eventos sesiones exportar notas
-archivo vídeo audio archivos índice conservación limpieza
+archivo video audio archivos índice conservación limpieza
 Organización · %1
 bandeja invitación invitado navegador personal cerrar sesión
 Miembros
@@ -1237,7 +1236,7 @@ organizaciones equipos espacio trabajo acceso iniciar sesión sso clave
 enviar archivos transferir carpetas recibir PDF permisos
 Elegir una conexión
 red internet lan automático local wifi wi-fi dirección
-Acceso de ratón y teclado
+Acceso de mouse y teclado
 control permisos entrada solo ver
 Sonido y micrófonos
 audio permisos escuchar hablar voz
@@ -1245,7 +1244,7 @@ permisos herramientas archivos portapapeles marca de agua chat grabación pizarr
 Abrir ventanas en una pantalla concreta
 destino ubicación local pantalla monitor
 Calidad de imagen
-vídeo modo transmisión ajustes weave lossless studio motion códec equilibrado fluido
+video modo transmisión ajustes weave lossless studio motion códec equilibrado fluido
 Tamaño de imagen
 resolución tamaño píxeles calidad ajustes
 Imágenes por segundo
@@ -1254,7 +1253,7 @@ Límite de velocidad por pantalla
 bitrate ritmo mbps ajustes ancho de banda objetivo
 Conectar por Internet
 ajustes público retransmisores privado n0 red remoto permitir
-probar red internet problema cortafuegos lento sin conexión no conecta
+probar red internet problema firewall lento sin conexión no conecta
 Estadísticas de uso anónimas
 telemetría analítica privacidad seguimiento ajustes compartir aptabase
 Arranque e inicio de sesión
@@ -1271,7 +1270,7 @@ guía emparejar instrucciones
 Buscar actualizaciones
 actualizar actualización versión nueva lanzamiento descargar instalar
 mcp model context protocol claude code codex cursor copilot gemini vs code agente automatización ia asistente
-%1:%2 intentó pasar la sesión a %3. FluxDesk no sigue esas redirecciones, porque no puede comprobar el certificado de ese equipo con el que confiaste y le enviaría tu contraseña. Conéctate a ese equipo directamente.
+%1:%2 intentó pasar la sesión a %3. NovaDesk no sigue esas redirecciones, porque no puede comprobar el certificado de ese equipo con el que confiaste y le enviaría tu contraseña. Conéctate a ese equipo directamente.
 otro equipo
 No se pudo iniciar el hilo de conexión.
 FreeRDP rechazó los ajustes de conexión.
@@ -1281,21 +1280,21 @@ Inicio de sesión cancelado.
 El equipo no aceptó el nombre de la cuenta o la contraseña.
 Esta cuenta está bloqueada en el equipo.
 La contraseña caducó. Cámbiala primero en el equipo.
-Esta cuenta no puede iniciar sesión de forma remota. El administrador del equipo puede añadirla a los usuarios de Escritorio remoto.
+Esta cuenta no puede iniciar sesión de forma remota. El administrador del equipo puede agregarla a los usuarios de Escritorio remoto.
 No se encuentra %1.
-No se puede llegar a %1. Comprueba que Escritorio remoto esté activado y permitido en el cortafuegos.
-El equipo en %1 no acordó una conexión segura de Escritorio remoto. FluxDesk necesita TLS o Autenticación a nivel de red.
+No se puede llegar a %1. Comprueba que Escritorio remoto esté activado y permitido en el firewall.
+El equipo en %1 no acordó una conexión segura de Escritorio remoto. NovaDesk necesita TLS o Autenticación a nivel de red.
 Falló la conexión cifrada con %1.
 El equipo terminó la sesión. %1
 Falló Escritorio remoto. %1
 El equipo terminó la sesión.
-El equipo solo ofreció el cifrado propio de RDP, que FluxDesk no usa.
+El equipo solo ofreció el cifrado propio de RDP, que NovaDesk no usa.
 Autenticación a nivel de red
 No se puede preparar la conexión.
-El equipo envió un certificado que FluxDesk no puede leer.
-El certificado de %1:%2 cambió desde que confiaste en él, así que FluxDesk no se conectó. Puede que alguien esté interceptando la conexión.\n\nDe confianza: %3\nOfrecido: %4\n\nSi el administrador del equipo sustituyó el certificado, compara la huella ofrecida en el equipo, luego elige Olvidar certificado y vuelve a conectarte.
+El equipo envió un certificado que NovaDesk no puede leer.
+El certificado de %1:%2 cambió desde que confiaste en él, así que NovaDesk no se conectó. Puede que alguien esté interceptando la conexión.\n\nDe confianza: %3\nOfrecido: %4\n\nSi el administrador del equipo sustituyó el certificado, compara la huella ofrecida en el equipo, luego elige Olvidar certificado y vuelve a conectarte.
 entrada ilegible
-No confiaste en el certificado del equipo, así que FluxDesk no se conectó.
+No confiaste en el certificado del equipo, así que NovaDesk no se conectó.
 Pantalla remota
 RDP · %1
 Compartir portapapeles
@@ -1319,7 +1318,7 @@ Cuenta
 Opcional
 Dominio
 Comprueba el certificado del equipo
-FluxDesk no se ha conectado antes a %1:%2. Compara la huella con la que muestra el equipo antes de continuar. En Windows, certlm.msc muestra la huella digital en Escritorio remoto, Certificados. FluxDesk recuerda este certificado y rechazará uno distinto más adelante.
+NovaDesk no se ha conectado antes a %1:%2. Compara la huella con la que muestra el equipo antes de continuar. En Windows, certlm.msc muestra la huella digital en Escritorio remoto, Certificados. NovaDesk recuerda este certificado y rechazará uno distinto más adelante.
 Huella SHA-256
 Huella digital de Windows (SHA-1)
 Emitido para: %1\nEmitido por: %2\nVálido del %3 al %4%5
@@ -1342,16 +1341,16 @@ Elige Actualizar el acceso antes de iniciar sesión en Arranque e inicio de sesi
 También antes de iniciar sesión
 Aún no aprobado por Windows
 Quitar acceso
-No se pudo quitar el acceso. Cierra FluxDesk y revisa tus ajustes.
+No se pudo quitar el acceso. Cierra NovaDesk y revisa tus ajustes.
 No se pudo quitar el acceso antes de iniciar sesión. Desactívalo en Arranque e inicio de sesión.
-SSH para dispositivos con teclado y ratón
+SSH para dispositivos con teclado y mouse
 Pueden llegar al servidor SSH de este equipo a través de %1. Aun así, pide una cuenta de aquí.
-Salir de FluxDesk
+Salir de NovaDesk
 Se perdió la conexión. La sesión continuará sola si el anfitrión responde a tiempo. Elige Dejar de intentar para terminarla.
 El anfitrión no respondió a tiempo. Pide un nuevo código.
 Esta sesión se permite una vez. No se pudo guardar su acceso. Consulta Ajustes, Acceso.
 Este equipo aún puede conectarse sin preguntar, como elegiste antes.
-No se pudo cambiar. Cierra FluxDesk para dejar de aceptar conexiones.
+No se pudo cambiar. Cierra NovaDesk para dejar de aceptar conexiones.
 La próxima vez tendrá que preguntar de nuevo. Esta sesión continúa hasta que la detengas.
 El acceso guardado no está disponible. Vuelve a emparejar tus equipos.
 El acceso guardado no está disponible. %1
@@ -1361,7 +1360,7 @@ Este dispositivo tiene acceso guardado.
    ·   Modo de privacidad
 Las pantallas cambiaron. Muestra un nuevo código para este dispositivo.
 Documento
-Sesión de FluxDesk
+Sesión de NovaDesk
 No había ningún puerto local libre para la impresora.
 No se pudo crear la carpeta para los documentos impresos.
 Documento impreso
@@ -1370,39 +1369,39 @@ Se envió “%1” al otro equipo.
 Se rechazó “%1”. El otro equipo envió más de %2 documentos en un minuto.
 La otra persona dejó de compartir sus impresoras. Se quitó la impresora.
 La otra persona retiró la oferta de sus impresoras.
-El otro equipo añadió la impresora “%1”. Los documentos que se impriman en ella llegan aquí.
-La otra persona no añadió la impresora.
-El otro equipo no puede añadir impresoras.
+El otro equipo agregó la impresora “%1”. Los documentos que se impriman en ella llegan aquí.
+La otra persona no agregó la impresora.
+El otro equipo no puede agregar impresoras.
 El otro equipo ya está ocupado con una impresora.
-El otro equipo no pudo añadir la impresora.
+El otro equipo no pudo agregar la impresora.
 El otro equipo quitó la impresora.
-Este equipo no puede añadir una impresora.
-Se añadió la impresora “%1”. Lo que impriman en ella los programas de aquí va a la otra persona.
+Este equipo no puede agregar una impresora.
+Se agregó la impresora “%1”. Lo que impriman en ella los programas de aquí va a la otra persona.
 Se quitó la impresora.
 Tus impresoras ya no están compartidas.
 Imprimir sin preguntar en mi impresora predeterminada
 Los documentos del otro equipo se imprimen al momento en vez de abrirse en una vista previa. Solo para personas de confianza.
 Quitar la impresora
 La otra persona ofrece sus impresoras.
-Añadiendo la impresora…
+Agregando la impresora…
 Los programas de aquí pueden imprimir en “%1”. Cada documento va a la otra persona.
 Ofrecer mis impresoras…
 Retirar la oferta
 Dejar de compartir impresoras
 El otro equipo podrá imprimir en tus impresoras cuando las ofrezcas.
-Esperando a que la otra persona añada la impresora…
+Esperando a que la otra persona agregue la impresora…
 El otro equipo imprime en “%1”. Los documentos se imprimen aquí en tu impresora predeterminada.
 El otro equipo imprime en “%1”. Los documentos se abren aquí en una vista previa de impresión.
 Compartir tus impresoras
 ¿Permitir que el otro equipo imprima en las impresoras de este equipo?
-Allí se añade una impresora llamada “FluxDesk – %1”. Cada documento se abre aquí en una vista previa antes de imprimir nada, salvo que actives imprimir sin preguntar. Puedes detenerlo cuando quieras, y la impresora desaparece al terminar la sesión.
-Añadir una impresora
-La otra persona ofrece sus impresoras. ¿Añadir una impresora llamada “FluxDesk – %1” en este equipo?
+Allí se agrega una impresora llamada “NovaDesk – %1”. Cada documento se abre aquí en una vista previa antes de imprimir nada, salvo que actives imprimir sin preguntar. Puedes detenerlo cuando quieras, y la impresora desaparece al terminar la sesión.
+Agregar una impresora
+La otra persona ofrece sus impresoras. ¿Agregar una impresora llamada “NovaDesk – %1” en este equipo?
 Los programas de aquí pueden imprimir en ella hasta que termine la sesión o cualquiera de los dos la detenga. Cada documento va a la otra persona como PDF.
 La otra persona ofrece sus impresoras. Responde en las herramientas de sesión.
 Se omitió “%1” mientras otros documentos esperaban a la vista previa abierta.
 “%1” se abrirá cuando se cierre la vista previa abierta.
-No se puede mostrar “%1”. FluxDesk imprime PDF sin cifrar de hasta 12 páginas y 20 MiB.
+No se puede mostrar “%1”. NovaDesk imprime PDF sin cifrar de hasta 12 páginas y 20 MiB.
 Se imprimió “%1” en %2.
 “%1” está listo. Elige una impresora en la vista previa.
 Equipo
@@ -1418,7 +1417,7 @@ No se pudo escribir %1 en %2: %3
 Esperando aprobación...
 Esperando la aprobación del anfitrión...
 Creando pantalla virtual...
-No se pueden añadir más pantallas virtuales
+No se pueden agregar más pantallas virtuales
 Este equipo no pudo crear una pantalla virtual.
 No se puede ampliar el escritorio con la distribución de pantallas actual.
 El anfitrión no aprobó la pantalla virtual.
@@ -1443,7 +1442,7 @@ Escrito en %1. Devuelve la credencial cuando termines.
 Controles de sesión (%1)
 Ocultar botón
 Recupera los controles con %1
-Motor de vídeo: %1
+Motor de video: %1
 Restablecer
 Restaurar los ajustes de imagen y conexión
 Buscar una versión nueva de %1 e instalarla
@@ -1469,11 +1468,11 @@ Abrir ventanas en
 La pantalla donde aparecen los otros equipos.
 No se pudo cambiar qué app abre los enlaces de invitación.
 Abrir aquí los enlaces de invitación
-Los enlaces que empiezan por flux:// se abren en %1, ya rellenados. Tú eliges Conectar.
+Los enlaces que empiezan por nova:// se abren en %1, ya rellenados. Tú eliges Conectar.
 Acerca de y ayuda
 Salir
 ¿Qué es lo más importante?
-Juegos y vídeo
+Juegos y video
 Diseño y pequeños detalles en movimiento
 Todos los colores exactos, para redes rápidas
 Texto nítido y uso diario. Recomendado
@@ -1500,7 +1499,7 @@ Alguien a quien dejaste entrar puede volver sin un código nuevo. Nunca después
 Equipos que pueden conectarse en cualquier momento
 Dispositivos permitidos
 SSH para estos equipos
-Los que pueden usar el ratón y el teclado también pueden acceder al servidor SSH de aquí. Este sigue pidiendo una cuenta.
+Los que pueden usar el mouse y el teclado también pueden acceder al servidor SSH de aquí. Este sigue pidiendo una cuenta.
 Mantener este equipo activo para ellos
 No se puede llegar a él mientras está en reposo. Solo mientras está enchufado. La pantalla puede apagarse igualmente.
 Configurar…
@@ -1516,12 +1515,12 @@ Más contraste
 Texto más oscuro y bordes claros en todo.
 Mostrar atajos
 Teclado
-Tab mueve, Espacio elige y Escape cierra. Todas las acciones funcionan sin ratón.
+Tab mueve, Espacio elige y Escape cierra. Todas las acciones funcionan sin mouse.
 VoiceOver lee aquí todos los botones, campos y mensajes.
 Narrador, NVDA y otros lectores de pantalla leen aquí todos los botones, campos y mensajes.
 Orca lee aquí todos los botones, campos y mensajes.
 Los ajustes de imagen y conexión han vuelto a sus valores predeterminados.
-Para vídeo y juegos fluidos. Cambia a Equilibrado si tu equipo lo necesita.
+Para video y juegos fluidos. Cambia a Equilibrado si tu equipo lo necesita.
 Mantiene nítidos los pequeños detalles en movimiento. Cambia a Equilibrado en equipos no compatibles.
 Mantiene los colores exactos. Las imágenes en movimiento pueden usar muchos datos.
 Mantiene el texto nítido y ahorra datos enviando solo las partes de la pantalla que cambian.
@@ -1536,13 +1535,13 @@ Cambiar el acceso de %1
 Otra persona mirando
 Volver a buscar pantallas y redes
 Elige qué recibe la otra persona. Tú sigues decidiendo quién entra.
-Ratón y teclado
+Mouse y teclado
 Sonido de este equipo
 Copiar archivos en ambos sentidos
 Permisos de micrófono
 Más permisos
-Los juegos de aquí ven los mandos de quien mira. Funciona sin permiso de teclado y ratón.
-Quien mira puede oscurecer las pantallas de aquí y bloquear este teclado y ratón. Requiere permiso de teclado y ratón.
+Los juegos de aquí ven los controles de juego de quien mira. Funciona sin permiso de teclado y mouse.
+Quien mira puede oscurecer las pantallas de aquí y bloquear este teclado y mouse. Requiere permiso de teclado y mouse.
 No disponible en Linux. Al compartir con X11, quien mira también vería la pantalla oscura.
 Dispositivos USB · no disponibles aquí
 Quien mira puede prestar llaves de seguridad, lectores de tarjetas inteligentes, escáneres y otros dispositivos USB. Tú apruebas cada uno.
@@ -1569,7 +1568,7 @@ Ver invitación
 Ocultar invitación
 ¿No están en el mismo lugar? Envía un enlace.
 Puede
-Usa el ratón y el teclado, y todo lo demás que compartas.
+Usa el mouse y el teclado, y todo lo demás que compartas.
 Permitir siempre este equipo
 Preguntar antes de que vuelva a conectarse
 Quita su acceso guardado. La próxima vez decides de nuevo.
@@ -1577,7 +1576,7 @@ Cambiar a solo mirar
 Restaurar pantalla
 Recupera la resolución que tenían tus pantallas antes de que quien mira la cambiara.
 Chat y herramientas
-Sigue viendo la pantalla, sin ratón ni teclado, hasta que se vaya.
+Sigue viendo la pantalla, sin mouse ni teclado, hasta que se vaya.
 Revocar acceso al micrófono
 Tu código
 Abrir la carpeta superior
@@ -1644,13 +1643,13 @@ Escribe el nombre o la dirección del equipo.
 Escribe un puerto del 1 al 65535.
 Escribe el nombre de tu cuenta allí.
 Escribe cada equipo del camino como usuario@host o usuario@host:puerto.
-Tu configuración de OpenSSH llega a este equipo con un ProxyCommand, que FluxDesk no ejecuta. Elige Editar para guardarlo aquí y escribe los equipos del camino en A través de.
+Tu configuración de OpenSSH llega a este equipo con un ProxyCommand, que NovaDesk no ejecuta. Elige Editar para guardarlo aquí y escribe los equipos del camino en A través de.
 Escribe cada variable como NAME=value.
-Conéctate una vez al escritorio de %1, con teclado y ratón. Después, SSH funciona por sí solo.
+Conéctate una vez al escritorio de %1, con teclado y mouse. Después, SSH funciona por sí solo.
 Pide una nueva invitación para volver a emparejar estos equipos.
 Solo se puede llegar a %1 en su propia red. Conéctate a esa red.
 Este equipo ya no está guardado. Pide una nueva invitación.
-Tu configuración de OpenSSH llega a %1 por el camino con un ProxyCommand o en círculo, algo que FluxDesk no puede seguir.
+Tu configuración de OpenSSH llega a %1 por el camino con un ProxyCommand o en círculo, algo que NovaDesk no puede seguir.
 Tu espacio de trabajo solo permite sus propias conexiones en este equipo.
 Puerto %1
 Proxy SOCKS: %1 aquí
@@ -1675,7 +1674,7 @@ Indica dónde guardar la clave.
 Las dos frases de contraseña no coinciden.
 Nueva conexión SSH
 Editar conexión SSH
-FluxDesk no usa estos ajustes de tu configuración de OpenSSH: %1.
+NovaDesk no usa estos ajustes de tu configuración de OpenSSH: %1.
 Escribe los equipos del camino en A través de.
 server.example.org o 192.168.1.20
 Tu nombre de usuario allí
@@ -1754,7 +1753,7 @@ El shell terminó.
 El programa terminó con la señal %1.
 El programa terminó con el código %1.
 El programa terminó.
-%1 · a través de FluxDesk
+%1 · a través de NovaDesk
 Preparando…
 No se puede abrir esta conexión
 Revisa sus ajustes.
@@ -1790,17 +1789,17 @@ Conservar ambos
 Omitir
 Hacer lo mismo con el resto
 Entrar con una clave
-FluxDesk añade la parte pública de tu clave a tu cuenta en %1. Después podrás entrar sin contraseña.
+NovaDesk agrega la parte pública de tu clave a tu cuenta en %1. Después podrás entrar sin contraseña.
 Crear una clave nueva…
-Añadir clave
-Añadiendo la clave…
-No se pudo añadir la clave. %1
+Agregar clave
+Agregando la clave…
+No se pudo agregar la clave. %1
 Esta clave ya estaba permitida allí.
-Se añadió la clave.
+Se agregó la clave.
  El próximo inicio de sesión la usará.
  Para usarla desde ahora, guarda esta conexión con el archivo de clave %1.
 Equipo: %1
-%1, a través de FluxDesk
+%1, a través de NovaDesk
 Cuenta: %1
 A través de: %1
 Clave del equipo: %1
@@ -1822,12 +1821,12 @@ Cerrar esta conexión
 Accede desde aquí a servicios de la otra red, o deja que el servidor acceda a uno de los tuyos.
 Túnel
 Estado
-Añadir…
+Agregar…
 Cerrar túnel
 Abrir en el navegador
 Esperando la conexión
 Abierto · %1 en uso
-Añadir un túnel
+Agregar un túnel
 Tipo
 Acceder desde este equipo a un servicio de allí
 Dejar que el servidor acceda a un servicio de aquí
@@ -1845,15 +1844,15 @@ El puerto se abre en el servidor. Las conexiones a él llegan a la dirección qu
 Abrir túnel
 Escribe un nombre o una dirección, sin URL.
 Desactivar
-No se pudo configurar. Usa la carpeta completa de FluxDesk y aprueba el aviso de Windows como administrador.
+No se pudo configurar. Usa la carpeta completa de NovaDesk y aprueba el aviso de Windows como administrador.
 No se pudo desactivar. Aprueba el aviso de Windows como administrador.
 El acceso antes de iniciar sesión está activado. %1 puede llegar a este PC tras un reinicio, en la pantalla de inicio de sesión y mientras está bloqueado. Windows sigue pidiendo allí una contraseña.
 Tu dispositivo permitido
 Los %1 dispositivos permitidos
-El acceso antes de iniciar sesión usa otra versión de FluxDesk. Actualízalo para que coincida con esta.
+El acceso antes de iniciar sesión usa otra versión de NovaDesk. Actualízalo para que coincida con esta.
 Un dispositivo que permitiste aún no forma parte del acceso antes de iniciar sesión. Actualízalo para incluir todos los dispositivos permitidos.
 Actualizar el acceso antes de iniciar sesión
-Otra cuenta o edición de FluxDesk en este PC está configurada para el acceso antes de iniciar sesión. Solo puede haber una.
+Otra cuenta o edición de NovaDesk en este PC está configurada para el acceso antes de iniciar sesión. Solo puede haber una.
 Usar esta cuenta
 El modo de privacidad está configurado. 
 Para llegar a este PC antes de que alguien inicie sesión, primero permite un dispositivo. Conéctate desde él una vez y marca Permitir siempre.
@@ -1881,7 +1880,7 @@ Activa %1 en Ajustes del Sistema, General, Ítems de inicio.
 Activa %1 en Configuración de Windows, Aplicaciones, Inicio.
 Permitir Ctrl+Alt+Del con el control del teclado
 Las pantallas virtuales se abren en este PC sin pedir un administrador.
-Añadir una pantalla virtual requiere un administrador en este PC. Apruébalo ahora para usar pantallas virtuales cuando no haya nadie aquí.
+Agregar una pantalla virtual requiere un administrador en este PC. Apruébalo ahora para usar pantallas virtuales cuando no haya nadie aquí.
 Pedir un administrador cada vez
 Configurar pantallas virtuales
 No se configuraron las pantallas virtuales. Aprueba el aviso de Windows como administrador.
@@ -1901,7 +1900,7 @@ Nunca nombres, identificadores de dispositivo ni nada sobre tus sesiones.
 ¿Compartir estadísticas de uso anónimas?
 Así los desarrolladores de %1 saben cuánta gente lo usa.
 Se envía los días que la usas y una vez al mes: la versión y edición de %1, tu sistema y su versión, y el tipo de procesador.
-Nunca se envían nombres, identificadores de dispositivo ni nada sobre tus sesiones. Tu país se añade a partir de tu dirección IP. La dirección en sí no se guarda ni se comparte.
+Nunca se envían nombres, identificadores de dispositivo ni nada sobre tus sesiones. Tu país se agrega a partir de tu dirección IP. La dirección en sí no se guarda ni se comparte.
 Puedes cambiarlo en Ajustes.
 Compartir estadísticas
 No, gracias
@@ -1962,20 +1961,20 @@ Grupos que pueden conectarse
 Otro grupo, con su nombre exacto
 Solo estas personas
 Solo estas personas (opcional)
-Permitir control de teclado y ratón
+Permitir control de teclado y mouse
 La directiva de la organización solo permite ver.
-Mientras FluxDesk esté abierto y con la sesión iniciada aquí, las personas que elijas podrán conectarse sin preguntar. Las personas indicadas también deben estar en un grupo elegido. Un aviso dice quién tiene conexión y permite terminar la sesión. Si desactivas esto, una sesión en curso termina al momento.
+Mientras NovaDesk esté abierto y con la sesión iniciada aquí, las personas que elijas podrán conectarse sin preguntar. Las personas indicadas también deben estar en un grupo elegido. Un aviso dice quién tiene conexión y permite terminar la sesión. Si desactivas esto, una sesión en curso termina al momento.
 Guardar
 Pon nombre a este equipo y elige hasta 32 grupos con nombres válidos.
 El soporte sin supervisión requiere X11. El selector de pantalla de Wayland pregunta a alguien cada vez.
 Guardando…
-Activado. El espacio de trabajo muestra este equipo mientras FluxDesk esté abierto y con la sesión iniciada.
+Activado. El espacio de trabajo muestra este equipo mientras NovaDesk esté abierto y con la sesión iniciada.
 Desactivado. Terminó una sesión en curso.
 Desactivado en este equipo. %1
 Equipos a los que puedes dar soporte
 Persona
 La persona que está allí ve un aviso con tu nombre y puede terminar la sesión.
-Pedir teclado y ratón
+Pedir teclado y mouse
 Primero selecciona un equipo.
 Confirmar identidad
 Escribe un código de autenticación nuevo del espacio de trabajo.
@@ -2003,7 +2002,7 @@ Directo
 El toque mueve el puntero. Cambiar a toque directo
 El toque actúa donde tocas. Cambiar a panel táctil
 Se agotó el tiempo de la transferencia.
-Este archivo es demasiado grande para la versión de FluxDesk del otro equipo. Actualízala allí para enviar archivos de más de 1 GiB.
+Este archivo es demasiado grande para la versión de NovaDesk del otro equipo. Actualízala allí para enviar archivos de más de 1 GiB.
 Elige un archivo normal y legible con un nombre compatible.
 No se puede crear una carpeta temporal privada.
 No hay espacio libre suficiente para %1 (%2).
@@ -2012,7 +2011,7 @@ No se puede abrir el destino.
 No se puede crear la carpeta para los archivos recibidos.
 Elige un destino nuevo para una transferencia reanudable.
 No se puede crear un archivo parcial aquí.
-Elige un archivo parcial incompleto de FluxDesk para esta oferta.
+Elige un archivo parcial incompleto de NovaDesk para esta oferta.
 No se pudo preparar el archivo parcial.
 La conexión terminó.
 Supera el límite de tamaño de la vista previa.
@@ -2172,7 +2171,7 @@ un concentrador
 otro dispositivo
 algo ilegible
 más de lo que ofrecía
-un teclado o ratón
+un teclado o mouse
 La otra persona rechazó %1.
 Los dispositivos USB no están disponibles en esta sesión.
 Los dispositivos de tipo %1 no se pueden prestar a otro equipo.
@@ -2193,14 +2192,14 @@ Listo para acoplar
 En uso en el otro equipo
 Acoplado
 Aquí aparecen los dispositivos que presta la otra persona. Tú decides sobre cada uno. Los programas de aquí pueden usar un dispositivo acoplado hasta que lo quites o termine la sesión.
-Presta un dispositivo de este equipo al otro. Deja de estar en este equipo hasta que dejes de compartirlo o termine la sesión. Los teclados, ratones y concentradores se quedan aquí.
-Este equipo no tiene un cliente USB/IP que FluxDesk conozca. Los dispositivos se pueden acoplar en Linux y Windows.
+Presta un dispositivo de este equipo al otro. Deja de estar en este equipo hasta que dejes de compartirlo o termine la sesión. Los teclados, mouse y concentradores se quedan aquí.
+Este equipo no tiene un cliente USB/IP que NovaDesk conozca. Los dispositivos se pueden acoplar en Linux y Windows.
 Aún no se ha prestado nada.
 Decidir…
 Acoplar ahora
 El comando para acoplar no está disponible aquí.
 Comando para acoplar
-Esta copia de FluxDesk no puede prestar dispositivos USB.
+Esta copia de NovaDesk no puede prestar dispositivos USB.
 Buscando dispositivos…
 Se queda en este equipo.
 Los programas de aquí pueden usarlo hasta que lo quites o termine la sesión.
@@ -2228,7 +2227,7 @@ Micrófono
 Micro activado  ·  Detener
 Un dedo mueve el puntero
 Un toque hace clic donde tocas
-Ajustes de vídeo
+Ajustes de video
 Arrastra para desplazarte
 Ajustar toda la pantalla
 Llenar la ventana
@@ -2238,7 +2237,7 @@ Límite del anfitrión
 Rendimiento
 Estadísticas de transmisión
 Desconectar todas las pantallas de esta sesión
-FluxDesk  /  Sesión %1  /  %2  ·  %3 × %4  ·  %5
+NovaDesk  /  Sesión %1  /  %2  ·  %3 × %4  ·  %5
   ·  Entrada a %1 sesiones
   ·  Micro activado
 Las pantallas virtuales nuevas se ajustan a su monitor
@@ -2261,7 +2260,7 @@ Sesión %1  /  %2  ·  %3
 Monitor %1%2   ·   %3   ·   %4 × %5
 Abrir la pantalla nueva en
 Un monitor con espacio
-El monitor con menos ventanas de FluxDesk. Las ventanas abiertas no se mueven.
+El monitor con menos ventanas de NovaDesk. Las ventanas abiertas no se mueven.
 %1 ventanas
 1 ventana
 El anfitrión puede activar Compartir archivos en Compartir antes de conectar.
@@ -2273,19 +2272,19 @@ Micrófono  ·  Revocado
 Salir de pantalla completa
 %1 está usando esta pantalla
 El otro equipo no responde. Esta imagen no es en directo.
- Pulsa Esc para salir de pantalla completa.
+ Presiona Esc para salir de pantalla completa.
 El anfitrión cambió esta sesión a solo ver.
-El otro equipo retiene tu ratón. Pulsa %1 para recuperarlo.
-Arrastra para marcar la pantalla remota. Pulsa Escape para volver.
-Usar allí mis mandos
-Los juegos del otro equipo ven los mandos de este mientras esta ventana está delante.
+El otro equipo retiene tu mouse. Presiona %1 para recuperarlo.
+Arrastra para marcar la pantalla remota. Presiona Escape para volver.
+Usar allí mis controles de juego
+Los juegos del otro equipo ven los controles de juego de este mientras esta ventana está delante.
 Usar la distribución de teclado local para el texto
 Ctrl, Alt, Esc, Tab, las flechas y el teclado en pantalla en la parte inferior de esta ventana.
 El toque mueve el puntero
 Como un panel táctil: arrastra para mover el puntero y toca para hacer clic donde está. Desactivado: toca donde quieras hacer clic.
-Retener el ratón en juegos
-Cuando un programa oculta su puntero para girar la vista, el ratón se queda en esta ventana y envía cuánto se mueve.
-Retener el ratón ahora	%1
+Retener el mouse en juegos
+Cuando un programa oculta su puntero para girar la vista, el mouse se queda en esta ventana y envía cuánto se mueve.
+Retener el mouse ahora	%1
 Mostrar letras al escribir
 En una conexión lenta, las letras aparecen antes de que responda el otro equipo.
 Automático · Igualar atajos
@@ -2304,8 +2303,8 @@ Windows / Mac Control
 ¿Abrir Seguridad de Windows en el otro equipo? Puede que la pantalla deje de compartirse hasta que se desbloquee el escritorio.
 Seguridad de Windows
 Algunos colores se quedan como están. El otro equipo no informa de un perfil de color para todas las pantallas.
-El modo de privacidad está activado. Las pantallas de allí están oscuras, y su teclado y ratón, bloqueados.
-El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. Ese Mac debe permitir FluxDesk en Accesibilidad y Grabación de pantalla.
+El modo de privacidad está activado. Las pantallas de allí están oscuras, y su teclado y mouse, bloqueados.
+El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. Ese Mac debe permitir NovaDesk en Accesibilidad y Grabación de pantalla.
 El modo de privacidad no se inició. Las personas que estén allí pueden ver la pantalla. Vuelve a configurarlo en Ajustes, Arranque e inicio de sesión en ese equipo.
 El modo de privacidad ha terminado. Las personas que estén allí pueden ver la pantalla.
 El modo de privacidad está desactivado. Las personas que estén allí pueden ver la pantalla.
@@ -2316,14 +2315,14 @@ La persona que está allí tiene que permitirlo. Los programas de allí pueden p
 Nadie podrá conectarse hasta que se vuelva a encender.
 El modo seguro solo carga controladores básicos. El reinicio posterior vuelve a ser normal.
 Un equipo guardado vuelve a abrir esta sesión cuando esté de vuelta.
-El mando %1 juega en el otro equipo.
-FluxDesk · Herramientas de la sesión %1
+El control de juego %1 juega en el otro equipo.
+NovaDesk · Herramientas de la sesión %1
 El anfitrión no permite portapapeles, archivos ni mensajes en esta sesión.
 Explorar archivos compartidos
 Marcar esta pantalla
 Puntero láser
 Lápiz que se desvanece
-Oscurece las pantallas de allí y bloquea su teclado y ratón. El equipo se bloquea al terminar esta sesión.
+Oscurece las pantallas de allí y bloquea su teclado y mouse. El equipo se bloquea al terminar esta sesión.
 Color HDR
 Las pantallas que muestran HDR allí llegan con color de 10 bits. Este equipo lo muestra como HDR cuando puede.
 Igualar colores del anfitrión
@@ -2338,7 +2337,7 @@ Falló la conexión VNC cifrada: %1
 Falló la conexión VNC: %1
  La actualización contenía un rectángulo %1 de %2 × %3 en %4,%5 en una pantalla de %6 × %7.
  SHA-256 presentada: %1; de confianza: %2.
-%1 Puede que alguien esté interceptando la conexión. FluxDesk no inició sesión.
+%1 Puede que alguien esté interceptando la conexión. NovaDesk no inició sesión.
 No se pudo cifrar para RSA-AES.
 El servidor VNC envió datos cifrados dañados o falsificados.
 El servidor VNC siguió enviando datos cuando debía esperar tu respuesta.
@@ -2410,12 +2409,12 @@ El servidor VNC envió un puntero demasiado grande.
 El servidor VNC envió una actualización que redibuja su pantalla muchas veces.
 El servidor VNC envió texto de portapapeles no válido.
 VNC · %1
-Mientras esté activado, el texto nuevo que copies va al otro portapapeles. FluxDesk recuerda tu elección para este equipo.
+Mientras esté activado, el texto nuevo que copies va al otro portapapeles. NovaDesk recuerda tu elección para este equipo.
 Olvidar identidad guardada
 Solo si el certificado o la clave del equipo se reemplazó a propósito.
 Cifrado, pero la identidad de este equipo no está verificada. Eso impide las escuchas, pero no a quien pueda interceptar la conexión.
 Sin cifrar. VNC envía la pantalla, las pulsaciones y el portapapeles tal cual. Úsalo solo dentro de una VPN o por un túnel SSH a 127.0.0.1.
-¿Olvidar el certificado o la clave y el cifrado que FluxDesk recuerda de %1?\n\nHazlo solo si sabes que se reemplazó el certificado o la clave del equipo. La próxima conexión te pedirá comprobar la nueva huella.
+¿Olvidar el certificado o la clave y el cifrado que NovaDesk recuerda de %1?\n\nHazlo solo si sabes que se reemplazó el certificado o la clave del equipo. La próxima conexión te pedirá comprobar la nueva huella.
 Olvidado. Vuelve a abrir VNC para comprobar la nueva identidad del equipo.
  La identidad del equipo no está verificada, así que quien intercepte la conexión podría recibir este inicio de sesión.
 Este equipo pide un nombre de cuenta y una contraseña. No se guarda nada.%1
@@ -2425,7 +2424,7 @@ Conexión VNC sin cifrar
 %1 solo ofrece VNC sin cifrado. Cualquiera en el camino de red entre los dos equipos puede ver la pantalla y lo que escribes, y puede intentar averiguar una contraseña VNC a partir de lo que capture.\n\nContinúa solo dentro de una VPN o una red privada de confianza. Para proteger la sesión, activa VeNCrypt con TLS en ese equipo, o reenvía el puerto VNC por un túnel SSH y conéctate a 127.0.0.1.
 Conectar dentro de mi VPN
 Comprueba la identidad del equipo
-Nada en este equipo garantiza que hayas llegado a %1. Compara la huella de abajo con la que muestra ese equipo y continúa solo si coinciden. Después, FluxDesk la recordará para %2 y rechazará una distinta.
+Nada en este equipo garantiza que hayas llegado a %1. Compara la huella de abajo con la que muestra ese equipo y continúa solo si coinciden. Después, NovaDesk la recordará para %2 y rechazará una distinta.
 Sin coincidencias. Prueba otro nombre o borra el filtro.
 Cuándo
 Caduca
@@ -2439,15 +2438,15 @@ Falló la exportación
 Texto e imágenes del portapapeles
 Archivos e impresión de PDF
 Pizarra y marcas en vivo
-Guardar vídeo, audio o capturas
+Guardar video, audio o capturas
 Audio del sistema
 Micrófonos
 Ayuda con cámara
-Retirada hasta %1. Devuélvela cuando termines. FluxDesk no guarda este secreto.
+Retirada hasta %1. Devuélvela cuando termines. NovaDesk no guarda este secreto.
 Secreto
-Copiado. FluxDesk borrará el portapapeles en 30 segundos.
+Copiado. NovaDesk borrará el portapapeles en 30 segundos.
 Colaboración
-Elige qué permitir la próxima vez que compartas. Los archivos se guardan donde se sueltan o en Descargas > FluxDesk. Las imágenes hay que aceptarlas. El texto y las imágenes copiados pasan en ambos sentidos mientras el portapapeles está activado.
+Elige qué permitir la próxima vez que compartas. Los archivos se guardan donde se sueltan o en Descargas > NovaDesk. Las imágenes hay que aceptarlas. El texto y las imágenes copiados pasan en ambos sentidos mientras el portapapeles está activado.
 Ayuda con cámara · cada persona inicia la suya
  min
 Sin límite local
@@ -2457,7 +2456,7 @@ Duración de la sesión
 Límite de inactividad
 Marca de agua
 El tiempo de inactividad cuenta desde la última entrada remota o acción de colaboración. Solo mirar cuenta como inactividad. Los límites de la organización y las marcas de agua obligatorias tienen prioridad.
-Espacios de trabajo de FluxDesk
+Espacios de trabajo de NovaDesk
 Usar Personal
 Desconecta todas las sesiones antes de cambiar de espacio de trabajo.
  · Departamento: %1
@@ -2505,7 +2504,7 @@ Elige a otro miembro para enviarle un mensaje.
 El chat está desactivado para este contacto.
 Mensajes · %1
 El espacio de trabajo guarda los últimos 100 mensajes de estas dos personas. No incluyas secretos ni invitaciones.
-Añadir miembro
+Agregar miembro
 Revocar
 Renovar
 Usa tu proveedor de identidad para gestionar esta cuenta.
@@ -2543,8 +2542,8 @@ Permitir mantenimiento aprobado desde este espacio de trabajo
 Solo diagnóstico
 Mantenimiento
 Permitir mantenimiento
-¿Permitir que los administradores ejecuten scripts de mantenimiento firmados, instalen paquetes de software firmados y ejecuten flujos de trabajo firmados en este dispositivo mientras FluxDesk esté en ejecución? El diagnóstico solo recopila información.
-Permitido. Este dispositivo busca tareas aprobadas cada minuto mientras FluxDesk esté en ejecución.
+¿Permitir que los administradores ejecuten scripts de mantenimiento firmados, instalen paquetes de software firmados y ejecuten flujos de trabajo firmados en este dispositivo mientras NovaDesk esté en ejecución? El diagnóstico solo recopila información.
+Permitido. Este dispositivo busca tareas aprobadas cada minuto mientras NovaDesk esté en ejecución.
 Dejar de permitir
 Las tareas en segundo plano están desactivadas en este dispositivo.
 Historial de tareas
@@ -2573,7 +2572,7 @@ Exportar citas
 Calendario (*.ics)
 Se guarda en el espacio de trabajo. No incluyas secretos.
 Diagnóstico
-FluxDesk %1 · %2 · %3 · %4 hilos · %5 pantallas · %6 GiB libres en el volumen del sistema
+NovaDesk %1 · %2 · %3 · %4 hilos · %5 pantallas · %6 GiB libres en el volumen del sistema
 Prepara aquí los datos del sistema para revisarlos. Envíalos con Responder.
 Responder
 Asignar y borrar reserva
@@ -2658,7 +2657,7 @@ Generar informe
 No hubo aprobaciones en este periodo.
 Los segundos se miden entre la aprobación y la última comprobación de autorización correcta.
 Cargar registro de auditoría
-A través de FluxDesk
+A través de NovaDesk
 Configuración de OpenSSH
 Guardada aquí
 Protegida
@@ -2716,7 +2715,7 @@ Mover a la papelera
 Las grabaciones cambiaron. Revisa la limpieza de nuevo.
 Movidas a la papelera: %1. Omitidas: %2.
 No se pudo actualizar el índice.
-Terminales, archivos y túneles en cualquier equipo con un servidor SSH. Los equipos de FluxDesk guardados no necesitan dirección.
+Terminales, archivos y túneles en cualquier equipo con un servidor SSH. Los equipos de NovaDesk guardados no necesitan dirección.
 Dirección
 ssh me@server.example.org
 Dirección o comando SSH
@@ -2734,12 +2733,12 @@ Abrir archivos
 Editar…
 Quitar…
 Crear una clave…
-Equipos sin FluxDesk
+Equipos sin NovaDesk
 Ábrelos con VNC o con Escritorio remoto de Windows, o actívalos a través de la red.
 Dirección MAC
 Host o IP
 ID de anfitrión
-Aún no hay nada aquí. Los equipos con FluxDesk no necesitan esta lista: conéctate con un código.
+Aún no hay nada aquí. Los equipos con NovaDesk no necesitan esta lista: conéctate con un código.
 Buscar por nombre, grupo o dirección
 Editar equipo
 Ponle un nombre y su dirección en la red. La dirección MAC solo sirve para activarlo.
@@ -2764,7 +2763,7 @@ Para Mac con Compartir pantalla activado y otros servidores VNC
 Primero edita el equipo y guarda su dirección.
 Se abrió el visor VNC.
 Escritorio remoto de Windows
-Dentro de FluxDesk
+Dentro de NovaDesk
 Se abrió el cliente RDP.
 App Escritorio remoto de Windows
 VNC en otra app
@@ -2779,7 +2778,7 @@ Primero guarda el nombre o la dirección del equipo Windows.
 Inicio de sesión de Windows
 ¿Abrir %1 en tu app Escritorio remoto de Windows?
 Instala un cliente de Escritorio remoto compatible para iniciar sesión en Windows.
-Enlace firmado de FluxDesk…
+Enlace firmado de NovaDesk…
 Comprueba el enlace con el ID de anfitrión que guardaste
 Activar
 Para activarlo, edita el equipo y guarda primero su dirección MAC.
@@ -2828,13 +2827,13 @@ Introduzca un valor:
 Mostrar 
 ¿Está seguro de que quiere borrar «%1»?
 Lista de lugares y marcadores
-&Nombre de fichero:
+&Nombre de archivo:
 Nueva carpeta
 Directorio superior
 &Nueva carpeta
 Ver en:
 Crear una nueva carpeta
-Ficheros de tipo:
+Archivos de tipo:
 Buscar directorio
 Mostrar los fic&heros ocultos
 Guardar como
@@ -2843,7 +2842,7 @@ Vista de lista
 &Seleccionar
 &Borrar
 Todos los archivos (*)
-Todos los ficheros (*)
+Todos los archivos (*)
 Directorios
 Cambia&r de nombre
 No fue posible borrar el directorio.

@@ -10,13 +10,13 @@
 #include <dpapi.h>
 #endif
 
-namespace flux::DeviceId {
+namespace nova::DeviceId {
 namespace {
 using Key=std::unique_ptr<EVP_PKEY,decltype(&EVP_PKEY_free)>;
 using Context=std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)>;
 constexpr auto encoding=QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals;
 QByteArray message(const QString &link) {
-    return "FluxDesk Personal invitation v1\n"+link.toUtf8();
+    return "NovaDesk Personal invitation v1\n"+link.toUtf8();
 }
 QString id(const QByteArray &pub) {
     return QString::fromLatin1(QCryptographicHash::hash(pub,QCryptographicHash::Sha256).left(16).toHex().toUpper());
@@ -46,7 +46,7 @@ Key loadKey(bool create) {
         size_t n=sizeof(seed);
         DATA_BLOB plain{DWORD(n),seed},encrypted{};
         bool ok=key && EVP_PKEY_get_raw_private_key(key.get(),seed,&n)==1 && n==sizeof(seed) &&
-            CryptProtectData(&plain,L"FluxDesk Personal",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&encrypted);
+            CryptProtectData(&plain,L"NovaDesk Personal",nullptr,nullptr,nullptr,CRYPTPROTECT_UI_FORBIDDEN,&encrypted);
         const auto error=GetLastError();
         SecureZeroMemory(seed,sizeof(seed));
         if (!ok) {

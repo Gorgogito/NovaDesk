@@ -15,14 +15,14 @@
 // System Settings lists it under Login Items, where the person can turn it off.
 // Earlier versions registered an app bundle as a login item instead, which
 // could not pass an argument. That item goes when the agent takes its place.
-namespace flux::Startup {
+namespace nova::Startup {
 namespace {
 bool bundled() {
     NSBundle *main=[NSBundle mainBundle];
     return main.bundleIdentifier.length && [main.bundlePath.pathExtension isEqualToString:@"app"];
 }
 QString label() {
-#ifdef FLUX_LITE
+#ifdef NOVA_LITE
     return QString::fromUtf8(brand::id)+"Lite";
 #else
     return QString::fromUtf8(brand::id);

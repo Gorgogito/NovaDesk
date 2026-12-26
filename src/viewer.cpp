@@ -6,7 +6,7 @@
 #include "foresight.h"
 #include "pointerlock.h"
 #include "pointershape.h"
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
 #include "screenmap.h"
 #endif
 #include "touch.h"
@@ -23,8 +23,8 @@
 #include <QKeyEvent>
 #include <QInputMethodEvent>
 #include <QInputMethod>
-#if !defined(FLUX_LITE) && !defined(QT_OPENGL_ES_2) && !defined(FLUX_RASTER)
-#define FLUX_DESKTOP_GL
+#if !defined(NOVA_LITE) && !defined(QT_OPENGL_ES_2) && !defined(NOVA_RASTER)
+#define NOVA_DESKTOP_GL
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions_3_2_Core>
 #include <QOpenGLShaderProgram>
@@ -42,26 +42,26 @@
 #include <QWheelEvent>
 #include <QWindow>
 #include <cmath>
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
 extern "C" {
 #include <libavutil/pixfmt.h>
 }
 #endif
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
 #include "phoneplanes.h"
 #endif
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 #include "quickkeys.h"
 #include "sheet.h"
 #endif
-#if defined(Q_OS_WIN) && !defined(FLUX_LITE)
-#define FLUX_HDR_WINDOW
+#if defined(Q_OS_WIN) && !defined(NOVA_LITE)
+#define NOVA_HDR_WINDOW
 #include "hdrwindow.h"
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
 class Planes final : public QOpenGLWidget, protected QOpenGLFunctions_3_2_Core {
     QOpenGLShaderProgram shader;
     QOpenGLVertexArrayObject vao;
@@ -205,14 +205,14 @@ class Canvas final : public QWidget, public TouchView {
     QImage image,reduced;
     QRect outdated;             // What `reduced` does not show yet, in the large picture.
     std::shared_ptr<Surface> surface;
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
     Planes *planes=nullptr;
-#elif defined(FLUX_PHONE_VIDEO)
+#elif defined(NOVA_PHONE_VIDEO)
     PhonePlanes *planes=nullptr;
 #else
     QWidget *planes=nullptr;
 #endif
-#ifdef FLUX_HDR_WINDOW
+#ifdef NOVA_HDR_WINDOW
     std::unique_ptr<HdrWindow> hdr; // In front of the rest while it exists.
     qint64 hdrAfter=0;
     bool hdrFailed=false; // Said once, until HDR works again.
@@ -224,7 +224,7 @@ class Canvas final : public QWidget, public TouchView {
             hdrAfter=micros()+2000000;
             if (QGuiApplication::platformName()!="windows" || !HdrWindow::possible(this)) return false;
             hdr=std::make_unique<HdrWindow>(this);fresh=true;
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
             delete std::exchange(planes,nullptr);
 #endif
             settleOverlay();
@@ -371,9 +371,9 @@ public:
     }
     ~Canvas() override {lock->release();}
     TouchControl *touchControl() const {return touch;}
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     std::function<QImage()> snapshot() const {
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
         if (planes) return [frame=planes->frame()]{return frame?frame->image():QImage();};
 #endif
         if (surface) {
@@ -385,10 +385,10 @@ public:
 #endif
     void submit(const Picture &p) {
         settleColors();
-#ifdef FLUX_HDR_WINDOW
+#ifdef NOVA_HDR_WINDOW
         if (showHdr(p)) return;
 #endif
-#ifdef FLUX_DESKTOP_GL
+#ifdef NOVA_DESKTOP_GL
         // Matched colors take the way through the processor.
         const bool converting=colors.active() && p.codec!=Codec::Deep;
         if (planes && converting) {delete planes;planes=nullptr;}
@@ -405,7 +405,7 @@ public:
         if (planes && (planes->failed || !p.yuv)) { delete planes; planes=nullptr; canGL=false; }
         if (planes) { planes->submit(p.yuv); return; }
 #endif
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
         if (planes && (planes->failed || !p.video)) {canGL=canGL && !planes->failed;delete planes;planes=nullptr;}
         if (p.video && canGL && !planes && (canGL=PhonePlanes::usable())) {
             planes=new PhonePlanes(this);planes->lower();planes->place(dest,rect());
@@ -529,12 +529,12 @@ public:
                        within(offset.y()*dpr,viewport.height()-s.height(),centered.y()))/dpr;
         raster.moveTopLeft(centered+(offset*dpr).toPoint());
         dest=QRect(raster.topLeft()/dpr,s/dpr);
-#ifdef FLUX_PHONE_VIDEO
+#ifdef NOVA_PHONE_VIDEO
         if (planes) planes->place(dest,rect());
 #else
         if (planes) planes->setGeometry(dest);
 #endif
-#ifdef FLUX_HDR_WINDOW
+#ifdef NOVA_HDR_WINDOW
         if (hdr) hdr->place(raster);
 #endif
         lock->follow();
@@ -629,12 +629,12 @@ public:
         update();
     }
     void paintEvent(QPaintEvent *) override {
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
         QPainter p(this);p.fillRect(rect(),QColor(8,11,15)); // Dark in every theme, like the edge of the phone.
 #else
         QPainter p(this);p.fillRect(rect(),ui::colors().canvas);
 #endif
-#ifdef FLUX_HDR_WINDOW
+#ifdef NOVA_HDR_WINDOW
         if (hdr) return;
 #endif
         if (planes) return;
@@ -744,12 +744,12 @@ public:
         if (!e->buttons() && std::exchange(pressed,0) && carry) carry(Action::Release,{},{},0,false); // The release went elsewhere.
         moved(e->position());
         mouse(Action::Move,e->position());
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         if (!lock->active()) ScreenMap::here().moved(owner,spot(e->globalPosition()),e->buttons());
 #endif
     }
     void leaveEvent(QEvent *e) override {
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         ScreenMap::here().stay();
 #endif
         QWidget::leaveEvent(e);
@@ -759,7 +759,7 @@ public:
     static QPoint spot(QPointF at) {return {qFloor(at.x()),qFloor(at.y())};}
     void mousePressEvent(QMouseEvent *e) override {
         owner->setFocus();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         ScreenMap::here().stay();
 #endif
         settleLock();
@@ -833,7 +833,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
     controls=new SessionMenu(this,canvas);
     connect(controls,&SessionMenu::opened,this,[this]{releaseKeys();updateMenu();});
     connect(controls,&SessionMenu::toggled,this,[this]{canvas->settleLock();canvas->settleCursor();});
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     if (cfg.control) {
         auto *quick=new QuickKeys(cfg.keyboardHost,cfg.securityKeys,cfg.unicodeInput);
         controls->addPanel(quick);
@@ -867,7 +867,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
     displayMenu=controls->addMenu("displays",tr("Displays"),Icon::MonitorPair,[this](QMenu *){
         listMonitors();emit displaysRequested();
     });
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     connect(controls->addButton("tools",tr("Clipboard, files and messages"),Icon::Clipboard),&QPushButton::clicked,this,&Viewer::toolsRequested);
 #endif
     files=controls->addButton("sendFile",tr("File sharing off"),Icon::Folder,SessionMenu::shortcut(Qt::Key_F));
@@ -884,7 +884,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
     setDisplays(cfg);
     full=controls->addButton("fullscreen",tr("Full screen"),Icon::Full,"F11");
     connect(full,&QPushButton::clicked,this,&Viewer::toggle);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     full->hide(); // A phone shows nothing else anyway.
 #endif
     if (cfg.audio) {
@@ -929,7 +929,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
         connect(this,&Viewer::input,touchBar,&TouchBar::sent,Qt::QueuedConnection);
         connect(touchBar,&TouchBar::securityRequested,this,&Viewer::windowsSecurity);
         connect(touchBar,&TouchBar::keyboardToggled,this,&Viewer::touchKeyboard);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
         connect(touchBar,&TouchBar::placed,this,[this]{layoutParts();});
         connect(touchBar,&TouchBar::modeToggled,this,[this](int mode){
             toast(this,mode==TouchControl::Trackpad?tr("One finger moves the pointer"):tr("A tap clicks where you touch"));
@@ -968,7 +968,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
         panel->setVisible(on);layoutParts();
         if (on) panel->showSample(sample);
     });
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     controls->addHideButton(); // The keys that bring it back are not on a phone.
 #endif
     auto *disconnectButton=controls->addButton("disconnect",tr("Disconnect"),Icon::Exit);
@@ -995,7 +995,7 @@ Viewer::Viewer(int id,const Config &cfg,int sessionNumber)
     move(area.center()-rect().center()+QPoint(24,24)*int(index/screens.size()));
 }
 void Viewer::updateTitle() {
-    QString title=tr("FluxDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5").arg(session).arg(config.displayName(index))
+    QString title=tr("NovaDesk  /  Session %1  /  %2  ·  %3 × %4  ·  %5").arg(session).arg(config.displayName(index))
         .arg(sample.resolution.width()).arg(sample.resolution.height()).arg(sample.control?tr("Remote control"):tr("View only"));
     if (mirrored) title+=tr("  ·  Input to %1 sessions").arg(mirrored);
     if (microphones.send) title+=tr("  ·  Mic on");
@@ -1005,7 +1005,7 @@ void Viewer::updateTitle() {
 void Viewer::setVirtualAction(const QString &text,bool enabled) {
     virtualAction->setText(text);
     virtualAction->setEnabled(enabled);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     virtualAction->setVisible(enabled);
 #endif
     virtualAction->setIcon(ui::glyph(text==tr("Remove virtual screen") ? ui::Icon::Minus : ui::Icon::Plus,ui::Tone::Accent));
@@ -1067,7 +1067,7 @@ void Viewer::setDisplays(const Config &cfg) {
         visibility=menu->addMenu(tr("Show or hide displays"));
         visibility->setObjectName("visibilityMenu");
     }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // One display fills a phone, which has no windows to move or to put side by side.
     monitors->menuAction()->setVisible(false);
     if (visibility) visibility->menuAction()->setVisible(false);
@@ -1084,7 +1084,7 @@ void Viewer::setDisplays(const Config &cfg) {
             toggle->setData(i);
         }
         if (i<9) name+="\t"+SessionMenu::shortcut(Qt::Key(Qt::Key_1+i));
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
         auto *action=menu->addAction(name);
         which->addAction(action);action->setCheckable(true);action->setChecked(i==index);
 #else
@@ -1094,7 +1094,7 @@ void Viewer::setDisplays(const Config &cfg) {
         action->setObjectName(QString("display%1").arg(i+1));
         connect(action,&QAction::triggered,this,[this,i]{emit layoutRequested(Focus,i);});
     }
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     if (count>1) {
         menu->addSeparator();
         menu->addAction(tr("Tile on this screen\t%1").arg(SessionMenu::shortcut(Qt::Key_0)),this,[this]{emit layoutRequested(Tile,0);})->setObjectName("tile");
@@ -1143,7 +1143,7 @@ void Viewer::resizeSource(QSize pixels) {
     updateTitle();
 }
 void Viewer::updateMenu() {
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     QStringList now{sample.route};
     if (sample.fps) now.append(tr("%1 fps").arg(sample.fps));
     if (const double ms=sample.p95<0?sample.rtt:sample.p95/1000.;ms>=0) now.append(tr("%1 ms").arg(qMax(1,qRound(ms))));
@@ -1154,7 +1154,7 @@ void Viewer::updateMenu() {
     controls->setStatus(tr("Session %1  /  %2  ·  %3").arg(session).arg(config.displayName(index))
         .arg(sample.control?tr("Control"):tr("View only")),sample.summary());
 }
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
 std::function<QImage()> Viewer::snapshot() const {return canvas->snapshot();}
 #endif
 QString Viewer::screenLabel(QScreen *s,int number) {
@@ -1178,7 +1178,7 @@ void Viewer::listMonitors() {
         virtualTargets->addSection(tr("Open the new screen on"));
         auto *automatic=virtualTargets->addAction(tr("A monitor with room"),this,[this]{emit virtualScreenRequested(nullptr);});
         automatic->setObjectName("virtualTarget0");
-        automatic->setToolTip(tr("The monitor with the fewest FluxDesk windows. Open windows stay where they are."));
+        automatic->setToolTip(tr("The monitor with the fewest NovaDesk windows. Open windows stay where they are."));
         for (int i=0;i<screens.size();++i) {
             QPointer<QScreen> s=screens[i];
             const int shown=windowsOn(s);
@@ -1393,7 +1393,7 @@ void Viewer::arrange(const QList<Viewer *> &windows,Viewer *origin,Layout layout
         w->setMinimumSize(QSize(340,224).boundedTo(tile.size()).expandedTo({164,90}));
         w->setGeometry(tile);
         w->raise();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         ScreenMap::here().raised(w);
 #endif
     }
@@ -1403,7 +1403,7 @@ void Viewer::layoutParts() {
     full->setText(isFullScreen()?tr("Exit full screen"):tr("Full screen"));
     static const QIcon windowIcon=ui::glyph(ui::Icon::Window),expandIcon=ui::glyph(ui::Icon::Full);
     full->setIcon(isFullScreen()?windowIcon:expandIcon);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // The touch keys and the on-screen keyboard cover much of a phone, and the
     // task bar over there is at the bottom. The picture stays above both.
     auto room=rect();
@@ -1432,7 +1432,7 @@ void Viewer::layoutParts() {
     panel->raise();controls->place();
     if (stallNotice && !stallNotice->isHidden()) {
         QString text=tr("The other computer does not answer. This picture is not live.");
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         if (isFullScreen()) text+=tr(" Press Esc to leave full screen.");
 #endif
         stallText->setText(text);
@@ -1450,7 +1450,7 @@ void Viewer::setStalled(bool on,bool returns) {
     stalled=on;
     if (on && !stallNotice) {
         stallNotice=new QFrame(this);stallNotice->setObjectName("stallNotice");
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
         ui::lift(stallNotice,ui::Depth::Overlay);
 #endif
         auto *v=new QVBoxLayout(stallNotice);v->setContentsMargins(14,12,14,12);v->setSpacing(10);
@@ -1468,7 +1468,7 @@ void Viewer::setStalled(bool on,bool returns) {
 void Viewer::resizeEvent(QResizeEvent *) {layoutParts();}
 void Viewer::showEvent(QShowEvent *) {layoutParts();updateRate();meter->start(1000);}
 void Viewer::hideEvent(QHideEvent *) {meter->stop();controls->dismiss();releaseKeys();canvas->settleLock();updateRate();SystemKeys::give(this);
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     ScreenMap::here().settle();
 #endif
 }
@@ -1477,7 +1477,7 @@ void Viewer::changeEvent(QEvent *event) {
     if (event->type()==QEvent::WindowStateChange) {controls->dismiss();layoutParts();updateRate();settleSystemKeys();}
     if (event->type()==QEvent::ActivationChange && !isActiveWindow() && !QApplication::activePopupWidget()) controls->dismiss();
     if (event->type()==QEvent::ActivationChange && canvas) canvas->settleLock();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     if (event->type()==QEvent::ActivationChange && isActiveWindow()) ScreenMap::here().raised(this);
     else if (event->type()==QEvent::WindowStateChange) ScreenMap::here().settle();
 #endif
@@ -1621,7 +1621,7 @@ void Viewer::inputMenu(QMenu *menu) {
             canvas->touchControl()->setMode(on?TouchControl::Trackpad:TouchControl::Direct);
         });
     }
-#ifndef FLUX_MOBILE // A phone has no mouse to hold.
+#ifndef NOVA_MOBILE // A phone has no mouse to hold.
     if (abilities&FreePointer) {
         auto *games=menu->addAction(tr("Hold the mouse in games"));
         games->setObjectName("holdMouse");
@@ -1726,7 +1726,7 @@ void Viewer::key(QKeyEvent *e,bool down) {
     if (down) keepCursorWhileTyping();
     int k=e->key();
     if (inkMode() && k==Qt::Key_Escape) {if (down) setInk(0);return;}
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     if (stalled && k==Qt::Key_Escape && isFullScreen()) {
         if (down && !e->isAutoRepeat()) toggle();
         return;
@@ -1870,7 +1870,7 @@ bool Viewer::event(QEvent *e) {
 QVariant Viewer::inputMethodQuery(Qt::InputMethodQuery query) const {
     // iOS moves the whole window up until this rectangle clears its keyboard.
     if (query==Qt::ImCursorRectangle && touchBar && touchBar->keyboard()) return QRect(0,0,1,1);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     // The text is on the other computer. Keyboards of phones ask what is before
     // the cursor, and delete nothing where they see nothing.
     if (touchBar && touchBar->keyboard()) switch (query) {

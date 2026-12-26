@@ -14,10 +14,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from team.service import Workspace, Error
 from team import intake, mailer
 
-MAIL = dict(FLUX_SMTP_HOST="smtp.example.org", FLUX_SMTP_FROM="desk@example.org", FLUX_SMTP_SECURITY="tls",
-            FLUX_MAIL_SECRET="m" * 40, FLUX_PUBLIC_ORIGIN="https://team.example.org")
-PUBLIC = dict(FLUX_PUBLIC_SUPPORT="1", FLUX_PUBLIC_WORK="12", FLUX_WIDGET_ORIGINS="https://www.example.com")
-IMAP = dict(FLUX_IMAP_HOST="imap.example.org", FLUX_IMAP_USER="desk", FLUX_IMAP_PASSWORD="imap-secret")
+MAIL = dict(NOVA_SMTP_HOST="smtp.example.org", NOVA_SMTP_FROM="desk@example.org", NOVA_SMTP_SECURITY="tls",
+            NOVA_MAIL_SECRET="m" * 40, NOVA_PUBLIC_ORIGIN="https://team.example.org")
+PUBLIC = dict(NOVA_PUBLIC_SUPPORT="1", NOVA_PUBLIC_WORK="12", NOVA_WIDGET_ORIGINS="https://www.example.com")
+IMAP = dict(NOVA_IMAP_HOST="imap.example.org", NOVA_IMAP_USER="desk", NOVA_IMAP_PASSWORD="imap-secret")
 
 
 class Inbox:
@@ -218,10 +218,10 @@ class Public(Base):
 
 
 class Confirmed(Base):
-    config = dict(PUBLIC, **MAIL, FLUX_PUBLIC_VERIFY="1")
+    config = dict(PUBLIC, **MAIL, NOVA_PUBLIC_VERIFY="1")
 
     def test_requires_mail(self):
-        self.assertRaises(Error, Workspace, ":memory:", config=dict(PUBLIC, FLUX_PUBLIC_VERIFY="1"))
+        self.assertRaises(Error, Workspace, ":memory:", config=dict(PUBLIC, NOVA_PUBLIC_VERIFY="1"))
 
     def test_code_before_ticket(self):
         pending = self.api("request", self.form())
@@ -251,10 +251,10 @@ class Mail(Base):
     config = MAIL
 
     def test_configuration(self):
-        for change in (dict(FLUX_SMTP_SECURITY="plain"), dict(FLUX_SMTP_FROM="nobody"), dict(FLUX_MAIL_SECRET="short"),
-                       dict(FLUX_SMTP_USER="only-user"), dict(FLUX_MAIL_BRAND="[Desk]"), dict(FLUX_SMTP_HOST="bad host"),
-                       dict(IMAP, FLUX_MAIL_SECRET=""), dict(IMAP, FLUX_IMAP_REQUIRE_DMARC="1"),
-                       dict(IMAP, FLUX_IMAP_FOLDER="../x\n"), dict(IMAP, FLUX_IMAP_FOLDER="Rückfragen")):
+        for change in (dict(NOVA_SMTP_SECURITY="plain"), dict(NOVA_SMTP_FROM="nobody"), dict(NOVA_MAIL_SECRET="short"),
+                       dict(NOVA_SMTP_USER="only-user"), dict(NOVA_MAIL_BRAND="[Desk]"), dict(NOVA_SMTP_HOST="bad host"),
+                       dict(IMAP, NOVA_MAIL_SECRET=""), dict(IMAP, NOVA_IMAP_REQUIRE_DMARC="1"),
+                       dict(IMAP, NOVA_IMAP_FOLDER="../x\n"), dict(IMAP, NOVA_IMAP_FOLDER="Rückfragen")):
             self.assertRaises(Error, Workspace, ":memory:", config=dict(MAIL, **change))
 
     def test_imap_folder_is_one_argument(self):
@@ -316,7 +316,7 @@ class Mail(Base):
         self.assertEqual([m["To"] for m in self.sent], ["chris@example.org", "chris@example.org"])
         first = self.sent[0]
         token = self.ws.mailer.token(rid)
-        self.assertTrue(re.fullmatch(r"\[FluxDesk #1-[0-9a-f]{8}\]", token))
+        self.assertTrue(re.fullmatch(r"\[NovaDesk #1-[0-9a-f]{8}\]", token))
         self.assertEqual(first["Subject"], token + " New request: Printer")
         self.assertIn("https://team.example.org/", first.get_body().get_content())
         self.sent.clear()
@@ -365,7 +365,7 @@ class Mail(Base):
         folder = self.folder / "templates"
         folder.mkdir()
         (folder / "ticket-created.txt").write_text("Help needed: $subject\n\nHello, $author asked for help.\n")
-        ws = Workspace(self.db, lambda: self.now, dict(MAIL, FLUX_MAIL_TEMPLATES=str(folder)))
+        ws = Workspace(self.db, lambda: self.now, dict(MAIL, NOVA_MAIL_TEMPLATES=str(folder)))
         self.addCleanup(ws.db.close)
         owner = ws.call(self.master, "login", {})["session"]
         preview = ws.call(owner, "mail-preview", {"template": "ticket-created"})
@@ -401,7 +401,7 @@ class Intake(Base):
         rid = self.ws.db.execute("SELECT id FROM requests WHERE author=?", (self.bob["id"],)).fetchone()[0]
         self.assertEqual(self.replies(rid), ["It jams on page two."])
         token = self.ws.mailer.token(rid)
-        forged = f"[FluxDesk #{rid}-00000000]"
+        forged = f"[NovaDesk #{rid}-00000000]"
         outcomes = self.receive(
             letter("bob@example.org", "Re: " + token + " Printer jam", "Still jams.\n-- \nBob"),
             letter("Mallory <mallory@example.net>", "Re: " + token, "Let me in"),
@@ -432,8 +432,8 @@ class Intake(Base):
                          ["closed"])
 
     def test_dmarc_requirement(self):
-        ws = Workspace(self.db, lambda: self.now, dict(self.config, FLUX_IMAP_REQUIRE_DMARC="1",
-                                                       FLUX_IMAP_AUTHSERV="mx.example.org"))
+        ws = Workspace(self.db, lambda: self.now, dict(self.config, NOVA_IMAP_REQUIRE_DMARC="1",
+                                                       NOVA_IMAP_AUTHSERV="mx.example.org"))
         self.addCleanup(ws.db.close)
         self.ws = ws
         outcomes = self.receive(
@@ -454,7 +454,7 @@ class Members(Base):
         self.assertEqual(mailer.receive(self.ws), ["unknown sender"])
         self.assertEqual(self.ws.db.execute("SELECT COUNT(*) FROM requests").fetchone()[0], 0)
         self.assertEqual(mailer.parse(self.ws.mailer, letter("x@example.com", "A", "B\n-- \nsig")).get("body"), "B")
-        self.assertEqual(mailer.topic("RE: Fwd: [FluxDesk #4-0011aabb]  Broken   screen"), "Broken screen")
+        self.assertEqual(mailer.topic("RE: Fwd: [NovaDesk #4-0011aabb]  Broken   screen"), "Broken screen")
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@
 #include <QTimer>
 #include <cstdlib>
 
-using namespace flux;
+using namespace nova;
 namespace {
 QElapsedTimer clock_;
 QProcess *running=nullptr;
@@ -136,7 +136,7 @@ void hosts(const QString &folder) {
     h=typed("me@box:2022");check(h && h->port==2022 && h->host=="box","an address");
     h=typed("ssh me@[::1]:2022");check(h && h->port==2022 && h->host=="::1","an IPv6 address");
     h=typed("ssh://me@box:2022/");check(h && h->port==2022 && h->user=="me","a link");
-    for (const auto *no:{"flux://abc","hello","https://example.org","me@box/x","","box:22"}) {QString why;check(!SshHosts::typed(no,&why,config) && why.isEmpty(),QString("not SSH: ")+no);}
+    for (const auto *no:{"nova://abc","hello","https://example.org","me@box/x","","box:22"}) {QString why;check(!SshHosts::typed(no,&why,config) && why.isEmpty(),QString("not SSH: ")+no);}
     for (const auto *bad:{"ssh","ssh -p 0 me@box","ssh -Z me@box","ssh -o ProxyCommand=x me@box","ssh -L 1:2 me@box","ssh me@bo;x"}) {QString why;check(!SshHosts::typed(bad,&why,config) && !why.isEmpty(),QString("refused: ")+bad);}
     check(!SshHosts::tunnel("local","80:host") && !SshHosts::tunnel("local","99999:h:1") && !SshHosts::tunnel("local","1:h h:1") && SshHosts::tunnel("dynamic","0"),"tunnel text");
     // Saving, changing and removing.
@@ -175,7 +175,7 @@ void doors() {
 }
 
 struct Server {
-    QTemporaryDir folder{QDir::tempPath()+"/fluxdesk-sshd-XXXXXX"};
+    QTemporaryDir folder{QDir::tempPath()+"/novadesk-sshd-XXXXXX"};
     QProcess process;
     int port=0;
     QString at(const QString &name) const {return folder.filePath(name);}
@@ -506,7 +506,7 @@ void windows(Server &server,const QString &pictures) {
 void through(Server &server,const QString &home,const QString &pictures) {
     QHostAddress here;
     for (const auto &a:QNetworkInterface::allAddresses()) if (a.protocol()==QAbstractSocket::IPv4Protocol && a.isPrivateUse()) here=a;
-    if (here.isNull()) {qInfo("SKIPPED the way through FluxDesk: no private network here.");return;}
+    if (here.isNull()) {qInfo("SKIPPED the way through NovaDesk: no private network here.");return;}
     QSettings().setValue("sshServerPort",server.port);QSettings().setValue("publicRelays",false);
     const auto desk=Saved::publicKey(Saved::seed(Saved::Identity::LocalHost,true));
     const auto viewer=Saved::publicKey(Saved::viewerSecret(Saved::seed(Saved::Identity::Viewer,true),desk));
@@ -531,12 +531,12 @@ void through(Server &server,const QString &home,const QString &pictures) {
     check(host.device==desk,"it is listed");
     host.keys={server.at("user")};host.onlyKeys=true;host.agent=false;
     auto *w=SshWindow::open(host);
-    check(w && wait([&]{return w->ready() && w->terminal() && w->terminal()->running();},30000),"through FluxDesk: "+(w?words(w):QString()));
-    // Nobody was asked about the key. FluxDesk already proved which computer it is.
+    check(w && wait([&]{return w->ready() && w->terminal() && w->terminal()->running();},30000),"through NovaDesk: "+(w?words(w):QString()));
+    // Nobody was asked about the key. NovaDesk already proved which computer it is.
     QTest::keyClicks(w->terminal(),"echo $((6*7))y");QTest::keyClick(w->terminal(),Qt::Key_Return);
-    check(wait([&]{return w->terminal()->everything().contains("42y");}),"a terminal through FluxDesk");
+    check(wait([&]{return w->terminal()->everything().contains("42y");}),"a terminal through NovaDesk");
     if (!pictures.isEmpty()) w->grab().save(pictures+"/ssh-through.png");
-    // Other programs on this computer: ssh and scp with FluxDesk as their way.
+    // Other programs on this computer: ssh and scp with NovaDesk as their way.
     const auto id=Launch::savedId(desk);
     const auto way="ProxyCommand=\""+QCoreApplication::applicationFilePath()+"\" --proxy \""+home+"\" "+id;
     const QStringList common{"-F","none","-o",way,"-o","StrictHostKeyChecking=no","-o","UserKnownHostsFile=/dev/null","-o","IdentitiesOnly=yes","-i",server.at("user"),"-o","LogLevel=ERROR"};
@@ -548,12 +548,12 @@ void through(Server &server,const QString &home,const QString &pictures) {
         check(!p.exitCode(),program+" succeeds: "+QString::fromUtf8(text));
         return text;
     };
-    check(run("ssh",{SshHosts::userName()+"@studio","echo from ssh"}).contains("from ssh"),"ssh through FluxDesk");
+    check(run("ssh",{SshHosts::userName()+"@studio","echo from ssh"}).contains("from ssh"),"ssh through NovaDesk");
     QByteArray big(5*1024*1024+3,'\0');
     for (int i=0;i<big.size();++i) big[i]=char((i*2654435761u)>>11);
     write(server.at("sent.bin"),big);
     run("scp",{server.at("sent.bin"),SshHosts::userName()+"@studio:"+server.at("arrived.bin")});
-    check(read(server.at("arrived.bin"))==big,"scp through FluxDesk");
+    check(read(server.at("arrived.bin"))==big,"scp through NovaDesk");
     // Access that ends takes the open connection along.
     check(w->ready(),"still open");
     check(Saved::remove(guest,true),"taking access away");
@@ -563,11 +563,11 @@ void through(Server &server,const QString &home,const QString &pictures) {
     Saved::remove(computer,false);
 }
 int main(int argc,char **argv) {
-    // Stands in for `FluxDesk --ssh-proxy <id>` with the settings of this check.
+    // Stands in for `NovaDesk --ssh-proxy <id>` with the settings of this check.
     if (argc==4 && !qstrcmp(argv[1],"--proxy")) {
         const auto home=QString::fromLocal8Bit(argv[2]);
         qputenv("XDG_CONFIG_HOME",(home+"/config").toUtf8());qputenv("XDG_DATA_HOME",(home+"/data").toUtf8());
-        QCoreApplication::setOrganizationName("FluxDeskCheck");QCoreApplication::setApplicationName(QString::fromUtf8(read(home+"/name")));
+        QCoreApplication::setOrganizationName("NovaDeskCheck");QCoreApplication::setApplicationName(QString::fromUtf8(read(home+"/name")));
         QStandardPaths::setTestModeEnabled(true);
         QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,home);
         char *rest[]{argv[0],argv[1],argv[3],nullptr};
@@ -576,7 +576,7 @@ int main(int argc,char **argv) {
     // Everything in a folder of its own, not in this account's settings.
     QTemporaryDir home;
     qputenv("XDG_CONFIG_HOME",(home.path()+"/config").toUtf8());qputenv("XDG_DATA_HOME",(home.path()+"/data").toUtf8());
-    QCoreApplication::setOrganizationName("FluxDeskCheck");QCoreApplication::setApplicationName("SSH check "+QString::number(QCoreApplication::applicationPid()));
+    QCoreApplication::setOrganizationName("NovaDeskCheck");QCoreApplication::setApplicationName("SSH check "+QString::number(QCoreApplication::applicationPid()));
     write(home.path()+"/name",QCoreApplication::applicationName().toUtf8());
     QApplication app(argc,argv);
     QSslSocket::setActiveBackend("openssl");
@@ -596,7 +596,7 @@ int main(int argc,char **argv) {
     Server server;
     if (!server.start()) {qInfo("SKIPPED the windows: no OpenSSH server could be started here.");return app.arguments().contains("--server")?77:0;}
     QTimer::singleShot(100000,&app,[]{check(false,"done in time");});
-    through(server,home.path(),pictures);qInfo("SSH through FluxDesk passed");
+    through(server,home.path(),pictures);qInfo("SSH through NovaDesk passed");
     windows(server,pictures);
     qInfo("Windows against OpenSSH passed");
     QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).removeRecursively();

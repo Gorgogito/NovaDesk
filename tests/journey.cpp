@@ -18,7 +18,7 @@
 #include <cstdio>
 #include <deque>
 #include <mutex>
-using namespace flux;
+using namespace nova;
 namespace {
 struct Stage {
     std::mutex mutex;
@@ -100,8 +100,8 @@ int typeThrough(QApplication &app,const QString &label) {
     };
     draw();
     QThread hostThread,viewerThread;
-    auto *host=new Link([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>();},{},
-        [&](const flux::Display &,Input e){
+    auto *host=new Link([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>();},{},
+        [&](const nova::Display &,Input e){
             if (e.action==Action::KeyDown) QMetaObject::invokeMethod(&page,[&,code=e.code]{
                 const QString c=code==Qt::Key_Space?" ":QString(QChar(code)).toLower();
                 QKeyEvent down(QEvent::KeyPress,code,Qt::NoModifier,c);
@@ -177,8 +177,8 @@ int main(int argc,char **argv) {
     if (scene=="page") desk.show(Desk::Browser);
     desk.takeDamage();
     QThread hostThread,viewerThread;
-    auto *host=new Link([](const flux::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>(stages[d.id=="side"]);},{},
-        [](const flux::Display &,Input){});
+    auto *host=new Link([](const nova::Display &d,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<StageCapture>(stages[d.id=="side"]);},{},
+        [](const nova::Display &,Input){});
     auto *viewer=new Link;
     host->moveToThread(&hostThread);viewer->moveToThread(&viewerThread);
     Config cfg;cfg.mode=Mode::Weave;cfg.fps=60;cfg.relays=RelayAccess::Disabled;cfg.automaticNetwork=true;

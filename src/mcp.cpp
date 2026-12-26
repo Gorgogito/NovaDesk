@@ -18,7 +18,7 @@
 // no handshake. Earlier revisions begin with initialize, and this server gives
 // them no session, which they allow. Nothing is pushed to agents, so GET and
 // DELETE are refused as those revisions allow.
-namespace flux {
+namespace nova {
 namespace {
 const QString newest=QStringLiteral("2026-07-28");
 // The latest revision that negotiates in initialize.
@@ -33,7 +33,7 @@ const char *const serverKey="io.modelcontextprotocol/serverInfo";
 QString makeKey() {
     QByteArray bytes(32,Qt::Uninitialized);
     QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(bytes.data()),bytes.size()/4);
-    return "fdk_"+QString::fromLatin1(bytes.toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals));
+    return "ndk_"+QString::fromLatin1(bytes.toBase64(QByteArray::Base64UrlEncoding|QByteArray::OmitTrailingEquals));
 }
 // Takes as long for a wrong key as for a right one. Every key has one length.
 bool sameKey(QByteArrayView given,QByteArrayView expected) {
@@ -323,7 +323,7 @@ void McpServer::handle(QTcpSocket *socket,const Request &incoming) {
     const bool bearer=authorization.size()>7 && authorization.left(7).toLower()=="bearer ";
     if (!bearer || !sameKey(QByteArrayView(authorization).mid(7).trimmed(),key().toLatin1())) {
         return answer(socket,request,401,json(rpcError({},-32001,QString("%1 needs its key. Copy the setup command again from %1, "
-            "Settings, AI agents.").arg(QCoreApplication::applicationName()))),{{"WWW-Authenticate","Bearer realm=\"FluxDesk\""}});
+            "Settings, AI agents.").arg(QCoreApplication::applicationName()))),{{"WWW-Authenticate","Bearer realm=\"NovaDesk\""}});
     }
     QJsonParseError error{};
     const auto document=QJsonDocument::fromJson(request.body,&error);

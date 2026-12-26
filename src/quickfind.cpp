@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <functional>
 
-namespace flux {
+namespace nova {
 namespace {
 using ui::Icon;
 using Run=std::function<void()>;

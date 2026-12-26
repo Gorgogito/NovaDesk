@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<!-- Qt's template for Qt 6.8 with the permissions of the FluxDesk viewer.
+<!-- Qt's template for Qt 6.8 with the permissions of the NovaDesk viewer.
      androiddeployqt fills in the values named INSERT. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.fluxdeskk.FluxDesk"
+    package="io.github.gorgogito.NovaDesk"
     android:installLocation="auto"
     android:versionCode="-- %%INSERT_VERSION_CODE%% --"
     android:versionName="-- %%INSERT_VERSION_NAME%% --">
@@ -26,7 +26,7 @@
         android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="FluxDesk"
+        android:label="NovaDesk"
         android:description="@string/about"
         android:allowBackup="false">
         <activity
@@ -36,17 +36,17 @@
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustResize"
             android:exported="true"
-            android:label="FluxDesk">
+            android:label="NovaDesk">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- flux:// invitations open in the app. -->
+            <!-- nova:// invitations open in the app. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="flux" />
+                <data android:scheme="nova" />
             </intent-filter>
             <meta-data
                 android:name="android.app.lib_name"

@@ -8,7 +8,7 @@
 #include <memory>
 #include <utility>
 
-namespace flux::Language {
+namespace nova::Language {
 namespace {
 QByteArray read(const QString &code) {
     QFile file(":/languages/"+code+".txt");
@@ -50,6 +50,7 @@ private:
 };
 QTranslator *active=nullptr;
 QString inUse="en";
+constexpr char followSystem[]="system";
 }
 
 const QList<Choice> &all() {
@@ -58,7 +59,7 @@ const QList<Choice> &all() {
         {"ar",QString::fromUtf8("العربية")},
         {"bn",QString::fromUtf8("বাংলা")},
         {"de","Deutsch"},
-        {"es",QString::fromUtf8("Español")},
+        {"es",QString::fromUtf8("Español (Perú)")},
         {"fr",QString::fromUtf8("Français")},
         {"hi",QString::fromUtf8("हिन्दी")},
         {"id","Bahasa Indonesia"},
@@ -92,13 +93,13 @@ QString match(const QStringList &wanted) {
 
 QString chosen() {
     const auto code=QSettings().value("language").toString();
+    if (code==followSystem) return {};
     for (const auto &choice:all()) if (choice.code==code) return code;
-    return {};
+    return standard;
 }
 
 void choose(const QString &code) {
-    if (code.isEmpty()) QSettings().remove("language");
-    else QSettings().setValue("language",code);
+    QSettings().setValue("language",code.isEmpty()?QString(followSystem):code);
 }
 
 QString current() {return inUse;}
@@ -113,14 +114,14 @@ bool use(const QString &code) {
         active=words.release();inUse=code;
     }
     // Dates and sizes follow the system unless it speaks another language.
-    const QLocale system=QLocale::system(),own(inUse);
+    const QLocale system=QLocale::system(),own(inUse=="es"?QString("es-PE"):inUse);
     QLocale::setDefault(own.language()==system.language()?system:own);
     QGuiApplication::setLayoutDirection(own.textDirection());
     return true;
 }
 
 void start() {
-    auto code=qEnvironmentVariable("FLUXDESK_LANGUAGE");
+    auto code=qEnvironmentVariable("NOVADESK_LANGUAGE");
     if (code.isEmpty()) code=chosen();
     use(code.isEmpty()?match(QLocale::system().uiLanguages()):match({code}));
 }

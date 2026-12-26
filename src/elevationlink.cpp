@@ -5,8 +5,8 @@
 // Administrator access for one attended session on a Windows host. The viewer
 // asks, the person here answers, and then Windows asks for an administrator.
 // Nobody answering means no. Either side can end it at any time, and it ends
-// with control, with the session and when FluxDesk quits. See elevation.h.
-namespace flux {
+// with control, with the session and when NovaDesk quits. See elevation.h.
+namespace nova {
 namespace W=ElevationWire;
 
 // Host: only while the viewer may use the keyboard and mouse. Access before

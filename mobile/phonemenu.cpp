@@ -19,7 +19,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-namespace flux {
+namespace nova {
 namespace {
 // "Frame rate  ·  30 fps" is a title and its value here.
 std::pair<QString,QString> halves(QString text) {

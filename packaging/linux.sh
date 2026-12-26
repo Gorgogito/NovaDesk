@@ -6,7 +6,7 @@ lite=OFF
 if [[ "${1:-}" == "--lite" ]]; then edition=lite; lite=ON; shift; fi
 if (($#)); then echo "Usage: bash packaging/linux.sh [--lite]" >&2; exit 2; fi
 build="build-linux-$edition"
-cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DFLUX_LITE="$lite" -DBUILD_TESTING=ON
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DNOVA_LITE="$lite" -DBUILD_TESTING=ON
 cmake --build "$build" --parallel "${JOBS:-4}"
 if [[ ${GITHUB_ACTIONS:-} == true ]]; then
     ctest --test-dir "$build" --output-on-failure --no-tests=error --timeout 600 --output-junit ci-tests.xml
@@ -16,7 +16,7 @@ fi
 version=$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$build/CMakeCache.txt")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 # A branded build (packaging/brand.py) names the program and the archive.
-program=FluxDesk
+program=NovaDesk
 if [[ -f "$build/brand/program" ]]; then program=$(<"$build/brand/program"); fi
 [[ "$program" =~ ^[A-Za-z][A-Za-z0-9-]*$ ]]
 dir="$program-$version-$edition-linux-$(uname -m)"

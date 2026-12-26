@@ -13,7 +13,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const char *what) {if (!ok) throw std::runtime_error(what);}
 double worked() {timespec t{};clock_gettime(CLOCK_PROCESS_CPUTIME_ID,&t);return double(t.tv_sec)*1000+double(t.tv_nsec)/1e6;}

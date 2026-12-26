@@ -3,7 +3,7 @@
 #include <QSaveFile>
 #include <memory>
 
-namespace flux {
+namespace nova {
 // Interleaved Motion JPEG and 48 kHz stereo PCM, with an AVI seek index.
 class MovieWriter {
 public:

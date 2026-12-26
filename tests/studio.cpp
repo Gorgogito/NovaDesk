@@ -1,7 +1,7 @@
 // Studio as H.265 4:4:4, which a host without H.264 4:4:4 sends to a viewer
-// that can show it. Quick Sync and NVENC make it in FluxDesk. Here libx265
+// that can show it. Quick Sync and NVENC make it in NovaDesk. Here libx265
 // stands in for them behind a switch for tests, because it is GPL and never
-// part of FluxDesk. Exits with 77, which CTest reports as skipped, where this
+// part of NovaDesk. Exits with 77, which CTest reports as skipped, where this
 // FFmpeg has no libx265.
 #include "link.h"
 #include "media.h"
@@ -22,7 +22,7 @@ extern "C" {
 #include <libavutil/pixdesc.h>
 #include <libswscale/swscale.h>
 }
-using namespace flux;
+using namespace nova;
 using Testing = Encoder::Testing;
 namespace {
 void verify(bool ok,const char *message) {if (!ok) throw std::runtime_error(message);}

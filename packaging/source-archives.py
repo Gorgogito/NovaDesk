@@ -4,7 +4,7 @@ import re
 from archive import write_archive
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = re.search(r"project\(FluxDesk VERSION ([\d.]+)", (ROOT/"CMakeLists.txt").read_text())[1]
+VERSION = re.search(r"project\(NovaDesk VERSION ([\d.]+)", (ROOT/"CMakeLists.txt").read_text())[1]
 RELEASE = ROOT / "dist" / VERSION
 
 
@@ -30,7 +30,7 @@ def contents():
         *selected("src", "*.cpp *.mm *.h *.h.in *.qrc assets/*.png assets/*.qss assets/fonts/*.ttf languages/*.txt languages/*.qrc"),
         *selected("docs", "*.svg *.gif buttons/*.svg icons/*.svg readme/*.md"),
         *selected("lib/weave", "CMakeLists.txt *.cpp *.h"),
-        *selected("mobile", "*.cpp *.h *.cmake *.plist *.qrc *.qss android/*.xml android/res/*/*.xml android/src/io/github/fluxdeskk/FluxDesk/*.java"),
+        *selected("mobile", "*.cpp *.h *.cmake *.plist *.qrc *.qss android/*.xml android/res/*/*.xml android/src/io/github/gorgogito/NovaDesk/*.java"),
         *selected("net", "Cargo.toml Cargo.lock src/*.rs src/ssh/*.rs"),
         *selected("packaging", "*.cmake *.cpp *.h *.icns *.ico *.rc *.plist *.entitlements *.json *.py *.ps1 *.sh android/* stats-relay/*.mjs stats-relay/*.jsonc licenses/*.txt crosscheck/*.h microphone/*.c microphone/*.plist.in "
                   "linux/*.desktop linux/*.xml.in "
@@ -48,5 +48,5 @@ def contents():
 if __name__ == "__main__":
     RELEASE.mkdir(parents=True, exist_ok=True)
     team, source = contents()
-    archive("FluxDesk-team-server.zip", team)
-    archive("FluxDesk-source.zip", source)
+    archive("NovaDesk-team-server.zip", team)
+    archive("NovaDesk-source.zip", source)

@@ -1,4 +1,4 @@
-"""One FluxDesk workspace. Mount application() behind a TLS reverse proxy.
+"""One NovaDesk workspace. Mount application() behind a TLS reverse proxy.
 One process owns transient invitations. A restart invalidates every lease.
 """
 import argparse
@@ -102,9 +102,9 @@ def policy(obj):
 def check_invite(link, lan):
     """Validate the invitation and report whether it only works locally."""
     require(isinstance(link, str), "Invalid invitation.", 400)
-    if not lan and re.fullmatch(r"flux://internet/[a-zA-Z0-9_-]{66}", link):
+    if not lan and re.fullmatch(r"nova://internet/[a-zA-Z0-9_-]{66}", link):
         return False
-    if not lan and re.fullmatch(r"flux://auto/[a-zA-Z0-9_-]{74}(?:[a-zA-Z0-9_-]{8}){0,3}", link):
+    if not lan and re.fullmatch(r"nova://auto/[a-zA-Z0-9_-]{74}(?:[a-zA-Z0-9_-]{8}){0,3}", link):
         data = base64.urlsafe_b64decode(link[12:]+"==")
         require(base64.urlsafe_b64encode(data).decode().rstrip("=") == link[12:]
                 and (data[48] in (*range(4), *range(128,136), 255)), "Invalid relay.", 400)
@@ -113,7 +113,7 @@ def check_invite(link, lan):
             require(any(ip in ipaddress.ip_network(net) for net in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"))
                     and int.from_bytes(data[offset+4:offset+6],"big")>=1024, "Invalid LAN route.",400)
         return data[48] == 255
-    local = re.fullmatch(r"flux://([0-9.]{7,15}):([0-9]{1,5})/[a-zA-Z0-9_-]{43}", link)
+    local = re.fullmatch(r"nova://([0-9.]{7,15}):([0-9]{1,5})/[a-zA-Z0-9_-]{43}", link)
     require(local and 0 < int(local[2]) <= 65535, "Use a valid LAN invitation.", 400)
     try:
         ip = ipaddress.IPv4Address(local[1])
@@ -128,32 +128,32 @@ class Workspace:
     def __init__(self, path, clock=time.time, config=None, *, seal_audit=False):
         config = os.environ if config is None else config
         self.identity = Identity(self, config)
-        self.seats = int(config.get("FLUX_SEATS", 1000))
-        self.limit = int(config.get("FLUX_CONCURRENCY", 1000))
-        self.endpoints = int(config.get("FLUX_DEVICES",1000))
+        self.seats = int(config.get("NOVA_SEATS", 1000))
+        self.limit = int(config.get("NOVA_CONCURRENCY", 1000))
+        self.endpoints = int(config.get("NOVA_DEVICES",1000))
         require(1 <= self.endpoints <= 2000, "Check device quota.")
-        self.automatic = config.get("FLUX_AUTO_ASSIGN","0") == "1"
+        self.automatic = config.get("NOVA_AUTO_ASSIGN","0") == "1"
         require(1 <= self.seats <= 1000 and 1 <= self.limit <= 3000, "Check workspace limits.")
-        self.networks = [ipaddress.ip_network(x.strip()) for x in config.get("FLUX_NETWORKS","").split(",") if x.strip()]
-        self.step_up = config.get("FLUX_CLAIM_MFA", "0") == "1"
+        self.networks = [ipaddress.ip_network(x.strip()) for x in config.get("NOVA_NETWORKS","").split(",") if x.strip()]
+        self.step_up = config.get("NOVA_CLAIM_MFA", "0") == "1"
         self.device_certs = {}
         self.login_certs = {}
-        if "FLUX_DEVICE_CERTS" in config:
-            pins = json.loads(config["FLUX_DEVICE_CERTS"])
+        if "NOVA_DEVICE_CERTS" in config:
+            pins = json.loads(config["NOVA_DEVICE_CERTS"])
             require(isinstance(pins,dict) and 0<len(pins)<=1000,"Invalid certificate policy.")
             for uid, values in pins.items():
                 require(re.fullmatch(r"[1-9][0-9]{0,9}",uid) and isinstance(values,list) and 0<len(values)<=20
                         and all(isinstance(v,str) and re.fullmatch(r"[0-9a-fA-F]{64}",v) for v in values),
                         "Use member IDs and lists of SHA-256 device certificate fingerprints.")
                 self.device_certs[int(uid)] = {v.lower() for v in values}
-        self.wake_targets = operations.wake_config(config.get("FLUX_WAKE_TARGETS","{}"))
+        self.wake_targets = operations.wake_config(config.get("NOVA_WAKE_TARGETS","{}"))
         self.woken = {}
-        self.support_groups = {v.strip() for v in config.get("FLUX_SUPPORT_GROUPS","").split(",") if v.strip()}
-        self.case_limit = int(config.get("FLUX_OPEN_CASES","5"))
+        self.support_groups = {v.strip() for v in config.get("NOVA_SUPPORT_GROUPS","").split(",") if v.strip()}
+        self.case_limit = int(config.get("NOVA_OPEN_CASES","5"))
         require(1<=self.case_limit<=50, "Check the support ticket limit.")
-        self.browser_guests = config.get("FLUX_BROWSER_GUESTS","0") == "1" and not self.device_certs
-        self.preapproval = self.step_up and config.get("FLUX_PREAPPROVAL","0") == "1"
-        self.routes = json.loads(config.get("FLUX_GROUP_ROUTES","[]"))
+        self.browser_guests = config.get("NOVA_BROWSER_GUESTS","0") == "1" and not self.device_certs
+        self.preapproval = self.step_up and config.get("NOVA_PREAPPROVAL","0") == "1"
+        self.routes = json.loads(config.get("NOVA_GROUP_ROUTES","[]"))
         self.access = Access(config, LABEL)
         require(isinstance(self.routes,list) and all(isinstance(pair,list) and len(pair)==2 and
                 all(isinstance(g,str) and LABEL.fullmatch(g) for g in pair) for pair in self.routes),
@@ -886,7 +886,7 @@ def main():
         worker = Background(ws)
         worker.start()
         with make_server("127.0.0.1", args.port, ws.application, LocalServer, QuietHandler) as server:
-            print(f"FluxDesk Teams at 127.0.0.1:{server.server_port}", flush=True)
+            print(f"NovaDesk Teams at 127.0.0.1:{server.server_port}", flush=True)
             try:
                 server.serve_forever()
             finally:

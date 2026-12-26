@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fluxdeskk.github.io/">
+  <a href="https://github.com/Gorgogito/NovaDesk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="../../branding/fluxdesk-logo-on-dark.svg">
-      <img src="../../branding/fluxdesk-logo-on-light.svg" width="336" alt="FluxDesk">
+      <source media="(prefers-color-scheme: dark)" srcset="../../branding/novadesk-logo-on-dark.svg">
+      <img src="../../branding/novadesk-logo-on-light.svg" width="336" alt="NovaDesk">
     </picture>
   </a>
 </p>
@@ -12,23 +12,19 @@
 <p align="center">12 haneli bir kodla başka bir bilgisayarı görün ve denetleyin. Uçtan uca şifreli, hesap gerekmez.</p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/windows.svg" height="44" alt="İndir: Windows"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/macos.svg" height="44" alt="İndir: macOS"></a>
-  <a href="https://fluxdeskk.github.io/download/"><img src="../../docs/buttons/linux.svg" height="44" alt="İndir: Linux"></a>
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/buttons/website.svg" height="44" alt="Web sitesi: fluxdeskk.github.io"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/windows.svg" height="44" alt="İndir: Windows"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/macos.svg" height="44" alt="İndir: macOS"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk/releases"><img src="../../docs/buttons/linux.svg" height="44" alt="İndir: Linux"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/buttons/website.svg" height="44" alt="Web sitesi: github.com/Gorgogito/NovaDesk"></a>
 </p>
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><strong>Web sitesi</strong></a> ·
-  <a href="https://fluxdeskk.github.io/features/">Özellikler</a> ·
-  <a href="https://fluxdeskk.github.io/security/">Güvenlik</a> ·
-  <a href="https://fluxdeskk.github.io/performance/">Hız</a> ·
-  <a href="https://fluxdeskk.github.io/compare/">Karşılaştırma</a> ·
-  <a href="https://fluxdeskk.github.io/docs/">Belgeler</a>
-</p>
-
-<p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/demo.gif" width="1200" alt="FluxDesk kullanımda: 12 haneli kodla bağlanma, bağlantıya izin verme, diğer bilgisayarda çalışma, sanal ekran ekleme, ardından SSH, dosya aktarımı ve yapay zeka aracıları"></a>
+  <a href="https://github.com/Gorgogito/NovaDesk"><strong>Web sitesi</strong></a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Özellikler</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Güvenlik</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">Hız</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk">Karşılaştırma</a> ·
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Belgeler</a>
 </p>
 
 <div align="center">
@@ -63,7 +59,7 @@
 
 ## İki bilgisayarı bağlayın
 
-1. Her ikisinde de FluxDesk'i açın.
+1. Her ikisinde de NovaDesk'i açın.
 2. Ulaşmak istediğiniz bilgisayarda **Kodu göster**'i seçin.
 3. Kodu diğer bilgisayara yazın ve **Bağlan**'ı seçin.
 4. İkisinin de aynı rakamları gösterdiğini denetleyin, ardından **İzin ver**'i seçin.
@@ -78,7 +74,7 @@ Kod olmadan geri dönmek için bilgisayarı [her zaman bağlanabilen](../../guid
 
 <img src="../../docs/icons/screen.svg" width="40" height="40" alt="">
 
-**[Ekran ve denetim](https://fluxdeskk.github.io/docs/multiple-monitors/)**<br>
+**[Ekran ve denetim](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#work-with-several-computers)**<br>
 Keskin metin, düşük gecikme, birden çok monitör, [sanal ekranlar](../../guides/desktop.md#add-a-virtual-screen). Kimin yalnızca izleyebileceğine siz karar verirsiniz.
 
 </td>
@@ -86,7 +82,7 @@ Keskin metin, düşük gecikme, birden çok monitör, [sanal ekranlar](../../gui
 
 <img src="../../docs/icons/files.svg" width="40" height="40" alt="">
 
-**[Dosyalar, pano, ses](https://fluxdeskk.github.io/docs/file-transfer/)**<br>
+**[Dosyalar, pano, ses](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#send-or-receive-files)**<br>
 Dosyaları sürükleyip aktarın, burada kopyalayıp orada yapıştırın, diğer bilgisayarı duyun, konuşun ve sohbet edin.
 
 </td>
@@ -96,7 +92,7 @@ Dosyaları sürükleyip aktarın, burada kopyalayıp orada yapıştırın, diğe
 
 <img src="../../docs/icons/anytime.svg" width="40" height="40" alt="">
 
-**[Her zaman erişim](https://fluxdeskk.github.io/docs/unattended-access/)**<br>
+**[Her zaman erişim](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)**<br>
 Kendi bilgisayarlarınıza yeniden başlatmadan sonra, Windows'ta [kimse oturum açmadan önce](../../guides/desktop.md#access-before-sign-in) bile ulaşın.
 
 </td>
@@ -104,7 +100,7 @@ Kendi bilgisayarlarınıza yeniden başlatmadan sonra, Windows'ta [kimse oturum 
 
 <img src="../../docs/icons/ssh.svg" width="40" height="40" alt="">
 
-**[SSH](https://fluxdeskk.github.io/docs/ssh/)**<br>
+**[SSH](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#ssh-terminals-files-and-tunnels)**<br>
 [Terminaller, dosyalar ve tüneller](../../guides/desktop.md#ssh-terminals-files-and-tunnels); açık bağlantı noktası olmadan kayıtlı bilgisayarlara da.
 
 </td>
@@ -114,7 +110,7 @@ Kendi bilgisayarlarınıza yeniden başlatmadan sonra, Windows'ta [kimse oturum 
 
 <img src="../../docs/icons/devices.svg" width="40" height="40" alt="">
 
-**[Yazıcılar, USB, oyunlar](https://fluxdeskk.github.io/docs/remote-printing-usb/)**<br>
+**[Yazıcılar, USB, oyunlar](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#print-on-the-viewers-printers)**<br>
 Evde yazdırın, USB aygıtlarını paylaşın, Windows ana bilgisayarla oyun kumandalarını, kalemleri ve HDR'yi kullanın.
 
 </td>
@@ -122,8 +118,8 @@ Evde yazdırın, USB aygıtlarını paylaşın, Windows ana bilgisayarla oyun ku
 
 <img src="../../docs/icons/agents.svg" width="40" height="40" alt="">
 
-**[Yapay zeka aracıları](https://fluxdeskk.github.io/docs/ai-agents/)**<br>
-Claude Code, Codex veya Cursor'un MCP üzerinden [FluxDesk'i kullanmasına](../../guides/desktop.md#let-ai-agents-operate-fluxdesk) izin verin. Siz açana kadar kapalıdır.
+**[Yapay zeka aracıları](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#let-ai-agents-operate-novadesk)**<br>
+Claude Code, Codex veya Cursor'un MCP üzerinden [NovaDesk'i kullanmasına](../../guides/desktop.md#let-ai-agents-operate-novadesk) izin verin. Siz açana kadar kapalıdır.
 
 </td>
 </tr>
@@ -132,7 +128,7 @@ Claude Code, Codex veya Cursor'un MCP üzerinden [FluxDesk'i kullanmasına](../.
 
 <img src="../../docs/icons/teams.svg" width="40" height="40" alt="">
 
-**[Teams](https://fluxdeskk.github.io/teams/)**<br>
+**[Teams](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)**<br>
 Üyeleri, ilkeleri ve denetim kaydı olan kendi [çalışma alanı sunucunuzu](../../guides/teams.md) çalıştırın.
 
 </td>
@@ -155,14 +151,14 @@ Uygulama 22 dil konuşur ve sisteminizin dilini izler.
 
 ## Kılavuzlar (İngilizce)
 
-- Kurulum [Windows](https://fluxdeskk.github.io/docs/install-windows/) · [macOS](https://fluxdeskk.github.io/docs/install-mac/) · [Linux](https://fluxdeskk.github.io/docs/install-linux/)
-- [Adım adım ilk bağlantınız](https://fluxdeskk.github.io/docs/getting-started/)
-- [Başında kimse yokken bilgisayarınıza erişme](https://fluxdeskk.github.io/docs/unattended-access/)
-- [Port yönlendirme olmadan bağlanma](https://fluxdeskk.github.io/docs/no-port-forwarding/)
-- [Yavaş bağlantıda çalışma](https://fluxdeskk.github.io/docs/slow-connection/)
-- [TeamViewer, AnyDesk, Parsec ve RustDesk ile karşılaştırma](https://fluxdeskk.github.io/compare/)
-- [Kendi sunucunuzu çalıştırma](https://fluxdeskk.github.io/docs/self-hosted-server/)
-- [Sorun giderme](https://fluxdeskk.github.io/docs/troubleshooting/)
+- Kurulum [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
+- [Adım adım ilk bağlantınız](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [Başında kimse yokken bilgisayarınıza erişme](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
+- [Port yönlendirme olmadan bağlanma](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [Yavaş bağlantıda çalışma](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
+- [TeamViewer, AnyDesk, Parsec ve RustDesk ile karşılaştırma](https://github.com/Gorgogito/NovaDesk)
+- [Kendi sunucunuzu çalıştırma](https://github.com/Gorgogito/NovaDesk/blob/main/guides/teams.md)
+- [Sorun giderme](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Masaüstü kılavuzu](../../guides/desktop.md) · [Teams kılavuzu](../../guides/teams.md)
 
 ## 1.0.1 sürümünün durumu
@@ -171,9 +167,9 @@ En çok Windows test edildi. Mac veya Linux bilgisayar paylaşımı ile Android 
 
 ## Lisans
 
-[Ek koşullarla](../../NOTICE) birlikte [GNU AGPL 3.0](../../LICENSE). Özgürce kullanın, işte de. Değiştirilmiş bir sürümü dağıtırsanız veya hizmet olarak sunarsanız kaynağını yayımlayın ve FluxDesk'i belirtin. [Ad ve logo](../../TRADEMARKS.md) saklıdır. [Katkılar](../../CONTRIBUTING.md) memnuniyetle karşılanır, çeviriler de.
+[Ek koşullarla](../../NOTICE) birlikte [GNU AGPL 3.0](../../LICENSE). Özgürce kullanın, işte de. Değiştirilmiş bir sürümü dağıtırsanız veya hizmet olarak sunarsanız kaynağını yayımlayın ve NovaDesk'i belirtin. [Ad ve logo](../../TRADEMARKS.md) saklıdır. [Katkılar](../../CONTRIBUTING.md) memnuniyetle karşılanır, çeviriler de.
 
 <p align="center">
-  <a href="https://fluxdeskk.github.io/"><img src="../../docs/mark.svg" width="40" alt="FluxDesk"></a><br>
-  <sub><a href="https://fluxdeskk.github.io/">fluxdeskk.github.io</a> · Made by TLK Industries</sub>
+  <a href="https://github.com/Gorgogito/NovaDesk"><img src="../../docs/mark.svg" width="40" alt="NovaDesk"></a><br>
+  <sub><a href="https://github.com/Gorgogito/NovaDesk">github.com/Gorgogito/NovaDesk</a> · Based on <a href="https://github.com/Fluxdeskk/FluxDesk">FluxDesk</a> by TLK Industries</sub>
 </p>

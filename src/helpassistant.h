@@ -5,7 +5,7 @@ class QBoxLayout;
 class QLineEdit;
 class QStackedWidget;
 
-namespace flux {
+namespace nova {
 class Team;
 // "Ask the workspace assistant" in Help. It appears only while signed in to a workspace whose
 // assistant has a language model, and sends the question only when the person clicks.

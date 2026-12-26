@@ -2,11 +2,11 @@
 # https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/tag/26.12.3
 # and the gamepad bus from the setup program at
 # https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0
-if(FLUX_ARCH STREQUAL "aarch64")
+if(NOVA_ARCH STREQUAL "aarch64")
   set(vdd_arch ARM64)
   set(vdd_sha 7cab01391c58219fd37d04d01114a1f9b55241c321b3b0b074ffbaa3868c2274)
   set(pad_sha 201ac9bee3504a56995cca40db33fa5cfce84f029c3cbd4cbf5fcb578e06ff96)
-elseif(FLUX_ARCH STREQUAL "x86_64")
+elseif(NOVA_ARCH STREQUAL "x86_64")
   set(vdd_arch x64)
   set(vdd_sha 9238068c6288e05445381e7bfb111d71e1a554d44f5f9293d5156d181c83c066)
   set(pad_sha 68bc85a21ceadfaae69e500a367fdc2c1a98259f806bc094bc72808c856c3da9)
@@ -34,40 +34,40 @@ file(CONFIGURE OUTPUT "${vdd_dir}/driver.rc" CONTENT [=[
 113 RCDATA "@pad_dir@/ViGEmBus.sys"
 ]=] @ONLY)
 # packaging/screeninput.cpp is the administrator input helper for one session.
-add_executable(FluxScreen WIN32 packaging/screen.cpp packaging/screentask.h packaging/screeninput.cpp packaging/screeninput.h
+add_executable(NovaScreen WIN32 packaging/screen.cpp packaging/screentask.h packaging/screeninput.cpp packaging/screeninput.h
                "${vdd_dir}/driver.rc")
-set_target_properties(FluxScreen PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-target_link_libraries(FluxScreen PRIVATE swdevice setupapi advapi32 ole32 oleaut32 crypt32 shell32 taskschd user32)
+set_target_properties(NovaScreen PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+target_link_libraries(NovaScreen PRIVATE swdevice setupapi advapi32 ole32 oleaut32 crypt32 shell32 taskschd user32)
 # It runs elevated, also from a portable folder its user can write to, and swdevice.dll and
 # crypt32.dll are not KnownDLLs. The loader takes static imports from System32 only, so a copy
 # planted beside it never loads. wWinMain does the same for everything loaded later.
 if(MSVC)
-  target_link_options(FluxScreen PRIVATE /DEPENDENTLOADFLAG:0x800)
+  target_link_options(NovaScreen PRIVATE /DEPENDENTLOADFLAG:0x800)
 endif()
-flux_describe(FluxScreen "FluxDesk virtual screens and administrator input")
-flux_sign(FluxScreen)
+nova_describe(NovaScreen "NovaDesk virtual screens and administrator input")
+nova_sign(NovaScreen)
 # Access before sign-in and the cover for privacy mode. See packaging/service.cpp.
 set_property(SOURCE packaging/service.rc PROPERTY COMPILE_DEFINITIONS
-  "FLUX_MAJOR=${PROJECT_VERSION_MAJOR};FLUX_MINOR=${PROJECT_VERSION_MINOR};FLUX_PATCH=${PROJECT_VERSION_PATCH}")
-set_source_files_properties(packaging/service.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/FluxDesk.ico")
-add_executable(FluxService WIN32 packaging/service.cpp packaging/servicelink.h packaging/curtain.h packaging/service.rc)
-set_target_properties(FluxService PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-target_link_libraries(FluxService PRIVATE advapi32 crypt32 gdi32 ole32 oleaut32 shell32 user32 userenv wtsapi32)
+  "NOVA_MAJOR=${PROJECT_VERSION_MAJOR};NOVA_MINOR=${PROJECT_VERSION_MINOR};NOVA_PATCH=${PROJECT_VERSION_PATCH}")
+set_source_files_properties(packaging/service.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NovaDesk.ico")
+add_executable(NovaService WIN32 packaging/service.cpp packaging/servicelink.h packaging/curtain.h packaging/service.rc)
+set_target_properties(NovaService PROPERTIES AUTOMOC OFF MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+target_link_libraries(NovaService PRIVATE advapi32 crypt32 gdi32 ole32 oleaut32 shell32 user32 userenv wtsapi32)
 # It is installed by an administrator from a folder that anyone may write to,
-# so it takes its libraries from the system folder only, like FluxScreen.
+# so it takes its libraries from the system folder only, like NovaScreen.
 if(MSVC)
-  target_link_options(FluxService PRIVATE /DEPENDENTLOADFLAG:0x800)
+  target_link_options(NovaService PRIVATE /DEPENDENTLOADFLAG:0x800)
 endif()
-flux_manifest(FluxService)
-flux_sign(FluxService)
-if(FLUX_SAFE_MODE)
-  target_compile_definitions(FluxService PRIVATE FLUX_SAFE_MODE)
+nova_manifest(NovaService)
+nova_sign(NovaService)
+if(NOVA_SAFE_MODE)
+  target_compile_definitions(NovaService PRIVATE NOVA_SAFE_MODE)
 endif()
-if(flux_branded)
+if(nova_branded)
   # The service starts the renamed program (packaging/brand.py).
-  target_compile_definitions(FluxService PRIVATE "FLUX_PROGRAM=L\"${FLUX_BRAND_FILE_NAME}.exe\"")
+  target_compile_definitions(NovaService PRIVATE "NOVA_PROGRAM=L\"${NOVA_BRAND_FILE_NAME}.exe\"")
 endif()
 add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/screenhash.h"
-  COMMAND "${CMAKE_COMMAND}" "-DHELPER=$<TARGET_FILE:FluxScreen>" "-DSERVICE=$<TARGET_FILE:FluxService>"
+  COMMAND "${CMAKE_COMMAND}" "-DHELPER=$<TARGET_FILE:NovaScreen>" "-DSERVICE=$<TARGET_FILE:NovaService>"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/packaging/screenhash.cmake"
-  DEPENDS FluxScreen FluxService packaging/screenhash.cmake VERBATIM)
+  DEPENDS NovaScreen NovaService packaging/screenhash.cmake VERBATIM)

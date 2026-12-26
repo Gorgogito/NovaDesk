@@ -4,7 +4,7 @@
 #include <dxgi1_6.h>
 #include <vector>
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr char shaders[]=R"(
 cbuffer Values : register(b0) { float white; float3 unused; }

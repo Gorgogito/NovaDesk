@@ -1,10 +1,10 @@
 // USB devices lent by the viewer and attached on the host. Covers the USB/IP
-// codec with hostile input, the class rules, the offer message, FluxDesk's
+// codec with hostile input, the class rules, the offer message, NovaDesk's
 // own USB/IP server against a fake port, the tunnel between both halves with
 // a fake device and a fake USB/IP client, the descriptor checks on the host,
 // every way a device can leave, the session tools window, and the real tool
 // channel over TLS and QUIC with its size limits. No real device is touched.
-// FLUXDESK_USB_REAL=1 only lists the devices of this computer, read-only, and
+// NOVADESK_USB_REAL=1 only lists the devices of this computer, read-only, and
 // CTest never sets it.
 #include "usbshare.h"
 #include "collaboration.h"
@@ -34,7 +34,7 @@
 #include <thread>
 #include <tuple>
 
-using namespace flux;
+using namespace nova;
 namespace {
 void check(bool ok,const QString &what) {if (!ok) throw std::runtime_error(what.toStdString());}
 bool until(const std::function<bool()> &done,int ms=8000) {
@@ -579,7 +579,7 @@ void offers() {
     qInfo("Offers and malformed session messages passed");
 }
 
-// FluxDesk's own USB/IP server against a fake port.
+// NovaDesk's own USB/IP server against a fake port.
 void server() {
     // macOS and Windows: a driver holds the device and cannot be detached.
     {
@@ -1122,7 +1122,7 @@ void cleanup() {
     qInfo("Removal on either side, detach, unplug, session end, link loss and overload passed");
 }
 
-// The system's USB/IP service, played by FluxDesk's own server on a fake
+// The system's USB/IP service, played by NovaDesk's own server on a fake
 // port. It runs on a thread of its own, as another process would.
 class FakeService final : public QObject {
 public:
@@ -1269,7 +1269,7 @@ struct Plain final : Capture {
     void release() override {}
 };
 void links(bool quic,bool oldViewer) {
-    Link host([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Plain>();},{},[](const flux::Display &,Input){});
+    Link host([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Plain>();},{},[](const nova::Display &,Input){});
     Link viewer;
     // An earlier version states no USB devices.
     if (oldViewer) viewer.limitAbilities(0);
@@ -1331,7 +1331,7 @@ void links(bool quic,bool oldViewer) {
     qInfo("USB devices over the session tool channel passed%s",quic?" over QUIC":" over TLS");
 }
 
-// Only with FLUXDESK_USB_REAL=1: what this computer could lend, without opening anything for use.
+// Only with NOVADESK_USB_REAL=1: what this computer could lend, without opening anything for use.
 int real() {
     auto source=usbSource();
     if (!source) {qInfo("This build has no libusb.");return 0;}
@@ -1344,8 +1344,8 @@ int real() {
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
     try {
-        if (qEnvironmentVariable("FLUXDESK_USB_REAL")=="1") return real();
-        qputenv("FLUXDESK_USB_INPUT","0");
+        if (qEnvironmentVariable("NOVADESK_USB_REAL")=="1") return real();
+        qputenv("NOVADESK_USB_INPUT","0");
         codec();policy();offers();server();tunnel();firewall();retries();owners();flood();cleanup();usbipd();window();
         links(false,false);links(false,true);links(true,false);links(true,true);
     } catch (const std::exception &e) {

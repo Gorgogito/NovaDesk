@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace flux {
+namespace nova {
 namespace {
 QStringList words(const QString &text) {
     static const QRegularExpression split("[^a-z0-9]+");

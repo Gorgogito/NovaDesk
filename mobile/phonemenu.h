@@ -10,7 +10,7 @@ class QMenu;
 class QPropertyAnimation;
 class QStackedWidget;
 
-namespace flux {
+namespace nova {
 // The menu of a session on a phone, with the interface of src/sessionmenu.h.
 // A button floats over the picture and opens a panel: at the bottom when the
 // phone is upright, and at the side when it is not. A submenu takes the place

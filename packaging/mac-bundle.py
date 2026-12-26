@@ -17,7 +17,7 @@ def bundle(app, arch):
     plist = contents / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
     # A branded bundle (packaging/brand.py) names its own program.
-    main = contents / "MacOS" / info.get("CFBundleExecutable", "FluxDesk")
+    main = contents / "MacOS" / info.get("CFBundleExecutable", "NovaDesk")
     minimum = info["LSMinimumSystemVersion"]
     pending = [main, *contents.rglob("*.dylib")]
     for framework in frameworks.glob("*.framework"):

@@ -43,7 +43,7 @@ def run(workspace):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as root:
         ws = Workspace(pathlib.Path(root) / "temp.db", lambda: 100000,
-                       config={"FLUX_BROWSER_GUESTS": "1"})
+                       config={"NOVA_BROWSER_GUESTS": "1"})
         try:
             run(ws)
         finally:

@@ -10,7 +10,7 @@
 #include <atomic>
 #include <cmath>
 
-namespace flux {
+namespace nova {
 namespace {
 std::atomic<bool> leaving{false};
 std::atomic<int> questions{0};

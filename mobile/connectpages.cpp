@@ -13,7 +13,7 @@
 #include <QVBoxLayout>
 #include <QVariantAnimation>
 
-namespace flux {
+namespace nova {
 namespace {
 // A step with its number, as the three of them follow each other.
 class Step final : public QWidget {
@@ -72,7 +72,7 @@ JoinPage::JoinPage(QWidget *parent) : QWidget(parent) {
         const auto copied=QGuiApplication::clipboard()->text().trimmed();
         if (copied.isEmpty()) return explain(tr("Nothing to paste"),tr("Copy the invitation first, for example from a message."));
         field->setPlainText(copied);
-        if (copied.startsWith("flux://")) emit join(copied);
+        if (copied.startsWith("nova://")) emit join(copied);
     });
     connect(go,&QPushButton::clicked,this,[this]{emit join(field->toPlainText());});
     settle();

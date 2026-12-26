@@ -1,5 +1,5 @@
 #include "soundcodec.h"
-#ifndef FLUX_LITE
+#ifndef NOVA_LITE
 #include "log.h"
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -11,8 +11,8 @@ extern "C" {
 #include <cstring>
 #endif
 
-namespace flux {
-#ifndef FLUX_LITE
+namespace nova {
+#ifndef NOVA_LITE
 namespace {
 constexpr int rate=48000,frames=480,frameBytes=frames*4;
 // FFmpeg's text for an error code, such as "Invalid argument".

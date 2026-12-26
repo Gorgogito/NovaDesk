@@ -14,7 +14,7 @@
 #include <X11/extensions/Xrandr.h>
 #endif
 
-namespace flux {
+namespace nova {
 namespace {
 constexpr int header=int(profileMark.size())+9;
 template<class T> T at(const QByteArray &b,qsizetype offset) {return qFromBigEndian<T>(b.constData()+offset);}

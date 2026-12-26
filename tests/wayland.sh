@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only against a new, private compositor with one generated display.
 set -euo pipefail
-check=$(realpath "${1:?Usage: bash tests/wayland.sh build-linux-full/FluxCheck}")
+check=$(realpath "${1:?Usage: bash tests/wayland.sh build-linux-full/NovaCheck}")
 [[ -x "$check" && $EUID != 0 ]]
 base=$(mktemp -d)
 cleanup() {

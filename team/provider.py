@@ -1,7 +1,7 @@
-"""Host several FluxDesk workspaces in one process, each with its own database.
+"""Host several NovaDesk workspaces in one process, each with its own database.
 
-The Host header selects a tenant: <slug>.<FLUX_PROVIDER_DOMAIN> or an entry in
-FLUX_PROVIDER_HOSTS. Desktop clients need an origin without a path, so every
+The Host header selects a tenant: <slug>.<NOVA_PROVIDER_DOMAIN> or an entry in
+NOVA_PROVIDER_HOSTS. Desktop clients need an origin without a path, so every
 tenant gets its own hostname. Provider operators sign in at the bare domain,
 where the operator console lists every tenant. Operator keys never open a
 tenant: an optional inspection shows one tenant's support queue and devices,
@@ -40,9 +40,9 @@ SLUG = re.compile(r"[a-z0-9-]{3,32}")
 HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
 RESERVED = {"provider"}  # provider.sqlite holds the operators and tenant list.
 # Sign-in and directory settings name the operator's own accounts, so a tenant only gets those that
-# FLUX_PROVIDER_TENANT_SETTINGS lists for it. Hosted vaults never change directory passwords.
-SIGN_IN = ("FLUX_OIDC_", "FLUX_SCIM_", "FLUX_SAML_", "FLUX_LDAP_")
-WITHHELD = ("FLUX_PROVIDER_", "FLUX_VAULT_LDAP", *SIGN_IN)
+# NOVA_PROVIDER_TENANT_SETTINGS lists for it. Hosted vaults never change directory passwords.
+SIGN_IN = ("NOVA_OIDC_", "NOVA_SCIM_", "NOVA_SAML_", "NOVA_LDAP_")
+WITHHELD = ("NOVA_PROVIDER_", "NOVA_VAULT_LDAP", *SIGN_IN)
 CONSOLE = {"/": ("operator.html", "text/html"), "/operator.js": ("operator.js", "text/javascript"),
            "/operator.css": ("operator.css", "text/css"), "/appearance.css": ("appearance.css", "text/css"),
            "/geist.woff2": ("geist.woff2", "font/woff2"),
@@ -77,25 +77,25 @@ class Provider:
         config = os.environ if config is None else config
         self.root, self.clock = Path(root), clock
         require(self.root.is_dir(), "Create the provider directory first.")
-        self.domain = host_name(config["FLUX_PROVIDER_DOMAIN"]) if config.get("FLUX_PROVIDER_DOMAIN") else ""
-        hosts = json.loads(config.get("FLUX_PROVIDER_HOSTS", "{}"))
-        require(isinstance(hosts, dict) and len(hosts) <= 1000, "Invalid FLUX_PROVIDER_HOSTS.")
+        self.domain = host_name(config["NOVA_PROVIDER_DOMAIN"]) if config.get("NOVA_PROVIDER_DOMAIN") else ""
+        hosts = json.loads(config.get("NOVA_PROVIDER_HOSTS", "{}"))
+        require(isinstance(hosts, dict) and len(hosts) <= 1000, "Invalid NOVA_PROVIDER_HOSTS.")
         self.hosts = {host_name(h): slug_of(s) for h, s in hosts.items()}
         require(self.domain not in self.hosts, "The provider domain cannot also be a workspace host.")
-        self.networks = [ipaddress.ip_network(x.strip()) for x in config.get("FLUX_PROVIDER_NETWORKS", "").split(",") if x.strip()]
+        self.networks = [ipaddress.ip_network(x.strip()) for x in config.get("NOVA_PROVIDER_NETWORKS", "").split(",") if x.strip()]
         # Tenants share the rest of the environment, but each gets its own origin and limits.
         self.base = {k: v for k, v in config.items() if not k.startswith(WITHHELD)}
-        own = json.loads(config.get("FLUX_PROVIDER_TENANT_SETTINGS", "{}"))
+        own = json.loads(config.get("NOVA_PROVIDER_TENANT_SETTINGS", "{}"))
         require(isinstance(own, dict) and len(own) <= 1000 and all(isinstance(s, dict) and all(
             k.startswith(SIGN_IN) and isinstance(v, str) for k, v in s.items()) for s in own.values()),
-            "Set FLUX_PROVIDER_TENANT_SETTINGS to a JSON object from slugs to FLUX_OIDC_, FLUX_SCIM_, FLUX_SAML_ "
-            "and FLUX_LDAP_ settings.")
+            "Set NOVA_PROVIDER_TENANT_SETTINGS to a JSON object from slugs to NOVA_OIDC_, NOVA_SCIM_, NOVA_SAML_ "
+            "and NOVA_LDAP_ settings.")
         self.own = {slug_of(s): v for s, v in own.items()}
         self.lock = threading.Lock()
         self.loaded, self.workers, self.sessions, self.failures, self.grants = {}, {}, {}, {}, {}
         self.serving, self.halt = False, threading.Event()
-        self.inspect = int(config.get("FLUX_PROVIDER_INSPECT_MINUTES", "0"))
-        require(0 <= self.inspect <= 240, "Set FLUX_PROVIDER_INSPECT_MINUTES between 0 (off) and 240.")
+        self.inspect = int(config.get("NOVA_PROVIDER_INSPECT_MINUTES", "0"))
+        require(0 <= self.inspect <= 240, "Set NOVA_PROVIDER_INSPECT_MINUTES between 0 (off) and 240.")
         self.db = sqlite3.connect(self.root / "provider.sqlite", check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
@@ -110,10 +110,10 @@ class Provider:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
                 self.audit_key, self.audit_days = audit.configure(self.db, {
-                    "FLUX_AUDIT_SECRET": config.get("FLUX_PROVIDER_AUDIT_SECRET", ""),
-                    "FLUX_AUDIT_KEY_FILE": config.get("FLUX_PROVIDER_AUDIT_KEY_FILE", ""),
-                    "FLUX_AUDIT_DAYS": config.get("FLUX_PROVIDER_AUDIT_DAYS", "0")}, seal_audit)
-            self.witness = witness.Witness(config, self.audit_key, "FLUX_PROVIDER_AUDIT_", "provider")
+                    "NOVA_AUDIT_SECRET": config.get("NOVA_PROVIDER_AUDIT_SECRET", ""),
+                    "NOVA_AUDIT_KEY_FILE": config.get("NOVA_PROVIDER_AUDIT_KEY_FILE", ""),
+                    "NOVA_AUDIT_DAYS": config.get("NOVA_PROVIDER_AUDIT_DAYS", "0")}, seal_audit)
+            self.witness = witness.Witness(config, self.audit_key, "NOVA_PROVIDER_AUDIT_", "provider")
             self.suspended = {r[0] for r in self.db.execute("SELECT slug FROM tenants WHERE suspended=1")}
         except Exception:
             self.db.close()
@@ -123,17 +123,17 @@ class Provider:
         audit.append(self.db, self.audit_key, self.audit_days, int(self.clock()), uid, action, detail)
 
     def defaults(self):
-        return [int(self.base.get(k, 1000)) for k in ("FLUX_SEATS", "FLUX_DEVICES", "FLUX_CONCURRENCY")]
+        return [int(self.base.get(k, 1000)) for k in ("NOVA_SEATS", "NOVA_DEVICES", "NOVA_CONCURRENCY")]
 
     def address(self, slug):
         return next((h for h, s in self.hosts.items() if s == slug), f"{slug}.{self.domain}" if self.domain else slug)
 
     def settings(self, slug, row):
-        # Tenants may share one witness file. The slug tells their checkpoints apart. FLUX_PROVIDER_TENANT tells
-        # features that the workspace is hosted. The environment cannot set it, as base drops every FLUX_PROVIDER_.
-        return dict(self.base, **self.own.get(slug, {}), FLUX_SEATS=str(row["seats"]), FLUX_DEVICES=str(row["devices"]),
-                    FLUX_CONCURRENCY=str(row["concurrency"]), FLUX_PUBLIC_ORIGIN="https://" + self.address(slug),
-                    FLUX_AUDIT_WITNESS_NAME=slug, FLUX_PROVIDER_TENANT=slug)
+        # Tenants may share one witness file. The slug tells their checkpoints apart. NOVA_PROVIDER_TENANT tells
+        # features that the workspace is hosted. The environment cannot set it, as base drops every NOVA_PROVIDER_.
+        return dict(self.base, **self.own.get(slug, {}), NOVA_SEATS=str(row["seats"]), NOVA_DEVICES=str(row["devices"]),
+                    NOVA_CONCURRENCY=str(row["concurrency"]), NOVA_PUBLIC_ORIGIN="https://" + self.address(slug),
+                    NOVA_AUDIT_WITNESS_NAME=slug, NOVA_PROVIDER_TENANT=slug)
 
     def add_operator(self, name):
         token = secrets.token_urlsafe(32)
@@ -435,7 +435,7 @@ class Provider:
 
     def application(self, env, start_response):
         try:
-            require(self.domain, "Set FLUX_PROVIDER_DOMAIN.", 503)
+            require(self.domain, "Set NOVA_PROVIDER_DOMAIN.", 503)
             host = request_host(env)
             if host != self.domain:
                 return self.tenant(host).application(env, start_response)
@@ -491,7 +491,7 @@ class Provider:
                 ws = self.loaded.get(row["slug"]) or self.open(row["slug"], row)
                 self.start(row["slug"], ws)
         if self.witness.enabled:
-            threading.Thread(target=self.watch, name="flux-provider-audit", daemon=True).start()
+            threading.Thread(target=self.watch, name="nova-provider-audit", daemon=True).start()
 
     def close(self):
         self.halt.set()
@@ -507,7 +507,7 @@ class Provider:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", default=os.environ.get("FLUX_PROVIDER_DIR"), help="Private directory for all databases.")
+    parser.add_argument("--root", default=os.environ.get("NOVA_PROVIDER_DIR"), help="Private directory for all databases.")
     task = parser.add_mutually_exclusive_group(required=True)
     task.add_argument("--init", metavar="PROVIDER")
     task.add_argument("--enable-totp", metavar="OPERATOR")
@@ -518,7 +518,7 @@ def main():
     parser.add_argument("--port", type=int, default=8746)
     args = parser.parse_args()
     if not args.root:
-        parser.error("Set --root or FLUX_PROVIDER_DIR.")
+        parser.error("Set --root or NOVA_PROVIDER_DIR.")
     Path(args.root).mkdir(mode=0o700, parents=True, exist_ok=True)
     provider = Provider(args.root, seal_audit=args.seal_audit)
     if args.init:
@@ -528,11 +528,11 @@ def main():
     elif args.enable_totp or args.disable_totp:
         print(provider.set_factor(args.enable_totp or args.disable_totp, bool(args.enable_totp)) or "Removed.")
     else:
-        require(provider.domain, "Set FLUX_PROVIDER_DOMAIN to the provider's DNS name.")
+        require(provider.domain, "Set NOVA_PROVIDER_DOMAIN to the provider's DNS name.")
         require(provider.db.execute("SELECT 1 FROM settings").fetchone(), "Initialize the provider first.")
         provider.serve()
         with make_server("127.0.0.1", args.port, provider.application, LocalServer, QuietHandler) as server:
-            print(f"FluxDesk provider at 127.0.0.1:{server.server_port}", flush=True)
+            print(f"NovaDesk provider at 127.0.0.1:{server.server_port}", flush=True)
             try:
                 server.serve_forever()
             finally:

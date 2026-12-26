@@ -15,7 +15,7 @@
 #include <QStackedWidget>
 #include <QDebug>
 
-using namespace flux;
+using namespace nova;
 // A second, entirely synthetic desktop exercises simultaneous connections.
 struct Pattern final : Capture {
     QImage image{480,270,QImage::Format_RGB32};
@@ -50,7 +50,7 @@ QPushButton *findButton(QWidget &page,QString text) {
 }
 int main(int argc,char **argv) {
     QApplication app(argc,argv);app.setQuitOnLastWindowClosed(false);
-    app.setOrganizationName("FluxDesk");app.setApplicationName("FluxSessionCheck");
+    app.setOrganizationName("NovaDesk");app.setApplicationName("NovaSessionCheck");
     QSslSocket::setActiveBackend("openssl");
     styleApp();
     // An earlier run may have left its choice.
@@ -80,7 +80,7 @@ int main(int argc,char **argv) {
     QTimer poll;
     int phase=0,frames=0;QElapsedTimer live;bool once=false;
     QPointer<Viewer> window,second;
-    Link otherHost([](const flux::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();});
+    Link otherHost([](const nova::Display &,int,Sound)->std::unique_ptr<Capture>{return std::make_unique<Pattern>();});
     int otherFrames=0,baseline=0;
     QObject::connect(&otherHost,&Link::pending,&otherHost,&Link::approve);
     QObject::connect(&otherHost,&Link::invitation,&client,[&](const QString &invite){

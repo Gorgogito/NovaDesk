@@ -5,7 +5,7 @@
 // Where the displays of a computer are on its desktop: following them when
 // someone arranges them, and arranging them from the viewer. The rules are
 // plain geometry, so tests need no displays.
-namespace flux {
+namespace nova {
 namespace Arrange {
 // A display as the viewer knows it. One that is not shared has no number.
 struct Spot {
@@ -67,4 +67,4 @@ public:
 // This computer's, or null where it cannot be changed, as on Linux.
 std::shared_ptr<Arranger> arranger();
 }
-Q_DECLARE_METATYPE(flux::Arrange::Spot)
+Q_DECLARE_METATYPE(nova::Arrange::Spot)

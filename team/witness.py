@@ -2,7 +2,7 @@
 
 While audit protection is on, the background worker appends a checkpoint of the
 chain head to an append-only file and posts it to an HTTPS endpoint: at most
-every FLUX_AUDIT_CHECKPOINT_MINUTES while the chain changes, and at least once a
+every NOVA_AUDIT_CHECKPOINT_MINUTES while the chain changes, and at least once a
 day. team/audit.py --witness compares such a log with the database and reports
 rollback, truncation and forks. A restored or rewritten database cannot change
 what a witness already holds.
@@ -42,7 +42,7 @@ def append(path, data):
 
 
 class Witness:
-    def __init__(self, config, key, prefix="FLUX_AUDIT_", name=""):
+    def __init__(self, config, key, prefix="NOVA_AUDIT_", name=""):
         self.path = config.get(prefix + "WITNESS_FILE", "")
         self.url = config.get(prefix + "WITNESS_URL", "")
         self.token = config.get(prefix + "WITNESS_TOKEN", "")

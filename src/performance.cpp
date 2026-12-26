@@ -5,7 +5,7 @@
 #include <QPainter>
 #include <algorithm>
 
-namespace flux {
+namespace nova {
 namespace {
 QString ms(double value) { return value<0 ? QStringLiteral("—") : tr("%1 ms").arg(QString::number(value,'f',1)); }
 QString speed(double value) { return tr("%1 Mb/s").arg(QString::number(value,'f',1)); }
@@ -31,7 +31,7 @@ Performance::Performance(QWidget *parent) : QWidget(parent) {
     setAttribute(Qt::WA_NoMousePropagation);
     history.fill(-1);
     hide();
-#ifndef FLUX_MOBILE
+#ifndef NOVA_MOBILE
     ui::lift(this,ui::Depth::Overlay);
 #endif
 }
@@ -57,7 +57,7 @@ void Performance::paintEvent(QPaintEvent *) {
     p.setRenderHint(QPainter::Antialiasing);
     const bool compact=height()<304;
     p.scale(width()/334.,1.);
-#ifdef FLUX_MOBILE
+#ifdef NOVA_MOBILE
     const auto &theme=ui::nightColors(); // As all that lies on the picture.
     p.setBrush(theme.field);p.setPen(Qt::NoPen);p.drawRect(QRectF(0,0,334,height()));
 #else
