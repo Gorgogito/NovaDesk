@@ -99,14 +99,6 @@ void forget(const QString &id) {
     setKnown(rows);Secrets::remove(entry(id));
 }
 
-// Text that wraps needs more height than a dialog asks for by itself.
-static void fit(QDialog *dialog) {
-    auto *layout=dialog->layout();
-    layout->invalidate();
-    const int width=qMax(dialog->minimumWidth(),layout->totalMinimumSize().width());
-    dialog->setMinimumHeight(layout->totalHeightForWidth(width));
-    dialog->resize(qMax(width,dialog->isVisible()?dialog->width():0),dialog->minimumHeight());
-}
 Setup::Setup(QWidget *parent):QDialog(parent) {
     const auto now=host();
     id=now.id.isEmpty()?Code::createLasting():now.id;
@@ -141,7 +133,7 @@ Setup::Setup(QWidget *parent):QDialog(parent) {
         auto *off=button(tr("Turn off"));off->setObjectName("idOff");off->setAutoDefault(false);actions->addWidget(off);
         connect(off,&QPushButton::clicked,this,[this]{
             if (turnOff()) return accept();
-            problem->setText(tr("Could not change this. Try again."));problem->show();fit(this);
+            problem->setText(tr("Could not change this. Try again."));problem->show();fitDialog(this);
         });
     }
     actions->addStretch();
@@ -150,10 +142,10 @@ Setup::Setup(QWidget *parent):QDialog(parent) {
     auto *done=button(now.on?tr("Save"):tr("Turn on"),"primary");done->setDefault(true);actions->addWidget(done);
     done->setProperty("role","save");
     connect(done,&QPushButton::clicked,this,&Setup::save);
-    password->setFocus();fit(this);
+    password->setFocus();fitDialog(this);
 }
 void Setup::save() {
-    const auto fail=[this](const QString &why,QWidget *at){problem->setText(why);problem->show();fit(this);at->setFocus();ui::announce(problem,why);};
+    const auto fail=[this](const QString &why,QWidget *at){problem->setText(why);problem->show();fitDialog(this);at->setFocus();ui::announce(problem,why);};
     const auto now=host();
     const auto text=password->text();
     const bool control=level->checkedId()==0;
@@ -184,9 +176,9 @@ Ask::Ask(const QString &id,const QString &name,QWidget *parent):QDialog(parent) 
     connect(go,&QPushButton::clicked,this,[=,this]{
         secret=derive(id,field->text());
         if (!secret.isEmpty()) return accept();
-        problem->setText(noMemory());problem->show();fit(this);
+        problem->setText(noMemory());problem->show();fitDialog(this);
     });
-    field->setFocus();fit(this);
+    field->setFocus();fitDialog(this);
 }
 bool Ask::keep() const {return store->isChecked();}
 }
@@ -301,6 +293,7 @@ void Home::lookForId(const QString &id,const QByteArray &secret,bool keep) {
         joinInvitation(invitation);
         if (!link) return leaveSession();
         byId=true;
+        for (const auto &d:Saved::devices(false)) if (IdAccess::idOf(d.name)==id) dialed=d;
         connect(link,&Link::hostSaved,this,[this,id,secret,keep](const QByteArray &info){
             const auto device=Saved::fromHost(info);
             if (device.name.isEmpty()) return;

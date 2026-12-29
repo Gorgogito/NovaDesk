@@ -12,6 +12,7 @@
 #include "parts.h"
 #include "link.h"
 #include "saveddevices.h"
+#include "computerchoices.h"
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCheckBox>
@@ -156,6 +157,10 @@ int main(int argc,char **argv) {
             }
             for (int i=0;i<80;++i) {QThread::msleep(5);settle(1);}
             shoot(&w,as("home"));
+            for (auto *b:w.findChildren<QPushButton *>("link")) if (b->isVisible() && b->text()==tr("Why?")) {b->click();break;}
+            settle();
+            if (auto *why=w.findChild<QDialog *>("offlineHelp")) {shoot(why,as("offline"));why->reject();settle();}
+            {ComputerChoicesDialog choices(Saved::devices(false).first(),&w);choices.setAttribute(Qt::WA_DeleteOnClose,false);choices.show();shoot(&choices,as("preferences"));}
             named(w,"library",tr("Computers"))->click();shoot(&w,as("computers"));
             named(w,"library",tr("History"))->click();shoot(&w,as("history"));
             named(w,"help")->click();settle();

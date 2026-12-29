@@ -4,6 +4,7 @@
 #include "awake.h"
 #include "code.h"
 #include "idaccess.h"
+#include "computerchoices.h"
 #include "computers.h"
 #include "guide.h"
 #include "parts.h"
@@ -23,6 +24,8 @@
 #include "mcp.h"
 #include "shelldoor.h"
 #include "wake.h"
+#include "recordingindex.h"
+#include "sshhosts.h"
 #include "sshwindow.h"
 #include "stats.h"
 #include "updatewindow.h"
@@ -234,7 +237,7 @@ QFrame *Home::sidebar() {
     };
     libraryLink(tr("Computers"),Icon::MonitorPair,Library::Computers);
     tab(tr("Share"),Icon::Share);
-    v->addSpacing(14);v->addWidget(label(tr("More"),"group"));v->addSpacing(1);
+    v->addSpacing(14);moreLabel=label(tr("More"),"group");v->addWidget(moreLabel);v->addSpacing(1);
     libraryLink(tr("History"),Icon::History,Library::History);
     libraryLink(tr("Recordings"),Icon::Recordings,Library::Recordings);
     libraryLink("SSH",Icon::Terminal,Library::Ssh)->setToolTip(tr("Terminals, files and tunnels on other computers"));
@@ -363,6 +366,7 @@ Home::Home() {
     allComputers->hide();
     connect(allComputers,&ComputerGrid::chosen,this,[this](const Saved::Device &device){showPage(0);openComputer(device);});
     connect(allComputers,&ComputerGrid::wakeWanted,this,&Home::wakeComputer);
+    connect(allComputers,&ComputerGrid::whyWanted,this,&Home::explainOffline);
     connect(allComputers,&ComputerGrid::menuWanted,this,&Home::computerMenu);
     pages->addWidget(roomy(libraryPanel,rooms));
     // Messages have the full width and stay until read. Some offer what to do next.
@@ -487,9 +491,7 @@ void Home::resizeEvent(QResizeEvent *event) {
     const int x=qMax(compact?14:30,(width()-navWidth-1110)/2),y=qMax(compact?12:24,(height()-820)/2);
     side->setFixedWidth(navWidth);
     side->layout()->setContentsMargins(compact?9:15,compact?17:28,compact?9:15,compact?16:22);
-    const int items=int(side->findChildren<QPushButton *>().size());
-    const int itemHeight=qBound(30,(height()-ui::dp(compact?184:242))/items,ui::dp(height()<615?34:height()<675?38:42));
-    for (auto *b:side->findChildren<QPushButton *>()) b->setFixedHeight(itemHeight);
+    fitSide();
     local->setText(local->fontMetrics().elidedText(local->toolTip(),Qt::ElideRight,navWidth-ui::dp(compact?72:84)));
     // The pages reach further out than what is on them, which leaves room for shadows.
     const int beside=qMin(x,ui::shadowRoom),under=qMin(y,ui::shadowRoom),over=qMin(compact?12:20,ui::shadowRoom/2);
@@ -509,15 +511,48 @@ void Home::resizeEvent(QResizeEvent *event) {
     shareColumns->setSpacing(narrow?20:compact?18:28);shareDivider->setVisible(!narrow);
     const int pad=compact?20:qBound(30,(width()-navWidth)/20,54);
     sessionLayout->setContentsMargins(pad,16,pad,16);
-    // The picture is a pleasure, not a need. It goes first when room is short.
-    banner->setVisible(height()>=ui::dp(690));
-    computers->setRows(height()>=ui::dp(880)?2:1);
+    fitHome();
     for (auto *c:cardLayouts) {const int m=compact?16:20;c->setContentsMargins(m,m,m,m);}
     QTimer::singleShot(0,this,&Home::fitPaste);
     fitSession();
     inviteSteps->setVisible(codePanel->isVisibleTo(this) && height()>=ui::dp(640));
     // Once the page has its new layout.
     QTimer::singleShot(0,this,&Home::fitUpdateBadge);
+}
+void Home::fitSide() {
+    const auto entries=side->findChildren<QPushButton *>();
+    const int items=qMax(1,int(std::ranges::count_if(entries,[](auto *b){return !b->isHidden();})));
+    const int room=height()-ui::dp(property("compact").toBool()?184:242);
+    const int itemHeight=qBound(30,room/items,ui::dp(height()<615?34:height()<675?38:42));
+    for (auto *b:entries) b->setFixedHeight(itemHeight);
+}
+void Home::fitHome() {
+    // The picture welcomes those who are new. Then the computers need its
+    // place, and it goes first when room is short.
+    banner->setVisible(!computers->count() && height()>=ui::dp(690));
+    computers->setRows(height()>=ui::dp(800)?2:1);
+}
+bool Home::menuWanted(const QString &name,bool automatic) {return QSettings().value("menu/"+name,automatic).toBool();}
+bool Home::menuUsed(const QString &name) const {
+    if (name=="recordings") return QSettings().value("indexRecordings",false).toBool() || !RecordingIndex::entries().isEmpty();
+    if (name=="ssh") return !SshHosts::saved().isEmpty();
+    if (name=="teams") return team->signedIn() || team->managed() || !QSettings().value("teamOrigin").toString().isEmpty();
+    return true;
+}
+void Home::fitMenu() {
+    const bool there=pages->currentIndex()==4;
+    bool any=false;
+    const auto settle=[&](QPushButton *b,const QString &name,bool needed) {
+        const bool on=needed || menuWanted(name,menuUsed(name));
+        b->setVisible(on);any=any || on;
+    };
+    // The open one stays, however it was reached.
+    settle(libraryNav[Library::History],"history",there && libraryNav[Library::History]->isChecked());
+    settle(libraryNav[Library::Recordings],"recordings",there && libraryNav[Library::Recordings]->isChecked());
+    settle(libraryNav[Library::Ssh],"ssh",there && libraryNav[Library::Ssh]->isChecked());
+    settle(teamSpace,"teams",team->signedIn() || team->managed());
+    moreLabel->setVisible(any);
+    fitSide();
 }
 void Home::refreshDestinations() {
     QSignalBlocker block(destination);
@@ -794,7 +829,7 @@ void Home::refreshNetworks(bool reset) {
 void Home::showPage(int id) {
     if(busy() || id<0 || id>2 || (id==1 && !sessions.isEmpty())) return;
     if (id==1 && (team->role()=="viewer" || team->role()=="guest")) return;
-    showWaiting();tabs[id]->setChecked(true);pages->setCurrentIndex(id);
+    showWaiting();tabs[id]->setChecked(true);pages->setCurrentIndex(id);fitMenu();
     if (id==1) refresh();
     if (id==0) {
         setError({});
@@ -816,7 +851,7 @@ void Home::openLibrary(int index,QString filter) {
     connect(library,&Library::verifiedHost,this,[this](QString text){
         if (!team->signedIn() && !team->managed() && !link) {showPage(0);joinInvitation(text);}
     });
-    pages->setCurrentIndex(4);
+    pages->setCurrentIndex(4);fitMenu();
     checkPresence(); // The sections share one page.
     if (!filter.isEmpty()) library->filterBy(filter);
 }
@@ -861,6 +896,7 @@ void Home::updateWorkspace() {
     workspace->setToolTip(active?team->title():tr("Personal computers, history and teams"));
     teamSpace->setText(active?tr("Team inbox"):tr("Teams"));
     libraryNav[Library::Computers]->setVisible(!active && !team->managed());
+    fitMenu();
     if (active) connectHint->setText(tr("Signed in to %1. Open the inbox for invitations.").arg(team->title()));
     else if (field->text().isEmpty()) connectHint->setText(tr("Type the code it shows."));
     inputBox->setVisible(!active && !team->managed());inviteLabel->setVisible(!active && !team->managed());
@@ -1181,7 +1217,7 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
     stopListeners();presence->cancel();
     pendingDevice={};pairingAddresses.clear();reconnecting=adopt!=nullptr;
     groupBase={}; // Only an invitation from host() admits several viewers.
-    visitor.clear();awaitingVisit=false;byId=false;restoreDisplays->hide();
+    visitor.clear();awaitingVisit=false;byId=false;dialed={};restoreDisplays->hide();
     alwaysAllow->hide();alwaysAllow->setChecked(false);alwaysAllow->setEnabled(true);alwaysAllow->setToolTip({});forgetAccess->hide();
     desk.reset();
     enterSession();
@@ -1560,7 +1596,9 @@ void Home::running(const Config &cfg,ViewingSession *client) {
     // The chosen monitor, or else the one with the fewest open windows. The
     // windows of other sessions stay where they are. Several displays spread
     // over the monitors in that order.
+    const auto choices=ComputerChoices::of(dialed);
     QScreen *target=chosenScreen;
+    if (!choices.screen.isEmpty()) for (auto *s:QApplication::screens()) if (s->name()==choices.screen) target=s;
     if (!target && !sessions.isEmpty() && cfg.screens.size()==1) target=Viewer::freeMonitors().value(0);
     sessions.append(client);link=nullptr;
     // One that comes back by itself leaves the keyboard where someone types.
@@ -1569,6 +1607,10 @@ void Home::running(const Config &cfg,ViewingSession *client) {
     // Also when somebody opens it by hand before it answered.
     if (!comeback) for (int i=0;i<waiting.size();++i) if (waiting[i].device.key==client->computer) {comeback=waiting.takeAt(i);break;}
     if (comeback) restoreWindows(client);
+    else if (choices.full) client->fillMonitors();
+    client->dialed=dialed;
+    client->prefer(choices.fps,choices.muted);
+    if (choices.height || choices.mbps) QMetaObject::invokeMethod(client->transport,[l=client->transport,choices]{l->wishPicture(choices.height,choices.mbps);});
     if (typing && typing!=this && typing->isVisible()) {typing->raise();typing->activateWindow();}
     keepSessions();
     updateTabs();showPage(0);

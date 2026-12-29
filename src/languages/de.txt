@@ -524,7 +524,34 @@ Dateifreigabe
 Gamepads
 Datenschutzmodus
 Besuch wird beendet…
+
+
+
+Fenster öffnen auf
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Tempolimit pro Bildschirm
+
+
+
+Speichern
+
+
+
+
+
 Mehr
+
+
 Aufwecken
 
 
@@ -947,10 +974,26 @@ Umbenennen…
 Computer umbenennen
 Name auf diesem Computer
 
+
 Aus dieser Liste entfernen…
 Computer entfernen
 %1 aus dieser Liste entfernen? Um sich wieder zu verbinden, brauchen Sie einen neuen Code von dort.
 Dieser Computer konnte nicht entfernt werden.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Das Netzwerk ist nicht erreichbar.
 
 
@@ -1027,7 +1070,6 @@ Die Gegenseite darf
 
 Ausschalten
 
-Speichern
 
 
 
@@ -1216,7 +1258,6 @@ Netzwerk-RTT
 Warten auf Aktualisierungen
 p95   /   Letzte 60 Sekunden
 Ziel 20 ms
-%1 fps
 Video
 Codieren
 Decodieren
@@ -1302,7 +1343,6 @@ Bildgröße
 auflösung größe pixel qualität einstellungen
 Bilder pro Sekunde
 bildrate fps einstellungen
-Tempolimit pro Bildschirm
 bitrate taktung mbps einstellungen bandbreite ziel
 Über das Internet verbinden
 einstellungen öffentlich relays privat n0 netzwerk fern erlauben
@@ -1496,6 +1536,8 @@ In %1 eingegeben. Checken Sie die Anmeldedaten wieder ein, wenn Sie fertig sind.
 Sitzungssteuerung (%1)
 Schaltfläche ausblenden
 Steuerung mit %1 wiederherstellen
+
+
 Video-Engine: %1
 Auf Standard zurücksetzen
 Bild- und Verbindungseinstellungen zurücksetzen
@@ -1521,8 +1563,16 @@ Die Starteinstellungen Ihres Systems haben %1 ausgeschaltet. Schalten Sie es zue
 Dies konnte nicht geändert werden. Prüfen Sie die Starteinstellungen Ihres Systems.
 Letzte Sitzungen wieder öffnen
 Sitzungen, die geöffnet waren, kommen beim Start von %1 mit ihren Fenstern und virtuellen Bildschirmen zurück.
-Fenster öffnen auf
 Der Bildschirm, auf dem andere Computer erscheinen.
+Auswählen…
+
+
+
+
+
+
+
+
 Die App, die Einladungslinks öffnet, konnte nicht geändert werden.
 Einladungslinks hier öffnen
 Links, die mit nova:// beginnen, öffnen sich ausgefüllt in %1. „Verbinden“ wählen Sie weiterhin selbst.
@@ -1582,6 +1632,15 @@ Für flüssiges Video und Spiele. Wechselt zu „Ausgewogen“, wenn Ihr Compute
 Hält kleine Details in Bewegung klar. Wechselt auf nicht unterstützten Computern zu „Ausgewogen“.
 Hält Farben exakt. Bewegte Bilder können viele Daten verbrauchen.
 Hält Text scharf und spart Daten, indem nur die geänderten Teile des Bildschirms gesendet werden.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Ihr Arbeitsbereich hat das ausgeschaltet.
 
 Noch keine. Jede Verbindung fragt zuerst. Um einen eigenen Computer jederzeit hereinzulassen, wählen Sie bei seiner Verbindung „Diesen Computer immer einlassen“.
@@ -1738,7 +1797,6 @@ server.example.org oder 192.168.1.20
 Ihr Benutzername dort
 Übliche Schlüssel und der Schlüsselagent
 Schlüsseldateien
-Auswählen…
 Neuer Schlüssel…
 Private Schlüssel wählen
 Weitere Einstellungen
@@ -2489,7 +2547,6 @@ Check-in
 Termin
 Alle Spalten durchsuchen
 Aktivität exportieren
-JSON (*.json)
 Export fehlgeschlagen
 Text und Bilder der Zwischenablage
 Dateien und PDF-Druck
@@ -2789,7 +2846,11 @@ Dateien öffnen
 Bearbeiten…
 Entfernen…
 Schlüssel erstellen…
-Computer ohne NovaDesk
+
+
+
+
+
 Öffnen Sie sie mit VNC oder Windows-Remotedesktop oder wecken Sie sie über das Netzwerk auf.
 MAC-Adresse
 Host oder IP

@@ -524,7 +524,34 @@ Dosya paylaşımı
 Oyun kumandaları
 Gizlilik modu
 Ziyaret sonlandırılıyor…
+
+
+
+Pencerelerin açılacağı ekran
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Her ekran için hız sınırı
+
+
+
+Kaydet
+
+
+
+
+
 Diğer
+
+
 Uyandır
 
 
@@ -947,10 +974,26 @@ Yeniden adlandır…
 Bilgisayarı yeniden adlandır
 Bu bilgisayardaki adı
 
+
 Bu listeden kaldır…
 Bilgisayarı kaldır
 %1 bu listeden kaldırılsın mı? Yeniden bağlanmak için ondan yeni bir kod almanız gerekir.
 Bu bilgisayar kaldırılamadı.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Ağa ulaşılamadı.
 
 
@@ -1027,7 +1070,6 @@ Bağlantı koptu. Aynı aygıt zamanında dönerse ziyaret onaylandığı gibi s
 
 Kapat
 
-Kaydet
 
 
 
@@ -1216,7 +1258,6 @@ Ağ RTT
 Güncellemeler bekleniyor
 p95   /   Son 60 saniye
 20 ms hedef
-%1 fps
 Video
 Kodlama
 Kod çözme
@@ -1302,7 +1343,6 @@ Görüntü boyutu
 çözünürlük boyut piksel kalite ayarlar
 Saniyedeki kare sayısı
 kare hızı fps ayarlar
-Her ekran için hız sınırı
 bit hızı mbps ayarlar bant genişliği hedef
 İnternet üzerinden bağlan
 ayarlar genel aktarma sunucuları özel n0 ağ uzak izin ver
@@ -1496,6 +1536,8 @@ Oturum sona erdi veya artık yazılan metni kabul etmiyor. Hiçbir şey yazılma
 Oturum denetimleri (%1)
 Düğmeyi gizle
 Denetimleri geri getirme: %1
+
+
 Video motoru: %1
 Varsayılanlara sıfırla
 Görüntü ve bağlantı ayarlarını eski haline getirin
@@ -1521,8 +1563,16 @@ Sisteminizin kendi başlangıç ayarları %1 uygulamasını kapatmış. Önce or
 Bu değiştirilemedi. Sisteminizin başlangıç ayarlarını denetleyin.
 Son oturumları yeniden aç
 Açık kalan oturumlar, %1 başlatıldığında pencereleri ve sanal ekranlarıyla birlikte geri gelir.
-Pencerelerin açılacağı ekran
 Diğer bilgisayarların görüneceği ekran.
+Seç…
+
+
+
+
+
+
+
+
 Davet bağlantılarını hangi uygulamanın açacağı değiştirilemedi.
 Davet bağlantılarını burada aç
 nova:// ile başlayan bağlantılar %1 içinde doldurulmuş olarak açılır. Bağlan'ı yine siz seçersiniz.
@@ -1582,6 +1632,15 @@ Akıcı video ve oyunlar için. Bilgisayarınız gerektirirse Dengeli'ye geçer.
 Hareket sırasında küçük ayrıntıları net tutar. Desteklenmeyen bilgisayarlarda Dengeli'ye geçer.
 Renkleri birebir korur. Hareketli görüntüler çok veri kullanabilir.
 Metni keskin tutar ve yalnızca ekranın değişen bölümlerini göndererek veri tasarrufu yapar.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Çalışma alanınız bunu kapattı.
 
 Henüz yok. Her bağlantı önce sorar. Kendi bilgisayarlarınızdan birini her zaman içeri almak için, bağlandığında Bu bilgisayarı her zaman içeri al seçeneğini belirleyin.
@@ -1738,7 +1797,6 @@ server.example.org veya 192.168.1.20
 Oradaki kullanıcı adınız
 Her zamanki anahtarlar ve anahtar aracısı
 Anahtar dosyaları
-Seç…
 Yeni anahtar…
 Özel anahtarları seçin
 Diğer ayarlar
@@ -2489,7 +2547,6 @@ Durum bildirimi
 Randevu
 Tüm sütunlarda ara
 Etkinliği dışa aktar
-JSON (*.json)
 Dışa aktarma başarısız oldu
 Pano metni ve görüntüler
 Dosyalar ve PDF yazdırma
@@ -2789,7 +2846,11 @@ Dosyaları aç
 Düzenle…
 Kaldır…
 Anahtar oluştur…
-NovaDesk olmayan bilgisayarlar
+
+
+
+
+
 Onları VNC veya Windows Uzak Masaüstü ile açın ya da ağ üzerinden uyandırın.
 MAC adresi
 Ana bilgisayar adı veya IP

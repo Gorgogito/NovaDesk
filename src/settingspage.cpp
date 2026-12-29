@@ -8,6 +8,7 @@
 #include "log.h"
 #include "managed.h"
 #include "parts.h"
+#include "settingsbackup.h"
 #include "shelldoor.h"
 #include "startup.h"
 #include "stats.h"
@@ -18,6 +19,10 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QDir>
+#include <QFileDialog>
+#include <QLocale>
+#include <QMessageBox>
+#include <QSaveFile>
 #include <QHash>
 #include <QMenu>
 #include <QPainter>
@@ -26,6 +31,7 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QStackedWidget>
+#include <QStandardPaths>
 #include <QTimer>
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -165,6 +171,27 @@ QWidget *Home::settingsPage() {
         if (chosenScreen) QSettings().setValue("openSessionsOn",chosenScreen->name());
         else QSettings().remove("openSessionsOn");
     });
+    general->addWidget(line());
+    auto *items=button(tr("Choose…"));items->setObjectName("menuItems");items->setAccessibleName(tr("Items in the menu"));
+    auto *shown=new QMenu(items);items->setMenu(shown);
+    connect(shown,&QMenu::aboutToShow,this,[this,shown]{
+        shown->clear();
+        const QList<std::pair<QString,QString>> all{{"history",tr("History")},{"recordings",tr("Recordings")},{"ssh","SSH"},{"teams",tr("Teams")}};
+        for (const auto &[name,title]:all) {
+            auto *entry=shown->addAction(title,this,[this,name](bool on){QSettings().setValue("menu/"+name,on);fitMenu();});
+            entry->setObjectName("menu-"+name);entry->setCheckable(true);entry->setChecked(menuWanted(name,menuUsed(name)));
+        }
+        // A team needs its inbox.
+        if (team->signedIn() || team->managed()) {auto *teams=shown->actions().last();teams->setChecked(true);teams->setEnabled(false);}
+    });
+    general->addWidget(option(tr("Items in the menu"),tr("Those you don't use stay hidden. Search with Ctrl+K finds them anyway."),items));
+    general->addWidget(line());
+    auto *copies=new QWidget;auto *both=new Wrap(8);copies->setLayout(both);
+    auto *keep=button(tr("Save…"));keep->setObjectName("saveSettings");keep->setAccessibleName(tr("Save the settings in a file"));both->addWidget(keep);
+    auto *bring=button(tr("Restore…"));bring->setObjectName("restoreSettings");bring->setAccessibleName(tr("Restore the settings from a file"));both->addWidget(bring);
+    general->addWidget(option(tr("Backup of the settings"),tr("Without passwords, keys, your ID or who may connect. Those never leave this computer."),copies));
+    connect(keep,&QPushButton::clicked,this,&Home::exportSettings);
+    connect(bring,&QPushButton::clicked,this,&Home::importSettings);
 #ifdef Q_OS_WIN
     // The MSIX package declares nova:// itself. A portable copy registers it
     // for this user only when asked, and removes only its own entry.
@@ -391,6 +418,37 @@ void Home::describe() {
     QSettings prefs;prefs.setValue("mode",id);prefs.setValue("rate",rates->currentIndex());
     prefs.setValue("mbps",mbps->value());prefs.setValue("resolution",resolutions->currentData().toInt());
     if (served) settingsTimer->start();
+}
+void Home::exportSettings() {
+    const auto file=QFileDialog::getSaveFileName(this,tr("Save the settings in a file"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)+"/"+product+"-"+QDate::currentDate().toString(Qt::ISODate)+".json",tr("JSON (*.json)"));
+    if (file.isEmpty()) return;
+    QSaveFile out(file);const auto text=SettingsBackup::write();
+    if (out.open(QIODevice::WriteOnly) && out.write(text)==text.size() && out.commit())
+        return showNotice(tr("The settings are saved in %1.").arg(QDir::toNativeSeparators(file)),true);
+    qCWarning(lcApp).noquote()<<"Could not save the settings:"<<out.errorString();
+    showNotice(tr("Could not save the file. Choose another folder."));
+}
+void Home::importSettings() {
+    // They count after a start, which must not end anything.
+    const auto occupied=[this]{return link || busy() || !sessions.isEmpty() || !SshWindow::windows().isEmpty();};
+    if (occupied()) return showNotice(tr("End the open sessions first, because %1 starts again after this.").arg(product));
+    const auto name=QFileDialog::getOpenFileName(this,tr("Restore the settings from a file"),
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),tr("JSON (*.json)"));
+    if (name.isEmpty()) return;
+    QFile file(name);
+    if (!file.open(QIODevice::ReadOnly)) return showNotice(tr("Could not read this file."));
+    QString why;
+    const auto content=SettingsBackup::read(file.read(SettingsBackup::maxSize+1),&why);
+    if (!content) return showNotice(why);
+    const auto made=content->made.isValid()?QLocale(Language::current()).toString(content->made.toLocalTime(),QLocale::ShortFormat):tr("an unknown date");
+    if (QMessageBox::question(this,tr("Restore the settings"),
+        tr("Restore the settings from %1? They replace those of this computer. Saved computers and passwords stay as they are, and %2 starts again.").arg(made,product),
+        QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
+    if (occupied()) return showNotice(tr("End the open sessions first, because %1 starts again after this.").arg(product));
+    if (!SettingsBackup::apply(*content)) return showNotice(tr("Could not save all of the settings. Try again."));
+    qCInfo(lcApp)<<"Restored"<<content->count()<<"settings from a file.";
+    QCoreApplication::exit(Language::changed);
 }
 // Opens the topic that has this control, and puts the keyboard there.
 void Home::showSetting(QWidget *control) {

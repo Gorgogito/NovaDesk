@@ -61,6 +61,7 @@ enum Ability : quint32 {
     FinerWeave=1048576, // Weave 2 with film.h and letters.h, which takes far less on slow connections.
     ScreenWishes=2097152, // The viewer says which size a new virtual screen should have.
     WakeAddress=4194304, // The host tells a saved device which adapters can wake it. See wake.h.
+    PictureWishes=8388608, // The viewer may ask for a smaller picture or a lower speed than the host allows.
 };
 struct Display {
     QString id, name;

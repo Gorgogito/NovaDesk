@@ -1499,6 +1499,12 @@ void Viewer::updateRate() {
     sample.encode=sample.decode=-1;panel->reset();panel->showSample(sample);
     frames=0;bytes=0;encode=decode=0;clock.restart();
 }
+void Viewer::limitRate(int most) {
+    if (!rate || most<=0 || most>=fps) return;
+    fps=most;rate->setTitle(tr("Frame rate  ·  %1 fps").arg(fps));
+    for (auto *a:rate->actions()) a->setChecked(a->objectName()==QString("fps%1").arg(fps));
+    updateRate();
+}
 void Viewer::toggle() {
     if (isFullScreen()) showNormal();
     else showFullScreen();

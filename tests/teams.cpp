@@ -879,6 +879,7 @@ void testLauncher(Server &server) {
     QObject::connect(&sourceLink,&Link::pending,share,&TeamShare::approve);
     sourceLink.host(cfg,QHostAddress::LocalHost,0);
     check(until([&]{return published;}),"publish to guest");
+    QSettings().setValue("menu/teams",true); // Hidden until someone uses it.
     Home home;home.show();QApplication::processEvents();
     check(home.findChild<QPushButton *>("workspace")->isHidden(),"a workspace button without a team");
     button(home,"Teams")->click();

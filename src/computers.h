@@ -25,6 +25,7 @@ signals:
     void arranged(); // Another number of cards fits.
     void chosen(nova::Saved::Device device);
     void wakeWanted(nova::Saved::Device device);
+    void whyWanted(nova::Saved::Device device); // Why it does not answer.
     // Fills the menu of a card, each time it opens.
     void menuWanted(nova::Saved::Device device,QMenu *menu);
 protected:

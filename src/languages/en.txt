@@ -524,7 +524,34 @@ File sharing
 Gamepads
 Privacy mode
 Ending the visit…
+Preferences for %1
+They count each time you connect to this computer from here. The others open as usual.
+As usual
+Open windows on
+The screen here where this computer appears.
+%1 (not connected)
+Open in full screen
+Several screens fill one monitor each, where there are enough.
+Start without sound
+You can turn it on during the session.
+Largest picture
+A smaller one uses less data. The screen there stays the same.
+Pictures per second, at most
+Less uses less data and is easier on both computers.
+%1 fps
+Speed limit for each screen
+For slow or expensive connections.
+The other computer's own limits always count. The largest picture and the speed limit need this version there too.
+Set everything back to usual
+Save
+Could not save this. Try again.
+Not used yet
+Used today at %1
+Used yesterday at %1
+Used on %1
 More
+Why?
+Why %1 does not answer
 Wake up
 Wake up %1
 Works in the same local network, if that computer is set up for Wake-on-LAN.
@@ -947,10 +974,26 @@ Rename…
 Rename computer
 Name on this computer
 Connect once while it is on, so that this computer learns how to wake it. Both need this version.
+Preferences…
 Remove from this list…
 Remove computer
 Remove %1 from this list? To connect again, you need a new code from it.
 Could not remove this computer.
+%1 does not answer
+From here it is not possible to tell which of these it is. Look at them in this order:
+It is off or asleep
+Turn it on there. Once you have connected while it is on, this computer may learn how to wake it.
+Try to wake it up from here. That works in the same local network, if it is set up for Wake-on-LAN.
+%1 is not open there
+After a restart, someone has to sign in first. To avoid that, turn on Open when I sign in there, in Settings, General.
+It is busy
+Someone may be connected to it, or it is sharing its screen. Try again when they finish.
+You are on another network
+This computer was saved for the same network only. Join that network, or connect with a new code over the internet.
+Internet connections are off here
+Only computers on the same network can be reached. You can turn them on in Settings, Connection.
+One of the two has no internet
+Check the connection here, and that the other computer is online.
 Could not reach the network.
 Asked %1 to wake up. Give it a minute, then choose Connect.
 Asked %1 to wake up. This can take a few minutes.
@@ -1027,7 +1070,6 @@ They see all screens and cannot change anything.
 It works while %1 is open here, also in the background, and someone is signed in with the screen unlocked.
 Turn off
 Could not change this. Try again.
-Save
 Turn on
 The two passwords are different.
 Password of the other computer
@@ -1216,7 +1258,6 @@ Network RTT
 Waiting for updates
 p95   /   Last 60 seconds
 20 ms target
-%1 fps
 Video
 Encode
 Decode
@@ -1302,7 +1343,6 @@ Picture size
 resolution size pixels quality settings
 Pictures per second
 frame rate fps settings
-Speed limit for each screen
 bitrate pacing mbps settings bandwidth target
 Connect over the internet
 settings public relays private n0 network remote allow
@@ -1496,6 +1536,8 @@ Typed into %1. Check the credential in when you are done.
 Session controls (%1)
 Hide button
 Restore controls with %1
+This is not a file with settings of NovaDesk.
+A later version made this file. Update NovaDesk here first.
 Video engine: %1
 Reset defaults
 Put back the picture and connection settings
@@ -1521,8 +1563,16 @@ Your system's own startup settings turned %1 off. Turn it on there first.
 Could not change this. Check your system's startup settings.
 Open the last sessions again
 Sessions that were open come back when %1 starts, with their windows and virtual screens.
-Open windows on
 The screen where other computers appear.
+Choose…
+Items in the menu
+Those you don't use stay hidden. Search with Ctrl+K finds them anyway.
+Save…
+Save the settings in a file
+Restore…
+Restore the settings from a file
+Backup of the settings
+Without passwords, keys, your ID or who may connect. Those never leave this computer.
 Could not change which app opens invitation links.
 Open invitation links here
 Links that start with nova:// open in %1, filled in. You still choose Connect.
@@ -1582,6 +1632,15 @@ For smooth video and games. Switches to Balanced if your computer needs it.
 Keeps small details clear during movement. Switches to Balanced on unsupported computers.
 Keeps colors exact. Moving pictures can use a lot of data.
 Keeps text sharp and saves data by sending only the parts of the screen that change.
+JSON (*.json)
+The settings are saved in %1.
+Could not save the file. Choose another folder.
+End the open sessions first, because %1 starts again after this.
+Could not read this file.
+an unknown date
+Restore the settings
+Restore the settings from %1? They replace those of this computer. Saved computers and passwords stay as they are, and %2 starts again.
+Could not save all of the settings. Try again.
 Your workspace turned this off.
 None yet. Connections with a code ask first, those with ID and password don't.
 None yet. Every connection asks first. To let one of your own computers in anytime, choose Always let this computer in when it connects.
@@ -1738,7 +1797,6 @@ server.example.org or 192.168.1.20
 Your user name there
 Usual keys and the key agent
 Key files
-Choose…
 New key…
 Choose private keys
 More settings
@@ -2489,7 +2547,6 @@ Check-in
 Appointment
 Search all columns
 Export activity
-JSON (*.json)
 Export failed
 Clipboard text and images
 Files and PDF printing
@@ -2789,7 +2846,11 @@ Open files
 Edit…
 Remove…
 Create a key…
-Computers without NovaDesk
+The computers you connect to with a code or an ID appear here, ready for the next time.
+Advanced: computers without NovaDesk
+Open other computers with VNC or Windows Remote Desktop, or wake them up over the network.
+Shown
+Hidden
 Open them with VNC or Windows Remote Desktop, or wake them up over the network.
 MAC address
 Host or IP

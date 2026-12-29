@@ -283,6 +283,18 @@ bool readPlaces(const QByteArray &b,quint8 &serial,QVector<QPoint> &at) {
     for (int i=0;i<count;++i) at.append({get<qint16>(b,3+i*4),get<qint16>(b,5+i*4)});
     return true;
 }
+QByteArray picture(int height,int mbps) {
+    QByteArray b;
+    b.append(char(AskPicture));put(b,quint16(height));put(b,quint16(mbps));
+    return b;
+}
+bool readPicture(const QByteArray &b,int &height,int &mbps) {
+    if (b.size()!=5 || quint8(b[0])!=AskPicture) return false;
+    const int h=get<quint16>(b,1),m=get<quint16>(b,3);
+    if ((h && (h<360 || h>4320)) || (m && (m<5 || m>500))) return false;
+    height=h;mbps=m;
+    return true;
+}
 QString layoutText(quint8 answer) {
     switch (answer) {
     case Done: return tr("The displays are arranged.");

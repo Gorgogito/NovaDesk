@@ -92,7 +92,7 @@ enum Op : quint8 {
     // To the viewer.
     Modes=1, ModeResult, PowerOffer, PowerResult, Ticket, Layout, LayoutResult, Shell, Adapters,
     // To the host.
-    AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout
+    AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout, AskPicture
 };
 enum Answer : quint8 { Done, Restored, Declined, Failed, Busy, Unavailable, Asking };
 enum ModeFlag : quint8 { Scaled=1, Current=2, Original=4 };
@@ -116,6 +116,9 @@ QList<QByteArray> layout(quint8 serial,const QVector<Arrange::Spot> &spots);
 struct LayoutPart {quint8 serial=0;int part=0,parts=0;QVector<Arrange::Spot> spots;};
 std::optional<LayoutPart> readLayout(const QByteArray &b);
 QByteArray places(quint8 serial,const QVector<QPoint> &at);
+// A height and a speed, or zero for what the host has set.
+QByteArray picture(int height,int mbps);
+bool readPicture(const QByteArray &b,int &height,int &mbps); // With its op.
 bool readPlaces(const QByteArray &b,quint8 &serial,QVector<QPoint> &at);
 QString layoutText(quint8 answer);
 }
@@ -163,6 +166,11 @@ struct HostControls {
     std::atomic<int> refused{0};
     qint64 quietUntil=0;
     bool applying=false,restoreAll=false;
+    // A smaller or slower picture that the viewer wished for. On the host with
+    // what was approved here, which no wish goes beyond.
+    int pictureHeight=0,pictureMbps=0,approvedHeight=0,approvedMbps=0;
+    bool pictureWished=false,pictureSent=false;
+    qint64 pictureAt=0;
     // Viewer.
     struct Arriving {QVector<DisplayMode> modes;int next=0,current=-1,original=-1;};
     std::array<Arriving,maxDisplays> arriving;

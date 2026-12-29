@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <functional>
+class QDialog;
 
 // Small widgets that the pages of the main window share.
 namespace nova::parts {
@@ -93,6 +94,10 @@ private:
 inline QWidget *option(const QString &title,const QString &hint,QWidget *control) {return new Option(title,hint,control);}
 // Everything inside can be reached in a small window or with large text.
 QWidget *scrolling(QWidget *content);
+// Text that wraps needs more height than a dialog asks for by itself.
+void fitDialog(QDialog *dialog);
+// The same for one whose content scrolls where the screen is too low for it.
+void fitDialog(QDialog *dialog,QWidget *content);
 // Around a page, so that nothing cuts off its shadow.
 QWidget *roomy(QWidget *page,QList<QLayout *> &rooms);
 // What people care about, for Motion, Studio, Lossless and Weave.

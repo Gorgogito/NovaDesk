@@ -1,6 +1,8 @@
 #include "parts.h"
 #include "language.h"
 #include "brandinfo.h"
+#include <QDialog>
+#include <QScreen>
 #include <QEvent>
 #include <QPainter>
 #include <QResizeEvent>
@@ -160,6 +162,29 @@ QWidget *scrolling(QWidget *content) {
     area->setWidget(content);
     area->viewport()->setAutoFillBackground(false);content->setAutoFillBackground(false);
     return area;
+}
+void fitDialog(QDialog *dialog) {
+    auto *layout=dialog->layout();
+    layout->invalidate();
+    const int width=qMax(dialog->minimumWidth(),layout->totalMinimumSize().width());
+    dialog->setMinimumHeight(layout->totalHeightForWidth(width));
+    dialog->resize(qMax(width,dialog->isVisible()?dialog->width():0),dialog->minimumHeight());
+}
+void fitDialog(QDialog *dialog,QWidget *content) {
+    auto *area=content->parentWidget()->parentWidget(); // Its viewport, and the scroll area.
+    dialog->ensurePolished();
+    const auto sides=dialog->layout()->contentsMargins();
+    const int width=dialog->minimumWidth()-sides.left()-sides.right();
+    // Once at its width, so that each option has settled how it stands.
+    content->resize(width,content->height());
+    for (auto *w:content->findChildren<QWidget *>()) w->ensurePolished();
+    content->layout()->activate();
+    const int wanted=content->layout()->totalHeightForWidth(width);
+    area->setMinimumHeight(qMin(wanted,ui::dp(200)));
+    dialog->layout()->invalidate();
+    const int others=dialog->layout()->totalSizeHint().height()-area->sizeHint().height();
+    const auto *screen=dialog->screen();
+    dialog->resize(dialog->minimumWidth(),qMin(wanted+others,(screen?screen->availableSize().height():720)-60));
 }
 QWidget *roomy(QWidget *page,QList<QLayout *> &rooms) {
     auto *around=new QWidget;auto *c=column(around);c->addWidget(page);

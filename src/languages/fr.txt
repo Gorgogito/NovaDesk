@@ -524,7 +524,34 @@ Partage de fichiers
 Manettes
 Mode confidentialité
 Fin de la session…
+
+
+
+Ouvrir les fenêtres sur
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Limite de débit par écran
+
+
+
+Enregistrer
+
+
+
+
+
 Plus
+
+
 Réveiller
 
 
@@ -947,10 +974,26 @@ Renommer…
 Renommer l’ordinateur
 Nom sur cet ordinateur
 
+
 Retirer de cette liste…
 Retirer l’ordinateur
 Retirer %1 de cette liste ? Pour vous reconnecter, il vous faudra un nouveau code de sa part.
 Impossible de retirer cet ordinateur.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Impossible d’atteindre le réseau.
 
 
@@ -1027,7 +1070,6 @@ Cette personne peut
 
 Désactiver
 
-Enregistrer
 
 
 
@@ -1216,7 +1258,6 @@ RTT réseau
 En attente de mises à jour
 p95   /   60 dernières secondes
 Objectif 20 ms
-%1 fps
 Vidéo
 Encodage
 Décodage
@@ -1302,7 +1343,6 @@ Taille de l’image
 résolution taille pixels qualité réglages
 Images par seconde
 fréquence d’images fps réglages
-Limite de débit par écran
 débit cadencement mbps réglages bande passante objectif
 Se connecter via Internet
 réglages public relais privé n0 réseau distant autoriser
@@ -1496,6 +1536,8 @@ Saisi dans %1. N’oubliez pas de restituer l’identifiant quand vous aurez ter
 Commandes de session (%1)
 Masquer le bouton
 Rétablir les commandes avec %1
+
+
 Moteur vidéo : %1
 Rétablir les valeurs par défaut
 Rétablir les réglages d’image et de connexion
@@ -1521,8 +1563,16 @@ Les réglages de démarrage de votre système ont désactivé %1. Activez-le d�
 Impossible de modifier cela. Vérifiez les réglages de démarrage de votre système.
 Rouvrir les dernières sessions
 Les sessions qui étaient ouvertes reviennent au démarrage de %1, avec leurs fenêtres et leurs écrans virtuels.
-Ouvrir les fenêtres sur
 L’écran sur lequel les autres ordinateurs apparaissent.
+Choisir…
+
+
+
+
+
+
+
+
 Impossible de changer l’application qui ouvre les liens d’invitation.
 Ouvrir les liens d’invitation ici
 Les liens commençant par nova:// s’ouvrent dans %1, déjà remplis. C’est toujours vous qui choisissez Se connecter.
@@ -1582,6 +1632,15 @@ Pour une vidéo et des jeux fluides. Passe à Équilibré si votre ordinateur en
 Garde les petits détails nets pendant les mouvements. Passe à Équilibré sur les ordinateurs non pris en charge.
 Garde les couleurs exactes. Les images en mouvement peuvent consommer beaucoup de données.
 Garde le texte net et économise les données en n’envoyant que les parties de l’écran qui changent.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Votre espace de travail a désactivé cette option.
 
 Aucun pour l’instant. Chaque connexion demande d’abord. Pour laisser entrer l’un de vos ordinateurs à tout moment, choisissez Toujours laisser entrer cet ordinateur quand il se connecte.
@@ -1738,7 +1797,6 @@ server.example.org ou 192.168.1.20
 Votre nom d’utilisateur là-bas
 Clés habituelles et agent de clés
 Fichiers de clés
-Choisir…
 Nouvelle clé…
 Choisir des clés privées
 Plus de réglages
@@ -2489,7 +2547,6 @@ Signalement
 Rendez-vous
 Rechercher dans toutes les colonnes
 Exporter l’activité
-JSON (*.json)
 Échec de l’exportation
 Texte et images du presse-papiers
 Fichiers et impression PDF
@@ -2789,7 +2846,11 @@ Ouvrir les fichiers
 Modifier…
 Supprimer…
 Créer une clé…
-Ordinateurs sans NovaDesk
+
+
+
+
+
 Ouvrez-les avec VNC ou le Bureau à distance Windows, ou réveillez-les via le réseau.
 Adresse MAC
 Hôte ou IP

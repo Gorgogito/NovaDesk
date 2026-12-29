@@ -155,6 +155,9 @@ public:
     // Viewer: ask the host.
     void requestDisplayMode(int id,nova::DisplayMode mode);
     void restoreDisplayMode(int id);
+    // Viewer: a picture at most this high, and at most this fast. Zero leaves
+    // it to the host, whose own limits always count. Earlier hosts ignore it.
+    void wishPicture(int height,int mbps);
     // A position for each display of the layout with that serial, in its order.
     // The one at 0,0 becomes the main display.
     void requestArrangement(int serial,QVector<QPoint> places);
@@ -304,6 +307,7 @@ private:
     void modeApplied(int id,const DisplayMode &mode,const QVector<Display> &now,bool restoring);
     QString changedModes() const;
     void refitDisplay(int i,const Display &now);
+    void grantPicture();
     bool resizeView(int i,const QByteArray &body);
     void askPower(int action);
     void startPower();

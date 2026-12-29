@@ -369,6 +369,49 @@ void modesAtEnd(bool quic) {
     check(old.listed.isEmpty() && !old.ended,"an earlier viewer got a list");
     qInfo()<<"Modes come back when either side ends, and earlier viewers see nothing passed"<<(quic?"over QUIC":"");
 }
+// A smaller or slower picture, as the viewer chose for this host.
+void pictures(bool quic) {
+    int h=1,m=1;
+    check(W::readPicture(W::picture(720,25),h,m) && h==720 && m==25 && W::readPicture(W::picture(0,0),h,m) && !h && !m,"a wish does not read back");
+    check(!W::readPicture(W::picture(100,25),h,m) && !W::readPicture(W::picture(720,900),h,m) && !W::readPicture(W::picture(720,25).chopped(1),h,m),
+          "an impossible wish was read");
+    const int patience=quic?15000:8000;
+    Config cfg;cfg.screens={{"one","One",{0,0,1920,1080},{1920,1080}},{"two","Two",{1920,0,640,360},{640,360}}};
+    {
+        // Said before the session is ready, as the window does.
+        Pair pair;
+        pair.viewer.wishPicture(720,25);
+        pair.connectAll(quic,cfg);
+        check(until(patience,[&]{return pair.sizes.value(0)==QSize(1280,720);}),"the picture is not smaller");
+        check(pair.resized>=1 && until(patience,[&]{return pair.sizes.value(1)==QSize(640,360);}),"the small display changed");
+        const int frames=pair.frames.value(0);
+        check(until(patience,[&]{return pair.frames.value(0)>frames+3;}),"the picture froze");
+        pair.viewer.input(0,{Action::Move,65535,65535});
+        check(until(patience,[&]{return !pair.input.isEmpty() && pair.input.last().second.x==65535;}),"input stopped");
+        // Back to what the host has set.
+        pair.viewer.wishPicture(0,0);
+        check(until(patience,[&]{return pair.sizes.value(0)==QSize(1920,1080);}),"the usual size did not return");
+        check(!pair.ended && !pair.hostEnded,"a wish ended the session");
+    }
+    {
+        // Never more than the host allows.
+        auto less=cfg;less.resolution=540;
+        Pair pair;pair.connectAll(quic,less);
+        check(until(patience,[&]{return pair.sizes.value(0)==QSize(960,540) && pair.abilities;}),"the host's own size");
+        pair.viewer.wishPicture(1080,500);
+        pause(2500);
+        check(pair.sizes.value(0)==QSize(960,540) && !pair.ended,"a wish went beyond the host's limit");
+    }
+    for (const bool hostOld:{false,true}) {
+        Pair old;
+        (hostOld?old.host:old.viewer).limitAbilities(~quint32(PictureWishes));
+        old.viewer.wishPicture(720,25);
+        old.connectAll(quic,cfg);
+        pause(1200);
+        check(old.sizes.value(0)==QSize(1920,1080) && !old.ended && !old.hostEnded,"an earlier version was asked");
+    }
+    qInfo()<<"Picture wishes: smaller, back again, within the host's limit and ignored by earlier versions passed"<<(quic?"over QUIC":"");
+}
 void power(bool quic) {
     auto fake=std::make_shared<FakePower>();
     {
@@ -846,7 +889,7 @@ int main(int argc,char **argv) {
     const bool quic=app.arguments().contains("--quic");
     try {
         if (!quic) {wire();record();hostileViewer();hostileHost();withdraw();abilityFlood();}
-        displayModes(quic);modesAtEnd(quic);power(quic);
+        displayModes(quic);modesAtEnd(quic);pictures(quic);power(quic);
         if (quic) resume();
     } catch (const std::exception &e) {qCritical()<<e.what();return 1;}
     return 0;

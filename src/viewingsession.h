@@ -1,6 +1,7 @@
 #pragma once
 #include <QSet>
 #include "link.h"
+#include "saveddevices.h"
 #include "viewer.h"
 #include <QPointer>
 
@@ -17,6 +18,9 @@ public:
     ViewingSession(Link *link,QString route,QObject *parent);
     ~ViewingSession() override;
     void start(const Config &cfg,int number,QScreen *destination=nullptr);
+    // What was chosen for this computer. Call it once the session has started.
+    void prefer(int fps,bool silent);
+    void fillMonitors(); // Each window in full screen, where each has a monitor of its own.
     QList<Viewer *> windows() const;
     void setMirrored(int peers);
     void deliver(int id,Input event);
@@ -37,6 +41,7 @@ public:
     QString name() const;
     Link *const transport;
     QByteArray computer; // Saved key of the other side, if there is one.
+    Saved::Device dialed; // The one that was chosen in the list, also by its ID.
     qint64 begun=0;      // When the windows opened.
     // Whether it can be opened again after a lost connection, given whether the
     // visit itself could go on. Without it, that alone counts.

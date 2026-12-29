@@ -114,6 +114,18 @@ private:
     void computerMenu(const Saved::Device &device,QMenu *menu);
     void openComputer(const Saved::Device &device);
     void askForCode(const QString &computer);
+    void explainOffline(const Saved::Device &device);
+    // The computer of the attempt at hand, for how it opens. See computerchoices.h.
+    Saved::Device dialed;
+    void fitHome();
+    // What someone does not use stays out of the menu until they choose it in Settings.
+    static bool menuWanted(const QString &name,bool automatic);
+    bool menuUsed(const QString &name) const;
+    void fitMenu();
+    void fitSide();
+    QLabel *moreLabel=nullptr;
+    void exportSettings();
+    void importSettings();
     ui::Landscape *banner=nullptr;
     ComputerGrid *computers=nullptr,*allComputers=nullptr;
     QWidget *computersArea=nullptr,*howTo=nullptr,*shareCard=nullptr,*sessionCard=nullptr,*connectCard=nullptr;
@@ -275,6 +287,7 @@ private:
         qint64 notBefore=0;
         std::shared_ptr<std::atomic<quint8>> given;
         Resume resume; // A visit by invitation, not a saved computer.
+        Saved::Device dialed; // Which one that was, if it is in the list.
     };
     std::optional<Comeback> comeback;
     // Sessions that open again when the app starts, see lastsessions.cpp.

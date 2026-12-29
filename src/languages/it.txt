@@ -524,7 +524,34 @@ Condivisione file
 Gamepad
 Modalità privacy
 Chiusura della sessione…
+
+
+
+Apri le finestre su
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Limite di velocità per ogni schermo
+
+
+
+Salva
+
+
+
+
+
 Altro
+
+
 Riattiva
 
 
@@ -947,10 +974,26 @@ Rinomina…
 Rinomina computer
 Nome su questo computer
 
+
 Rimuovi da questo elenco…
 Rimuovi computer
 Rimuovere %1 da questo elenco? Per riconnetterti ti servirà un suo nuovo codice.
 Impossibile rimuovere questo computer.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Impossibile raggiungere la rete.
 
 
@@ -1027,7 +1070,6 @@ Può
 
 Disattiva
 
-Salva
 
 
 
@@ -1216,7 +1258,6 @@ RTT di rete
 In attesa di aggiornamenti
 p95   /   Ultimi 60 secondi
 obiettivo 20 ms
-%1 fps
 Video
 Codifica
 Decodifica
@@ -1302,7 +1343,6 @@ Dimensione dell'immagine
 risoluzione dimensione pixel qualità impostazioni
 Immagini al secondo
 frequenza fotogrammi fps impostazioni
-Limite di velocità per ogni schermo
 bitrate ritmo mbps impostazioni banda obiettivo
 Connessione via Internet
 impostazioni pubblico relay privato n0 rete remoto consenti
@@ -1496,6 +1536,8 @@ Digitato in %1. Quando hai finito, restituisci la credenziale.
 Controlli della sessione (%1)
 Nascondi pulsante
 Ripristina i controlli con %1
+
+
 Motore video: %1
 Ripristina predefiniti
 Ripristina le impostazioni di immagine e connessione
@@ -1521,8 +1563,16 @@ Le impostazioni di avvio del sistema hanno disattivato %1. Prima riattivalo lì.
 Impossibile modificarlo. Controlla le impostazioni di avvio del sistema.
 Riapri le ultime sessioni
 Le sessioni che erano aperte tornano all'avvio di %1, con le loro finestre e i loro schermi virtuali.
-Apri le finestre su
 Lo schermo su cui compaiono gli altri computer.
+Scegli…
+
+
+
+
+
+
+
+
 Impossibile cambiare l'app che apre i link di invito.
 Apri qui i link di invito
 I link che iniziano con nova:// si aprono in %1, già compilati. Devi comunque scegliere Connetti.
@@ -1582,6 +1632,15 @@ Per video e giochi fluidi. Passa a Bilanciato se il computer lo richiede.
 Mantiene nitidi i piccoli dettagli in movimento. Sui computer non supportati passa a Bilanciato.
 Mantiene i colori esatti. Le immagini in movimento possono usare molti dati.
 Mantiene il testo nitido e risparmia dati inviando solo le parti dello schermo che cambiano.
+JSON (*.json)
+
+
+
+
+
+
+
+
 La tua area di lavoro l'ha disattivato.
 
 Ancora nessuno. Ogni connessione chiede prima. Per far entrare un tuo computer in qualsiasi momento, scegli Fai sempre entrare questo computer quando si connette.
@@ -1738,7 +1797,6 @@ server.example.org o 192.168.1.20
 Il tuo nome utente lì
 Chiavi abituali e agente delle chiavi
 File di chiavi
-Scegli…
 Nuova chiave…
 Scegli chiavi private
 Altre impostazioni
@@ -2489,7 +2547,6 @@ Contatto
 Appuntamento
 Cerca in tutte le colonne
 Esporta attività
-JSON (*.json)
 Esportazione non riuscita
 Testo e immagini degli appunti
 File e stampa PDF
@@ -2789,7 +2846,11 @@ Apri file
 Modifica…
 Rimuovi…
 Crea una chiave…
-Computer senza NovaDesk
+
+
+
+
+
 Aprili con VNC o Desktop remoto di Windows, oppure riattivali tramite la rete.
 Indirizzo MAC
 Host o IP

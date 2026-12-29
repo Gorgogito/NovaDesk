@@ -524,7 +524,34 @@ Berbagi file
 Gamepad
 Mode privasi
 Mengakhiri kunjungan…
+
+
+
+Buka jendela di
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Batas kecepatan untuk setiap layar
+
+
+
+Simpan
+
+
+
+
+
 Lainnya
+
+
 Bangunkan
 
 
@@ -947,10 +974,26 @@ Ganti nama…
 Ganti nama komputer
 Nama di komputer ini
 
+
 Hapus dari daftar ini…
 Hapus komputer
 Hapus %1 dari daftar ini? Untuk tersambung lagi, Anda memerlukan kode baru darinya.
 Tidak dapat menghapus komputer ini.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Tidak dapat menjangkau jaringan.
 
 
@@ -1027,7 +1070,6 @@ Mereka dapat
 
 Nonaktifkan
 
-Simpan
 
 
 
@@ -1216,7 +1258,6 @@ RTT jaringan
 Menunggu pembaruan
 p95   /   60 detik terakhir
 Target 20 ms
-%1 fps
 Video
 Enkode
 Dekode
@@ -1302,7 +1343,6 @@ Ukuran gambar
 resolusi ukuran piksel kualitas pengaturan
 Gambar per detik
 frame rate fps pengaturan
-Batas kecepatan untuk setiap layar
 bitrate laju mbps pengaturan bandwidth target
 Tersambung lewat internet
 pengaturan publik relai privat n0 jaringan jarak jauh izinkan
@@ -1496,6 +1536,8 @@ Diketik ke %1. Kembalikan kredensial setelah selesai.
 Kontrol sesi (%1)
 Sembunyikan tombol
 Pulihkan kontrol dengan %1
+
+
 Mesin video: %1
 Kembalikan default
 Kembalikan pengaturan gambar dan koneksi
@@ -1521,8 +1563,16 @@ Pengaturan mulai otomatis sistem Anda menonaktifkan %1. Aktifkan dulu di sana.
 Tidak dapat mengubah ini. Periksa pengaturan mulai otomatis sistem Anda.
 Buka lagi sesi terakhir
 Sesi yang sebelumnya terbuka akan dibuka lagi saat %1 dimulai, beserta jendela dan layar virtualnya.
-Buka jendela di
 Layar tempat komputer lain muncul.
+Pilih…
+
+
+
+
+
+
+
+
 Tidak dapat mengubah aplikasi yang membuka tautan undangan.
 Buka tautan undangan di sini
 Tautan yang diawali nova:// terbuka di %1, sudah terisi. Anda tetap memilih Sambungkan.
@@ -1582,6 +1632,15 @@ Untuk video dan game yang mulus. Beralih ke Seimbang jika komputer Anda memerluk
 Menjaga detail kecil tetap jelas saat bergerak. Beralih ke Seimbang di komputer yang tidak didukung.
 Menjaga warna tetap persis. Gambar bergerak dapat memakai banyak data.
 Menjaga teks tetap tajam dan menghemat data dengan hanya mengirim bagian layar yang berubah.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Ruang kerja Anda menonaktifkan ini.
 
 Belum ada. Setiap koneksi bertanya dulu. Agar salah satu komputer Anda sendiri dapat masuk kapan saja, pilih Selalu izinkan komputer ini masuk saat ia tersambung.
@@ -1738,7 +1797,6 @@ server.example.org atau 192.168.1.20
 Nama pengguna Anda di sana
 Kunci biasa dan agen kunci
 File kunci
-Pilih…
 Kunci baru…
 Pilih kunci privat
 Pengaturan lainnya
@@ -2489,7 +2547,6 @@ Lapor
 Janji temu
 Cari di semua kolom
 Ekspor aktivitas
-JSON (*.json)
 Ekspor gagal
 Teks dan gambar papan klip
 Pencetakan file dan PDF
@@ -2789,7 +2846,11 @@ Buka file
 Edit…
 Hapus…
 Buat kunci…
-Komputer tanpa NovaDesk
+
+
+
+
+
 Buka dengan VNC atau Desktop Jarak Jauh Windows, atau bangunkan lewat jaringan.
 Alamat MAC
 Host atau IP

@@ -524,7 +524,34 @@ Bestanden delen
 Gamepads
 Privacymodus
 Bezoek beëindigen…
+
+
+
+Vensters openen op
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Snelheidslimiet per scherm
+
+
+
+Opslaan
+
+
+
+
+
 Meer
+
+
 Wekken
 
 
@@ -947,10 +974,26 @@ Naam wijzigen…
 Computernaam wijzigen
 Naam op deze computer
 
+
 Uit deze lijst verwijderen…
 Computer verwijderen
 %1 uit deze lijst verwijderen? Om weer te verbinden heb je een nieuwe code van die computer nodig.
 Kan deze computer niet verwijderen.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Kan het netwerk niet bereiken.
 
 
@@ -1027,7 +1070,6 @@ Ze kunnen
 
 Uitzetten
 
-Opslaan
 
 
 
@@ -1216,7 +1258,6 @@ Netwerk-RTT
 Wachten op updates
 p95   /   Laatste 60 seconden
 Doel 20 ms
-%1 fps
 Video
 Coderen
 Decoderen
@@ -1302,7 +1343,6 @@ Beeldformaat
 resolutie grootte pixels kwaliteit instellingen
 Beelden per seconde
 beeldsnelheid framerate fps instellingen
-Snelheidslimiet per scherm
 bitrate tempo mbps instellingen bandbreedte doel
 Verbinden via internet
 instellingen openbare relays privé n0 netwerk extern toestaan
@@ -1496,6 +1536,8 @@ In %1 getypt. Lever de inloggegevens weer in als je klaar bent.
 Sessiebediening (%1)
 Knop verbergen
 Herstel de bediening met %1
+
+
 Video-engine: %1
 Standaardwaarden herstellen
 De beeld- en verbindingsinstellingen terugzetten
@@ -1521,8 +1563,16 @@ De opstartinstellingen van je systeem hebben %1 uitgezet. Zet het eerst daar aan
 Kan dit niet wijzigen. Controleer de opstartinstellingen van je systeem.
 Laatste sessies weer openen
 Sessies die open waren, komen terug als %1 start, met hun vensters en virtuele schermen.
-Vensters openen op
 Het scherm waarop andere computers verschijnen.
+Kiezen…
+
+
+
+
+
+
+
+
 Kan niet wijzigen welke app uitnodigingslinks opent.
 Uitnodigingslinks hier openen
 Links die met nova:// beginnen, openen ingevuld in %1. Je kiest nog steeds zelf Verbinden.
@@ -1582,6 +1632,15 @@ Voor vloeiende video en games. Schakelt over op Gebalanceerd als je computer dat
 Houdt kleine details scherp bij beweging. Schakelt op niet-ondersteunde computers over op Gebalanceerd.
 Houdt kleuren exact. Bewegende beelden kunnen veel data gebruiken.
 Houdt tekst scherp en bespaart data door alleen de delen van het scherm te versturen die veranderen.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Je werkruimte heeft dit uitgezet.
 
 Nog geen. Elke verbinding vraagt het eerst. Wil je een van je eigen computers altijd binnenlaten, kies dan Deze computer altijd binnenlaten als hij verbindt.
@@ -1738,7 +1797,6 @@ server.example.org of 192.168.1.20
 Je gebruikersnaam daar
 Gebruikelijke sleutels en de sleutelagent
 Sleutelbestanden
-Kiezen…
 Nieuwe sleutel…
 Privésleutels kiezen
 Meer instellingen
@@ -2489,7 +2547,6 @@ Melding
 Afspraak
 Alle kolommen doorzoeken
 Activiteit exporteren
-JSON (*.json)
 Exporteren mislukt
 Klembordtekst en -afbeeldingen
 Bestanden en PDF afdrukken
@@ -2789,7 +2846,11 @@ Bestanden openen
 Bewerken…
 Verwijderen…
 Een sleutel maken…
-Computers zonder NovaDesk
+
+
+
+
+
 Open ze met VNC of Extern bureaublad van Windows, of wek ze via het netwerk.
 MAC-adres
 Host of IP

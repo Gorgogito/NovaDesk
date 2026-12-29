@@ -64,6 +64,8 @@ public:
     bool attend(int seconds);
     // No more pictures a second than this, while this computer is too slow for
     // all of them. Zero for no limit.
+    // As chosen for this computer. The menu can change it.
+    void limitRate(int most);
     void setCeiling(int fps) {if (std::exchange(ceiling,fps)!=fps) updateRate();}
 #ifdef NOVA_MOBILE
     void setComputer(const QString &name) {computer=name;updateMenu();}

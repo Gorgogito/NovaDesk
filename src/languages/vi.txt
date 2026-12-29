@@ -524,7 +524,34 @@ Chia sẻ tệp
 Tay cầm chơi game
 Chế độ riêng tư
 Đang kết thúc lượt kết nối…
+
+
+
+Mở cửa sổ trên
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Giới hạn tốc độ cho mỗi màn hình
+
+
+
+Lưu
+
+
+
+
+
 Thêm
+
+
 Đánh thức
 
 
@@ -947,10 +974,26 @@ Lối tắt đến %1 đã có trên màn hình nền của bạn.
 Đổi tên máy tính
 Tên trên máy tính này
 
+
 Xóa khỏi danh sách này…
 Xóa máy tính
 Xóa %1 khỏi danh sách này? Để kết nối lại, bạn cần mã mới từ máy đó.
 Không xóa được máy tính này.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Không liên lạc được mạng.
 
 
@@ -1027,7 +1070,6 @@ Họ có thể
 
 Tắt
 
-Lưu
 
 
 
@@ -1216,7 +1258,6 @@ RTT mạng
 Đang chờ cập nhật
 p95   /   60 giây qua
 Mục tiêu 20 ms
-%1 fps
 Video
 Mã hóa
 Giải mã
@@ -1302,7 +1343,6 @@ Kích thước hình ảnh
 độ phân giải kích thước điểm ảnh chất lượng cài đặt
 Số hình mỗi giây
 tốc độ khung hình fps cài đặt
-Giới hạn tốc độ cho mỗi màn hình
 tốc độ bit điều nhịp mbps cài đặt băng thông mục tiêu
 Kết nối qua Internet
 cài đặt máy chuyển tiếp công cộng riêng n0 mạng từ xa cho phép
@@ -1496,6 +1536,8 @@ Phiên đã kết thúc hoặc không còn nhận văn bản gõ vào. Chưa gõ
 Điều khiển phiên (%1)
 Ẩn nút
 Hiện lại phần điều khiển bằng %1
+
+
 Bộ xử lý video: %1
 Đặt lại mặc định
 Khôi phục cài đặt hình ảnh và kết nối
@@ -1521,8 +1563,16 @@ Cài đặt khởi động của hệ thống đã tắt %1. Trước hết hãy
 Không thay đổi được. Hãy kiểm tra cài đặt khởi động của hệ thống.
 Mở lại các phiên lần trước
 Các phiên đang mở trước đó sẽ được mở lại khi %1 khởi động, kèm theo cửa sổ và màn hình ảo của chúng.
-Mở cửa sổ trên
 Màn hình nơi các máy tính khác hiện ra.
+Chọn…
+
+
+
+
+
+
+
+
 Không đổi được ứng dụng mở liên kết mời.
 Mở liên kết mời tại đây
 Liên kết bắt đầu bằng nova:// mở trong %1, được điền sẵn. Bạn vẫn là người chọn Kết nối.
@@ -1582,6 +1632,15 @@ Dành cho video và trò chơi mượt. Chuyển sang Cân bằng nếu máy tí
 Giữ rõ chi tiết nhỏ khi chuyển động. Chuyển sang Cân bằng trên máy không hỗ trợ.
 Giữ màu chính xác. Hình chuyển động có thể tốn nhiều dữ liệu.
 Giữ chữ sắc nét và tiết kiệm dữ liệu bằng cách chỉ gửi phần màn hình thay đổi.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Không gian làm việc của bạn đã tắt tính năng này.
 
 Chưa có. Mọi kết nối đều hỏi trước. Để cho một máy tính của bạn vào bất cứ lúc nào, hãy chọn Luôn cho máy tính này vào khi máy đó kết nối.
@@ -1738,7 +1797,6 @@ server.example.org hoặc 192.168.1.20
 Tên người dùng của bạn ở đó
 Các khóa thường dùng và trình giữ khóa
 Tệp khóa
-Chọn…
 Khóa mới…
 Chọn khóa riêng tư
 Thêm cài đặt
@@ -2489,7 +2547,6 @@ Báo cáo
 Lịch hẹn
 Tìm trong mọi cột
 Xuất hoạt động
-JSON (*.json)
 Xuất thất bại
 Văn bản và hình ảnh trong bảng nhớ tạm
 Tệp và in PDF
@@ -2789,7 +2846,11 @@ Mở tệp
 Sửa…
 Xóa…
 Tạo khóa…
-Máy tính không có NovaDesk
+
+
+
+
+
 Mở chúng bằng VNC hoặc Windows Remote Desktop, hoặc đánh thức chúng qua mạng.
 Địa chỉ MAC
 Tên máy chủ hoặc IP

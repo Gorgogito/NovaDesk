@@ -12,6 +12,7 @@
 #include "viewingsession.h"
 #include "deviceid.h"
 #include "saveddevices.h"
+#include "computerchoices.h"
 #include "calendar.h"
 #ifdef Q_OS_MACOS
 #include <CoreGraphics/CoreGraphics.h>
@@ -1638,11 +1639,25 @@ int reconnectViewer(const QString &profile,const QString &link,const QString &fo
         if (pause>=1500 && !until(12000,[&]{return recent->property("statusText")=="Online";})) {
             say("FAIL presence "+recent->property("statusText").toString());return 11;
         }
+        // One visit opens the way this computer was set up here.
+        const auto device=Saved::devices(false).value(0);
+        if (pause==400 && !ComputerChoices{{},true,true,30,540,25}.save(device)) {say("FAIL save preferences");return 12;}
         QElapsedTimer clock;clock.start();
         recent->click();
         const bool ok=until(25000,[&]{return !screens().isEmpty() || (clock.elapsed()>50 && !notice->text().isEmpty());}) && !screens().isEmpty();
         say(QString("%1 after %2 ms pause: %3 ms %4").arg(ok?"OK":"FAIL").arg(pause).arg(clock.elapsed()).arg(ok?QString():notice->text()));
         if (!ok) return 6;
+        if (pause==400) {
+            auto *screen=screens().first();
+            const auto *rate=screen->findChild<QAction *>("fps30");
+            const auto smaller=[&]{return screen->windowTitle().contains("× 540") || screen->windowTitle().contains("540 ×");};
+            if (!until(8000,smaller) || !screen->isFullScreen() || !rate || !rate->isChecked()) {
+                say(QString("FAIL preferences: %1, full screen %2, rate %3").arg(screen->windowTitle()).arg(screen->isFullScreen()).arg(rate && rate->isChecked()));
+                return 13;
+            }
+            say("PREFERENCES "+screen->windowTitle());
+            ComputerChoices().save(device);
+        } else if (screens().first()->isFullScreen()) {say("FAIL preferences stayed");return 13;}
         if (!sendFiles()) {say("FAIL files after reconnecting");return 8;}
         if (extra && pause==1500 && !addScreen()) {say("FAIL virtual screen after reconnecting");return 10;}
     }

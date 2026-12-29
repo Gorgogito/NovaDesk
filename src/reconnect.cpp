@@ -156,7 +156,7 @@ void Home::reconnect(const Saved::Device &device) {
         return askForCode(Saved::nameOf(device));
     }
     online=true;
-    field->clear();setup(Role::Viewer,nullptr,device.key);reconnecting=true;
+    field->clear();setup(Role::Viewer,nullptr,device.key);reconnecting=true;dialed=device;
     connect(link,&Link::started,this,[this,device](Config,bool){
         // Reorder only after authentication. Failed attempts stay in place.
         Saved::save(device,false);refreshDevices();

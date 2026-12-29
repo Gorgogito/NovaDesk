@@ -1,5 +1,7 @@
 // Exercise local UI state only. No connection, clipboard access or capture.
 #include "home.h"
+#include "computerchoices.h"
+#include "settingsbackup.h"
 #include "language.h"
 #include "workspace.h"
 #include "brandinfo.h"
@@ -10,6 +12,9 @@
 #include <QDialog>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -298,8 +303,31 @@ int main(int argc,char **argv) {
         QSettings().setValue("darkTheme","sepia");QSettings().setValue("lightTheme","nonsense");QSettings().setValue("darkMode",true);
         styleApp();check(ui::theme()=="dark","A broken setting was not ignored");
         choose("dark");choose("light");
+        // The menu starts with what is in use, and keeps the open page in it.
+        const auto listed=[](QWidget &in,const char *id,const char *title){
+            for (auto *b:in.findChildren<QPushButton *>(id)) if (b->text()==title) return !b->isHidden();
+            throw std::runtime_error("Missing menu item");
+        };
+        check(listed(window,"library","Computers") && listed(window,"library","History") && !listed(window,"library","Recordings") && !listed(window,"library","SSH") && !listed(window,"teamSpace","Teams"),
+              "The menu does not start short");
+        window.findChildren<QPushButton *>("library")[2]->click();settle();
+        check(listed(window,"library","Recordings"),"The open page is not in the menu");
+        button(window,"nav","Home")->click();settle();
+        check(!listed(window,"library","Recordings"),"An unused page stayed in the menu");
+        auto *items=window.findChild<QPushButton *>("menuItems")->menu();
+        const auto toggle=[&](const char *name){emit items->aboutToShow();items->findChild<QAction *>(QString("menu-")+name)->trigger();settle();};
+        toggle("ssh");toggle("history");
+        check(listed(window,"library","SSH") && !listed(window,"library","History"),"The chosen items are not in the menu");
+        {Home again;check(listed(again,"library","SSH"),"The menu forgot what was chosen");}
+        toggle("ssh");toggle("history");toggle("recordings");toggle("teams");
+        check(listed(window,"library","Recordings") && listed(window,"teamSpace","Teams"),"The whole menu does not show");
+        button(window,"library","Computers")->click();settle();
+        auto *advanced=window.findChild<QPushButton *>("advanced");
+        check(!advanced->isChecked() && !pages->currentWidget()->findChild<QTableWidget *>()->isVisible(),"Addresses and host IDs are in the way");
+        capture(&window,"computers-folded");
         for (auto title:{"Computers","History","Recordings"}) {
             button(window,"library",title)->click();settle();
+            if (auto *fold=window.findChild<QPushButton *>("advanced");fold && !fold->isChecked()) {fold->click();settle();}
             check(pages->currentIndex()==4 && pages->currentWidget()->findChild<QTableWidget *>()->isVisible(),
                   "Library navigation failed");
             capture(&window,title);
@@ -467,6 +495,67 @@ int main(int argc,char **argv) {
               connect->mapTo(&recent,QPoint()).x()<card(other.key)->mapTo(&recent,QPoint()).x(),"The latest computer is not first");
         for (int i=0;i<100 && connect->property("statusText")!="Offline";++i) {QThread::msleep(10);settle();}
         check(connect->property("statusText")=="Offline" && connect->accessibleDescription().startsWith("Offline"),"Unreachable computer not marked");
+        // When it was last used, and why it may not answer.
+        QStringList words;
+        for (auto *l:recent.findChildren<QLabel *>("subtle")) if (l->isVisible()) words<<l->toolTip()+l->text();
+        check(words.join(' ').contains("Used today at") && !recent.findChild<QLabel *>("bannerTitle")->isVisible(),"The last visit is missing");
+        QPushButton *why=nullptr;
+        for (auto *b:recent.findChildren<QPushButton *>("link")) if (b->isVisible() && b->accessibleName()=="Why "+contact.name+" does not answer") why=b;
+        check(why,"Nothing explains a computer that does not answer");
+        why->click();settle();
+        auto *reasons=recent.findChild<QDialog *>("offlineHelp");
+        check(reasons && reasons->isVisible() && button(*reasons,"primary","Wake up")->isVisible(),"No reasons or nothing to do about them");
+        capture(reasons,"offline");reasons->reject();settle();
+        // Preferences of one computer.
+        check(ComputerChoices::of(contact)==ComputerChoices(),"A computer starts with preferences");
+        {
+            ComputerChoicesDialog dialog(contact,&recent);dialog.setAttribute(Qt::WA_DeleteOnClose,false);dialog.show();settle();
+            auto *height=dialog.findChild<QComboBox *>("choiceHeight");height->setCurrentIndex(height->findData(720));
+            auto *rate=dialog.findChild<QComboBox *>("choiceRate");rate->setCurrentIndex(rate->findData(30));
+            dialog.findChild<QCheckBox *>("choiceMuted")->setChecked(true);
+            capture(&dialog,"computer-preferences");
+            button(dialog,"primary","Save")->click();settle();
+        }
+        const ComputerChoices chosen{{},false,true,30,720,0};
+        check(ComputerChoices::of(contact)==chosen && ComputerChoices::of(other)==ComputerChoices(),"The preferences of one computer were not kept apart");
+        Saved::Device byName;byName.name="Laptop";
+        check(chosen.save(byName) && ComputerChoices::of(byName)==chosen && ComputerChoices().save(byName) && ComputerChoices::of(byName)==ComputerChoices(),
+              "One that is known by its name has no preferences");
+        // The backup has the settings and nothing that lets anyone in.
+        {
+            QSettings prefs;
+            const auto before=prefs.value("computers");
+            prefs.setValue("mbps",25);prefs.setValue("textSize",115);prefs.remove("resolution");prefs.setValue("sshDoor",true);
+            prefs.setValue("idaccess/id","123412341234");prefs.setValue("agents/key","SECRETKEY");prefs.setValue("allowWindowsSecurity",true);
+            prefs.setValue("sshHosts",QByteArray(R"([{"id":"a1","name":"Box","host":"10.0.0.5","user":"me","port":22,"environment":["TOKEN=SECRETENV"]}])"));
+            Saved::setNickname(contact.key,"Workshop");
+            const auto file=SettingsBackup::write();
+            for (const char *hidden:{"SECRET","123412341234","sshDoor","allowWindowsSecurity","idaccess","agents","reconnect","routes"})
+                check(!file.contains(hidden),"The backup has something that must stay here");
+            check(!file.contains(contact.key.toBase64()) && !file.contains(contact.key.toHex()),"The backup has a whole key");
+            prefs.setValue("mbps",300);prefs.setValue("resolution",720);prefs.remove("textSize");prefs.setValue("sshHosts",QByteArray("[]"));
+            prefs.setValue("computers",QByteArray(R"([{"name":"Added later","group":"","mac":"","host":"","deviceId":""}])"));
+            Saved::setNickname(contact.key,{});ComputerChoices().save(contact);
+            QString why;
+            const auto content=SettingsBackup::read(file,&why);
+            check(content && SettingsBackup::apply(*content),"The backup does not come back");
+            prefs.sync();
+            const auto rows=QJsonDocument::fromJson(prefs.value("computers").toByteArray()).array();
+            check(prefs.value("mbps").toInt()==25 && prefs.value("textSize").toInt()==115 && !prefs.contains("resolution") && Saved::nameOf(contact)=="Workshop" &&
+                  ComputerChoices::of(contact)==chosen && prefs.value("sshHosts").toByteArray().contains("10.0.0.5"),"The settings are not as they were");
+            check(rows.size()==3 && rows[0].toObject()["name"]=="Added later","Restoring lost a computer");
+            // Files from elsewhere.
+            for (const QByteArray &bad:{QByteArray("nothing"),QByteArray("{}"),QByteArray(R"({"kind":"NovaDesk settings","version":2,"settings":{}})")}) {
+                why.clear();check(!SettingsBackup::read(bad,&why) && !why.isEmpty(),"A wrong file was read");
+            }
+            const auto odd=SettingsBackup::read(R"({"kind":"NovaDesk settings","version":1,"settings":{"mbps":99999,"mode":"x","darkTheme":"nonsense","sshDoor":true,
+                "idaccess/on":true,"textSize":130},"sshHosts":[{"id":"x","host":"","user":""}],"computers":[{"name":"A","host":"http://x/"}],
+                "computerNames":{"../../x":"y"},"computerChoices":{"zz":{"fps":30}}})",&why);
+            check(odd && odd->count()==1 && odd->settings.size()==1 && odd->settings["textSize"].toInt()==130,"Impossible settings were taken over");
+            for (const char *key:{"mbps","textSize","sshHosts","sshDoor","idaccess","agents","allowWindowsSecurity"}) prefs.remove(key);
+            prefs.setValue("computers",before);Saved::setNickname(contact.key,{});ComputerChoices().save(contact);prefs.sync();
+            check(recent.findChild<QPushButton *>("saveSettings") && recent.findChild<QPushButton *>("restoreSettings"),"The backup has no buttons");
+        }
         for (bool dark:{true,false}) {
             button(recent,"theme",dark?"Dark theme":"Light theme")->click();settle();
             for (bool compactMode:{false,true}) {

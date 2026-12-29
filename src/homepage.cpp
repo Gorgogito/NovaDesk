@@ -5,6 +5,7 @@
 #include "brandinfo.h"
 #include "code.h"
 #include "computers.h"
+#include "computerchoices.h"
 #include "deviceid.h"
 #include "idaccess.h"
 #include "wake.h"
@@ -155,6 +156,7 @@ QWidget *Home::connectPage() {
     connect(computers,&ComputerGrid::chosen,this,&Home::openComputer);
     connect(computers,&ComputerGrid::menuWanted,this,&Home::computerMenu);
     connect(computers,&ComputerGrid::wakeWanted,this,&Home::wakeComputer);
+    connect(computers,&ComputerGrid::whyWanted,this,&Home::explainOffline);
     return scrolling(page);
 }
 void Home::fillStep(QLabel *step,int number,bool done) {
@@ -186,7 +188,7 @@ void Home::updateHome() {
     const bool personal=!team->signedIn() && !team->managed();
     const bool permit=team->role()!="guest" && team->role()!="viewer";
     const bool visiting=!sessions.isEmpty();
-    computersArea->setVisible(personal && computers->count()>0);
+    computersArea->setVisible(personal && computers->count()>0);fitHome();
     howTo->setVisible(personal && !computers->count() && !visiting);
     sessionCard->setVisible(visiting);
     sessionList->setText(sessions.size()==1?tr("Show window"):tr("Open windows (%1)").arg(sessions.size()));
@@ -251,6 +253,8 @@ void Home::computerMenu(const Saved::Device &device,QMenu *menu) {
         wake->setToolTip(device.wake.isEmpty()?tr("Connect once while it is on, so that this computer learns how to wake it. Both need this version."):
                                                tr("Works in the same local network, if that computer is set up for Wake-on-LAN."));
     }
+    menu->addAction(ui::glyph(Icon::Sliders),tr("Preferences…"),this,[this,device]{(new ComputerChoicesDialog(device,this))->open();})
+        ->setObjectName("computerChoices");
     menu->addAction(ui::glyph(Icon::Trash,Tone::Danger),tr("Remove from this list…"),this,[this,device,name]{
         if (QMessageBox::question(this,tr("Remove computer"),tr("Remove %1 from this list? To connect again, you need a new code from it.").arg(name),
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
@@ -258,8 +262,44 @@ void Home::computerMenu(const Saved::Device &device,QMenu *menu) {
         for (const auto &h:SshHosts::devices()) if (h.device==device.key) Secrets::remove(h.account());
         if (device.key.isEmpty()) IdAccess::forget(IdAccess::idOf(device.name));
         if (!Saved::remove(device,false)) return showNotice(tr("Could not remove this computer."));
+        ComputerChoices().save(device);
         refreshDevices();
     })->setObjectName("removeComputer");
+}
+// From here an answer that does not come looks the same for each of these, so
+// it names them all, the likely ones first, with what helps.
+void Home::explainOffline(const Saved::Device &device) {
+    const auto name=Saved::nameOf(device);
+    auto *dialog=new QDialog(this);dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setObjectName("offlineHelp");
+    dialog->setWindowTitle(tr("%1 does not answer").arg(name));dialog->setMinimumWidth(ui::dp(500));
+    auto *v=column(dialog,22,14);
+    v->addWidget(new Elided(dialog->windowTitle(),"title"));
+    v->addWidget(label(tr("From here it is not possible to tell which of these it is. Look at them in this order:"),"note"));
+    const auto cause=[&](Icon glyph,const QString &title,const QString &help) {
+        auto *r=row(v,12);r->addWidget(tile(glyph,36,19),0,Qt::AlignTop);
+        auto *words=column(nullptr,0,2);r->addLayout(words,1);
+        words->addWidget(label(title,"rowTitle"));words->addWidget(label(help,"note"));
+    };
+    cause(Icon::Moon,tr("It is off or asleep"),device.wake.isEmpty()?
+        tr("Turn it on there. Once you have connected while it is on, this computer may learn how to wake it."):
+        tr("Try to wake it up from here. That works in the same local network, if it is set up for Wake-on-LAN."));
+    cause(Icon::Window,tr("%1 is not open there").arg(product),
+        tr("After a restart, someone has to sign in first. To avoid that, turn on Open when I sign in there, in Settings, General."));
+    cause(Icon::Users,tr("It is busy"),tr("Someone may be connected to it, or it is sharing its screen. Try again when they finish."));
+    if (device.local) cause(Icon::Wifi,tr("You are on another network"),tr("This computer was saved for the same network only. Join that network, or connect with a new code over the internet."));
+    else if (relayAccess()==RelayAccess::Disabled) cause(Icon::Globe,tr("Internet connections are off here"),tr("Only computers on the same network can be reached. You can turn them on in Settings, Connection."));
+    else cause(Icon::Globe,tr("One of the two has no internet"),tr("Check the connection here, and that the other computer is online."));
+    auto *actions=row(v);
+    auto *test=button(tr("Check my connection"));test->setAutoDefault(false);actions->addWidget(test);
+    connect(test,&QPushButton::clicked,this,[this,dialog]{dialog->accept();checkConnection();});
+    actions->addStretch();
+    auto *close=button(tr("Close"));close->setAutoDefault(false);actions->addWidget(close);
+    connect(close,&QPushButton::clicked,dialog,&QDialog::reject);
+    if (!device.wake.isEmpty()) {
+        auto *wake=button(tr("Wake up"),"primary");wake->setDefault(true);actions->addWidget(wake);
+        connect(wake,&QPushButton::clicked,this,[this,dialog,device]{dialog->accept();wakeComputer(device);});
+    }
+    dialog->open();fitDialog(dialog);
 }
 // Nothing answers a wake packet, so look whether the computer comes.
 void Home::wakeComputer(const Saved::Device &device) {

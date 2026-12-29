@@ -1,4 +1,5 @@
 #include "workspace.h"
+#include "saveddevices.h"
 #include "wake.h"
 #include "language.h"
 #include "brandinfo.h"
@@ -965,6 +966,7 @@ bool Library::matches(const QString &row,const QStringList &terms) {
     });
 }
 void Library::filterBy(const QString &query) {
+    if (unfold) unfold(true);
     auto *search=content->findChild<QLineEdit *>("filter");
     search->setText(query);search->setFocus();search->selectAll();
 }
@@ -972,11 +974,12 @@ QString Library::filterText() const {
     return content->findChild<QLineEdit *>("filter")->text();
 }
 void Library::addComputer() {
-    if (auto *add=content->findChild<QPushButton *>("primary");add && section==Computers) add->click();
+    if (auto *add=content->findChild<QPushButton *>("primary");add && section==Computers) {unfold(true);add->click();}
 }
 void Library::render(bool keepFilter) {
     const auto previous=content && keepFilter?filterText():QString();
     if (content) {content->hide();content->deleteLater();}
+    unfold={};
     status->clear();
     content=new QWidget;
     auto *v=new QVBoxLayout(content);v->setContentsMargins(0,0,0,0);v->setSpacing(10);
@@ -1260,8 +1263,24 @@ void Library::shells(QVBoxLayout *v) {
     // The first one is ready to open.
     if (t->rowCount()) t->setCurrentCell(0,0);
 }
-void Library::personal(QVBoxLayout *v) {
-    v->addWidget(caption(tr("Computers without NovaDesk"),"heading"));
+void Library::personal(QVBoxLayout *page) {
+    if (Saved::devices(false).isEmpty())
+        page->addWidget(caption(tr("The computers you connect to with a code or an ID appear here, ready for the next time.")));
+    // Addresses, host IDs and signatures are for few people, so they wait
+    // behind one line until there is something in them.
+    auto *fold=action(page,tr("Advanced: computers without NovaDesk"),[]{},"link");page->setAlignment(fold,Qt::AlignLeft);
+    fold->setObjectName("advanced");fold->setCheckable(true);
+    fold->setToolTip(tr("Open other computers with VNC or Windows Remote Desktop, or wake them up over the network."));
+    auto *part=new QWidget;page->addWidget(part,1);
+    auto *v=new QVBoxLayout(part);v->setContentsMargins(0,0,0,0);v->setSpacing(10);
+    auto *rest=new QWidget;rest->setSizePolicy(QSizePolicy::Preferred,QSizePolicy::Expanding);page->addWidget(rest,1);
+    unfold=[this,fold,part,rest](bool on) {
+        unfolded=on;fold->setChecked(on);part->setVisible(on);rest->setVisible(!on);
+        fold->setIcon(ui::glyph(on?ui::Icon::Down:ui::Icon::Chevron,ui::Tone::Accent));
+        fold->setAccessibleDescription(on?tr("Shown"):tr("Hidden"));
+    };
+    connect(fold,&QPushButton::clicked,this,[this](bool on){unfold(on);});
+    unfold(unfolded || !load("computers").isEmpty());
     v->addWidget(caption(tr("Open them with VNC or Windows Remote Desktop, or wake them up over the network.")));
     auto *t=table(v,{tr("Computer"),tr("Group"),tr("MAC address"),tr("Host or IP"),tr("Host ID")});
     t->setMinimumHeight(ui::dp(190));

@@ -19,6 +19,7 @@ struct Device {
     QString account;
     // What wakes a computer we visit, as it told us. See wake.h.
     QByteArray wake;
+    qint64 used=0; // When this one last connected to a computer we visit, in seconds.
     bool restore(Config &cfg,const QVector<Display> &available) const;
     // The same when the displays it was allowed to see are not all there, such
     // as with the lid closed or the monitor off. Only a device that may control

@@ -169,7 +169,7 @@ bool Home::expectResume(const ViewingSession &client) {
     const auto ticket=client.transport->resumption();
     if (!ticket.valid()) return false;
     Comeback next;
-    next.resume=ticket;next.until=ticket.until;next.privacy=client.privacyWanted;
+    next.resume=ticket;next.until=ticket.until;next.privacy=client.privacyWanted;next.dialed=client.dialed;
     for (auto *w:client.windows())
         next.windows.append({w->normalGeometry(),!w->isHidden() && !w->isMinimized(),w->isFullScreen(),w->isMaximized()});
     comeback=std::move(next);
@@ -180,7 +180,7 @@ void Home::resumeVisit() {
     online=true;
     const auto ticket=comeback->resume;
     setup(Role::Viewer);
-    reconnecting=true;
+    reconnecting=true;dialed=comeback->dialed;
     status(tr("Reconnecting"),tr("The connection was lost. The visit continues by itself as soon as the host answers."));
     QMetaObject::invokeMethod(link,[l=link,ticket]{l->resume(ticket);});
 }

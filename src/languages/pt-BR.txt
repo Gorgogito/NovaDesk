@@ -524,7 +524,34 @@ Compartilhamento de arquivos
 Controles de jogo
 Modo de privacidade
 Encerrando o acesso…
+
+
+
+Abrir janelas em
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Limite de velocidade para cada tela
+
+
+
+Salvar
+
+
+
+
+
 Mais
+
+
 Ativar pela rede
 
 
@@ -947,10 +974,26 @@ Renomear…
 Renomear computador
 Nome neste computador
 
+
 Remover desta lista…
 Remover computador
 Remover %1 desta lista? Para conectar de novo, você precisará de um novo código dele.
 Não foi possível remover este computador.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Não foi possível alcançar a rede.
 
 
@@ -1027,7 +1070,6 @@ A outra pessoa pode
 
 Desativar
 
-Salvar
 
 
 
@@ -1216,7 +1258,6 @@ RTT da rede
 Aguardando atualizações
 p95   /   Últimos 60 segundos
 meta de 20 ms
-%1 fps
 Vídeo
 Codificação
 Decodificação
@@ -1302,7 +1343,6 @@ Tamanho da imagem
 resolução tamanho pixels qualidade ajustes
 Imagens por segundo
 taxa de quadros fps ajustes
-Limite de velocidade para cada tela
 taxa de bits bitrate ritmo mbps ajustes largura de banda meta
 Conectar pela internet
 configurações retransmissores públicos privada n0 rede remoto permitir
@@ -1496,6 +1536,8 @@ Digitado em %1. Devolva a credencial quando terminar.
 Controles da sessão (%1)
 Ocultar botão
 Restaure os controles com %1
+
+
 Mecanismo de vídeo: %1
 Restaurar padrões
 Restaurar os ajustes de imagem e conexão
@@ -1521,8 +1563,16 @@ As configurações de inicialização do seu sistema desativaram o %1. Primeiro 
 Não foi possível mudar isto. Verifique as configurações de inicialização do sistema.
 Reabrir as últimas sessões
 As sessões que estavam abertas voltam quando o %1 inicia, com suas janelas e telas virtuais.
-Abrir janelas em
 A tela onde os outros computadores aparecem.
+Escolher…
+
+
+
+
+
+
+
+
 Não foi possível mudar qual app abre os links de convite.
 Abrir links de convite aqui
 Links que começam com nova:// abrem no %1, já preenchidos. Você ainda escolhe Conectar.
@@ -1582,6 +1632,15 @@ Para vídeo e jogos fluidos. Muda para Equilibrado se o computador precisar.
 Mantém pequenos detalhes nítidos no movimento. Muda para Equilibrado em computadores sem suporte.
 Mantém as cores exatas. Imagens em movimento podem usar muitos dados.
 Mantém o texto nítido e economiza dados enviando apenas as partes da tela que mudam.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Seu espaço de trabalho desativou isto.
 
 Nenhum ainda. Cada conexão pede primeiro. Para deixar um dos seus computadores entrar a qualquer momento, escolha Sempre permitir este computador quando ele se conectar.
@@ -1738,7 +1797,6 @@ server.example.org ou 192.168.1.20
 Seu nome de usuário lá
 Chaves usuais e o agente de chaves
 Arquivos de chave
-Escolher…
 Nova chave…
 Escolha chaves privadas
 Mais ajustes
@@ -2489,7 +2547,6 @@ Check-in
 Agendamento
 Buscar em todas as colunas
 Exportar atividade
-JSON (*.json)
 A exportação falhou
 Texto e imagens da área de transferência
 Arquivos e impressão de PDF
@@ -2789,7 +2846,11 @@ Abrir arquivos
 Editar…
 Remover…
 Criar uma chave…
-Computadores sem NovaDesk
+
+
+
+
+
 Abra-os com VNC ou Área de Trabalho Remota do Windows, ou ative-os pela rede.
 Endereço MAC
 Host ou IP

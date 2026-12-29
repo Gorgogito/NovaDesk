@@ -524,7 +524,34 @@ Compartir archivos
 Controles de juego
 Modo de privacidad
 Terminando la sesión…
+Preferencias de %1
+Se aplican cada vez que te conectas a este equipo desde aquí. Los demás se abren como siempre.
+Como siempre
+Abrir ventanas en
+La pantalla de aquí donde aparece este equipo.
+%1 (no conectada)
+Abrir en pantalla completa
+Si hay varias pantallas, cada una llena un monitor, si alcanzan.
+Empezar sin sonido
+Puedes activarlo durante la sesión.
+Tamaño máximo de imagen
+Una más pequeña usa menos datos. La pantalla de allá no cambia.
+Máximo de imágenes por segundo
+Menos imágenes usan menos datos y exigen menos a los dos equipos.
+%1 fps
+Límite de velocidad por pantalla
+Para conexiones lentas o con datos limitados.
+Los límites del otro equipo siempre se respetan. El tamaño máximo y el límite de velocidad necesitan que allá también esté esta versión.
+Volver a poner todo como siempre
+Guardar
+No se pudo guardar. Inténtalo de nuevo.
+Sin usar todavía
+Usado hoy a las %1
+Usado ayer a las %1
+Usado el %1
 Más
+¿Por qué?
+Por qué %1 no responde
 Encender
 Encender %1
 Funciona en la misma red local, si ese equipo está configurado para Wake-on-LAN.
@@ -947,10 +974,26 @@ Cambiar nombre…
 Cambiar nombre del equipo
 Nombre en este equipo
 Conéctate una vez mientras esté encendido para que este equipo aprenda a encenderlo. Ambos necesitan esta versión.
+Preferencias…
 Quitar de esta lista…
 Quitar equipo
 ¿Quitar %1 de esta lista? Para volver a conectarte, necesitarás un código nuevo de ese equipo.
 No se pudo quitar este equipo.
+%1 no responde
+Desde aquí no se puede saber cuál de estas causas es. Revísalas en este orden:
+Está apagado o suspendido
+Enciéndelo allá. Cuando te conectes con él encendido, este equipo podrá aprender a encenderlo.
+Prueba a encenderlo desde aquí. Funciona en la misma red local, si está preparado para Wake-on-LAN.
+%1 no está abierto allá
+Después de reiniciar, alguien tiene que iniciar sesión allá. Para que NovaDesk se abra solo en ese momento, activa allá «Abrir al iniciar sesión», en Ajustes, General.
+Está ocupado
+Puede que alguien esté conectado a él o que esté compartiendo su pantalla. Inténtalo de nuevo cuando terminen.
+Estás en otra red
+Este equipo se guardó solo para la misma red. Conéctate a esa red o usa un código nuevo por internet.
+Las conexiones por internet están desactivadas aquí
+Solo puedes llegar a equipos de la misma red. Puedes activarlas en Ajustes, Conexión.
+Uno de los dos no tiene internet
+Revisa la conexión de aquí y que el otro equipo tenga internet.
 No se pudo llegar a la red.
 Se pidió a %1 que se encienda. Espera un minuto y luego elige Conectar.
 Se pidió a %1 que se encienda. Puede tardar unos minutos.
@@ -1027,7 +1070,6 @@ Ven todas las pantallas y no pueden cambiar nada.
 Funciona mientras %1 esté abierto aquí, también en segundo plano, con una sesión iniciada y la pantalla desbloqueada.
 Desactivar
 No se pudo cambiar. Inténtalo de nuevo.
-Guardar
 Activar
 Las dos contraseñas son distintas.
 Contraseña del otro equipo
@@ -1216,7 +1258,6 @@ RTT de red
 Esperando actualizaciones
 p95   /   Últimos 60 segundos
 objetivo de 20 ms
-%1 fps
 Video
 Codificación
 Decodificación
@@ -1302,7 +1343,6 @@ Tamaño de imagen
 resolución tamaño píxeles calidad ajustes
 Imágenes por segundo
 frecuencia fotogramas fps ajustes
-Límite de velocidad por pantalla
 bitrate ritmo mbps ajustes ancho de banda objetivo
 Conectar por Internet
 ajustes público retransmisores privado n0 red remoto permitir
@@ -1496,6 +1536,8 @@ Escrito en %1. Devuelve la credencial cuando termines.
 Controles de sesión (%1)
 Ocultar botón
 Recupera los controles con %1
+Este archivo no contiene ajustes de NovaDesk.
+Este archivo se creó con una versión más nueva. Primero actualiza NovaDesk aquí.
 Motor de video: %1
 Restablecer
 Restaurar los ajustes de imagen y conexión
@@ -1521,8 +1563,16 @@ Los ajustes de arranque de tu sistema desactivaron %1. Actívalo primero allí.
 No se pudo cambiar. Revisa los ajustes de arranque de tu sistema.
 Volver a abrir las últimas sesiones
 Las sesiones que estaban abiertas vuelven al iniciar %1, con sus ventanas y pantallas virtuales.
-Abrir ventanas en
 La pantalla donde aparecen los otros equipos.
+Elegir…
+Opciones del menú
+Las que no usas quedan ocultas. La búsqueda con Ctrl+K las encuentra igual.
+Guardar…
+Guardar los ajustes en un archivo
+Restaurar…
+Restaurar los ajustes desde un archivo
+Copia de seguridad de los ajustes
+Sin contraseñas, claves, tu ID ni quién puede conectarse. Eso nunca sale de este equipo.
 No se pudo cambiar qué app abre los enlaces de invitación.
 Abrir aquí los enlaces de invitación
 Los enlaces que empiezan por nova:// se abren en %1, ya rellenados. Tú eliges Conectar.
@@ -1582,6 +1632,15 @@ Para video y juegos fluidos. Cambia a Equilibrado si tu equipo lo necesita.
 Mantiene nítidos los pequeños detalles en movimiento. Cambia a Equilibrado en equipos no compatibles.
 Mantiene los colores exactos. Las imágenes en movimiento pueden usar muchos datos.
 Mantiene el texto nítido y ahorra datos enviando solo las partes de la pantalla que cambian.
+JSON (*.json)
+Los ajustes se guardaron en %1.
+No se pudo guardar el archivo. Elige otra carpeta.
+Primero termina las sesiones abiertas, porque %1 se reinicia después de esto.
+No se pudo leer este archivo.
+una fecha desconocida
+Restaurar los ajustes
+¿Restaurar los ajustes del %1? Reemplazan los de este equipo. Los equipos guardados y las contraseñas quedan como están, y %2 se reinicia.
+No se pudieron guardar todos los ajustes. Inténtalo de nuevo.
 Tu espacio de trabajo lo desactivó.
 Aún ninguno. Las conexiones con código preguntan primero; las de ID y contraseña, no.
 Aún ninguno. Cada conexión pregunta primero. Para que uno de tus equipos entre en cualquier momento, elige Permitir siempre este equipo cuando se conecte.
@@ -1738,7 +1797,6 @@ server.example.org o 192.168.1.20
 Tu nombre de usuario allí
 Claves habituales y el agente de claves
 Archivos de clave
-Elegir…
 Clave nueva…
 Elegir claves privadas
 Más ajustes
@@ -2489,7 +2547,6 @@ Contacto
 Cita
 Buscar en todas las columnas
 Exportar actividad
-JSON (*.json)
 Falló la exportación
 Texto e imágenes del portapapeles
 Archivos e impresión de PDF
@@ -2789,7 +2846,11 @@ Abrir archivos
 Editar…
 Quitar…
 Crear una clave…
-Equipos sin NovaDesk
+Los equipos a los que te conectas con un código o un ID aparecen aquí, listos para la próxima vez.
+Avanzado: equipos sin NovaDesk
+Abre otros equipos con VNC o Escritorio remoto de Windows, o enciéndelos por la red.
+Visible
+Oculto
 Ábrelos con VNC o con Escritorio remoto de Windows, o enciéndelos a través de la red.
 Dirección MAC
 Host o IP

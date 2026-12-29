@@ -524,7 +524,34 @@ Pady do gier: %1
 Pady do gier
 Tryb prywatności
 Kończenie wizyty…
+
+
+
+Otwieraj okna na
+
+
+
+
+
+
+
+
+
+
+%1 fps
+Limit szybkości dla każdego ekranu
+
+
+
+Zapisz
+
+
+
+
+
 Więcej
+
+
 Wybudź
 
 
@@ -947,10 +974,26 @@ Zmień nazwę…
 Zmiana nazwy komputera
 Nazwa na tym komputerze
 
+
 Usuń z tej listy…
 Usuń komputer
 Usunąć %1 z tej listy? Aby połączyć się ponownie, potrzebujesz nowego kodu z tego komputera.
 Nie można usunąć tego komputera.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Nie można połączyć się z siecią.
 
 
@@ -1027,7 +1070,6 @@ Druga strona może
 
 Wyłącz
 
-Zapisz
 
 
 
@@ -1216,7 +1258,6 @@ RTT sieci
 Czekanie na zmiany
 p95   /   Ostatnie 60 sekund
 cel 20 ms
-%1 fps
 Wideo
 Kodowanie
 Dekodowanie
@@ -1302,7 +1343,6 @@ Rozmiar obrazu
 rozdzielczość rozmiar piksele jakość ustawienia
 Obrazy na sekundę
 liczba klatek fps ustawienia
-Limit szybkości dla każdego ekranu
 bitrate tempo mbps ustawienia przepustowość cel
 Połączenia przez internet
 ustawienia publiczne przekaźniki prywatne n0 sieć zdalne zezwól
@@ -1496,6 +1536,8 @@ Wpisano w %1. Po zakończeniu zwróć dane logowania.
 Sterowanie sesją (%1)
 Ukryj przycisk
 Przywróć sterowanie skrótem %1
+
+
 Silnik wideo: %1
 Przywróć domyślne
 Przywróć ustawienia obrazu i połączenia
@@ -1521,8 +1563,16 @@ Ustawienia autostartu Twojego systemu wyłączają %1. Najpierw włącz go tam.
 Nie można tego zmienić. Sprawdź ustawienia autostartu systemu.
 Otwieraj ponownie ostatnie sesje
 Sesje, które były otwarte, wracają po uruchomieniu %1, razem z oknami i ekranami wirtualnymi.
-Otwieraj okna na
 Ekran, na którym pojawiają się inne komputery.
+Wybierz…
+
+
+
+
+
+
+
+
 Nie można zmienić aplikacji otwierającej linki z zaproszeniami.
 Otwieraj tutaj linki z zaproszeniami
 Linki zaczynające się od nova:// otwierają się w %1 z wypełnionymi danymi. Nadal to Ty wybierasz Połącz.
@@ -1582,6 +1632,15 @@ Do płynnego wideo i gier. Przełącza na Zrównoważone, jeśli Twój komputer 
 Zachowuje wyraźne drobne szczegóły w ruchu. Na nieobsługiwanych komputerach przełącza na Zrównoważone.
 Zachowuje dokładne kolory. Ruchome obrazy mogą zużywać dużo danych.
 Zachowuje ostry tekst i oszczędza dane, wysyłając tylko zmieniające się części ekranu.
+JSON (*.json)
+
+
+
+
+
+
+
+
 Twoja przestrzeń robocza to wyłączyła.
 
 Jeszcze żadnych. Każde połączenie najpierw pyta. Aby wpuszczać jeden ze swoich komputerów w każdej chwili, wybierz Zawsze wpuszczaj ten komputer, gdy się łączy.
@@ -1738,7 +1797,6 @@ server.example.org lub 192.168.1.20
 Twoja nazwa użytkownika na tamtym komputerze
 Zwykłe klucze i agent kluczy
 Pliki kluczy
-Wybierz…
 Nowy klucz…
 Wybierz klucze prywatne
 Więcej ustawień
@@ -2489,7 +2547,6 @@ Meldunek
 Termin
 Szukaj we wszystkich kolumnach
 Eksportuj aktywność
-JSON (*.json)
 Eksport nie powiódł się
 Tekst i obrazy ze schowka
 Pliki i drukowanie PDF
@@ -2789,7 +2846,11 @@ Otwórz pliki
 Edytuj…
 Usuń…
 Utwórz klucz…
-Komputery bez NovaDesk
+
+
+
+
+
 Otwieraj je przez VNC lub Pulpit zdalny Windows albo wybudzaj je przez sieć.
 Adres MAC
 Host lub IP

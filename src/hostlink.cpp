@@ -233,8 +233,28 @@ void Link::refitDisplay(int i,const Display &now) {
     else if (rates[i]!=cfg.fps) senders[i]->setFrameRate(rates[i]);
     emit displayChanged(i,d);
 }
+// Host: starts the capture of each display again with what the viewer wished
+// for, within what was approved here.
+void Link::grantPicture() {
+    auto &c=*controls;
+    if (!c.approvedMbps) {c.approvedHeight=cfg.resolution;c.approvedMbps=cfg.mbps;}
+    c.pictureWished=false;
+    const int height=!c.pictureHeight?c.approvedHeight:c.approvedHeight?qMin(c.approvedHeight,c.pictureHeight):c.pictureHeight;
+    const int speed=c.pictureMbps?qMin(c.approvedMbps,c.pictureMbps):c.approvedMbps;
+    if (height==cfg.resolution && speed==cfg.mbps) return;
+    c.pictureAt=micros();
+    qCInfo(lcCapture).noquote()<<tag()<<"sends pictures as the viewer wished:"<<(height?QString("%1p").arg(height):QString("full size"))
+                               <<QString("at up to %1 Mbps.").arg(speed);
+    QVector<QSize> before;
+    for (int i=0;i<cfg.screens.size();++i) before.append(cfg.streamSize(i));
+    const bool faster=speed!=cfg.mbps;
+    cfg.resolution=height;cfg.mbps=speed;
+    for (int i=0;i<cfg.screens.size() && phase==Phase::Live;++i)
+        if (present(i) && !cfg.screens[i].virtualScreen && (faster || cfg.streamSize(i)!=before[i])) refitDisplay(i,Display(cfg.screens[i]));
+}
 bool Link::resizeView(int i,const QByteArray &b) {
-    if (!(abilities()&DisplayModes) || !controls->modesOffered || cfg.screens[i].virtualScreen) return false;
+    const bool changeable=((abilities()&DisplayModes) && controls->modesOffered) || controls->pictureSent;
+    if (!changeable || cfg.screens[i].virtualScreen) return false;
     const QSize size(qFromBigEndian<quint16>(b.constData()+6),qFromBigEndian<quint16>(b.constData()+8));
     Config next=cfg;next.screens[i].pixels=size;
     if (!supported(size) || !next.supportedDisplays()) return false;
@@ -298,6 +318,17 @@ void Link::restoreDisplayMode(int id) {
     if (hosting || phase!=Phase::Live || !can(DisplayModes) || !present(id)) return;
     send(Machine,0,op(W::RestoreMode,byte(id)));
 }
+void Link::wishPicture(int height,int mbps) {
+    auto &c=*controls;
+    if (hosting) return;
+    c.pictureHeight=height;c.pictureMbps=mbps;c.pictureWished=true;
+    if (phase!=Phase::Live || !can(PictureWishes)) return; // viewerControls() asks once it can.
+    c.pictureWished=false;
+    // Nothing to ask for, and nothing to take back.
+    if (!height && !mbps && !c.pictureSent) return;
+    c.pictureSent=true;
+    send(Machine,0,W::picture(height,mbps));
+}
 void Link::requestPower(int action) {
     if (hosting || phase!=Phase::Live || !can(PowerControl) || !oneAction(action) || !(controls->actions&action)) return;
     send(Machine,0,op(W::AskPower,byte(action)));
@@ -313,6 +344,7 @@ void Link::viewerControls() {
     }
     if (!can(PowerControl) && c.actions) {c.actions=0;emit powerOffered(0);}
     if (!can(ArrangeDisplays) && !c.spots.isEmpty()) {c.spots.clear();c.nextSpots=0;emit displayLayout(0,{});}
+    if (c.pictureWished) wishPicture(c.pictureHeight,c.pictureMbps);
     if (can(ResumeVisit) && c.viewerSeed.isEmpty() && !c.resumeWithdrawn) {
         c.viewerSeed=randomBytes(32);
         const auto key=publicKeyOf(c.viewerSeed);
@@ -358,6 +390,11 @@ bool Link::machineMessage(const QByteArray &b) {
             armResume(b.mid(1));
             return true;
         case W::AskLayout: return layoutMessage(b);
+        case W::AskPicture:
+            if (!W::readPicture(b,c.pictureHeight,c.pictureMbps)) return false;
+            // Capture starts again for each, so hostTick() keeps them apart.
+            c.pictureWished=true;
+            return true;
         }
         return false;
     }
@@ -474,6 +511,8 @@ void Link::withdrawHostControls() {
 }
 void Link::hostTick(qint64 now) {
     if (asking() && now>=controls->deadline) answerRequest(false);
+    // Not in the middle of another change to a display.
+    if (auto &c=*controls;c.pictureWished && !c.applying && !stalledAt && now-c.pictureAt>=2000000) grantPicture();
 }
 // Called as the session ends, before anything else goes.
 void Link::endHostControls(QString &message) {
@@ -501,6 +540,8 @@ void Link::endHostControls(QString &message) {
             if (o.durationSeconds) t.until=qMin(t.until,startedAt+qint64(o.durationSeconds)*1000000);
             if (o.idleSeconds) t.until=qMin(t.until,activeAt+qint64(o.idleSeconds)*1000000);
             t.cfg=cfg;
+            // The viewer says again what it wishes for.
+            if (c.approvedMbps) {t.cfg.resolution=c.approvedHeight;t.cfg.mbps=c.approvedMbps;}
             t.cfg.screens.resize(qMin<qsizetype>(originals,t.cfg.screens.size()));
             for (int i=0;i<t.cfg.screens.size();++i) if (!c.screens[i].before.id.isEmpty()) t.cfg.screens[i]=c.screens[i].before;
         }

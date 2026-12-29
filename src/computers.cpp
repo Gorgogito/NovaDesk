@@ -2,12 +2,25 @@
 #include "language.h"
 #include "idaccess.h"
 #include "parts.h"
+#include <QDateTime>
 #include <QGridLayout>
+#include <QLocale>
 #include <QMenu>
 #include <QResizeEvent>
 
 namespace nova {
 using namespace parts;
+namespace {
+QString lastUsed(qint64 seconds) {
+    if (!seconds) return tr("Not used yet");
+    const auto at=QDateTime::fromSecsSinceEpoch(seconds);
+    const QLocale locale(Language::current());
+    const auto time=locale.toString(at.time(),QLocale::ShortFormat);
+    const auto days=at.date().daysTo(QDate::currentDate());
+    return days==0?tr("Used today at %1").arg(time):days==1?tr("Used yesterday at %1").arg(time):
+        tr("Used on %1").arg(locale.toString(at.date(),QLocale::ShortFormat));
+}
+}
 class ComputerGrid::Card final : public QFrame {
 public:
     Card(ComputerGrid *owner,const Saved::Device &device,bool latest):QFrame(owner),device(device) {
@@ -31,6 +44,11 @@ public:
             if (menu->isEmpty()) menu->deleteLater();
             else menu->popup(more->mapToGlobal(QPoint(0,more->height()+2)));
         });
+        auto *past=row(v,8);
+        last=new Elided({},"subtle");past->addWidget(last,1);
+        why=button(tr("Why?"),"link");why->setProperty("inline",true);why->setAccessibleName(tr("Why %1 does not answer").arg(Saved::nameOf(device)));
+        why->hide();past->addWidget(why);
+        QObject::connect(why,&QPushButton::clicked,owner,[=,this]{emit owner->whyWanted(this->device);});
         go=button(tr("Connect"),"soft");ui::fix(go,0,38);
         go->setProperty("savedKey",device.key);go->setProperty("title",Saved::nameOf(device));
         go->setObjectName("soft");go->setProperty("latest",latest);
@@ -55,6 +73,9 @@ public:
         const bool offer=!device.wake.isEmpty() && (known || (!device.key.isEmpty() && state==Presence::Offline));
         if (!offer && wake->hasFocus()) go->setFocus(Qt::OtherFocusReason);
         wake->setVisible(offer);
+        const bool silent=!device.key.isEmpty() && state==Presence::Offline;
+        if (!silent && why->hasFocus()) go->setFocus(Qt::OtherFocusReason);
+        why->setVisible(silent);last->say(lastUsed(device.used));
         dot->show(state);
         word->setText(words.text);word->setToolTip(words.hint);
         word->setProperty("status",int(state));repolish(word);
@@ -71,7 +92,8 @@ public:
 private:
     StatusDot *dot;
     QLabel *word;
-    QPushButton *go,*wake;
+    Elided *last;
+    QPushButton *go,*wake,*why;
 };
 ComputerGrid::ComputerGrid(int rows,QWidget *parent):QWidget(parent),rows(rows) {
     grid=new QGridLayout(this);grid->setContentsMargins(0,0,0,0);grid->setSpacing(14);
@@ -81,7 +103,7 @@ ComputerGrid::~ComputerGrid()=default;
 void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     // The same computers keep their cards, and whoever uses the keyboard their place.
     QStringList next;
-    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+(d.key.isEmpty()?IdAccess::idOf(d.name):QString())+QString::fromLatin1(d.wake.toHex()));
+    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+(d.key.isEmpty()?IdAccess::idOf(d.name):QString())+QString::fromLatin1(d.wake.toHex())+QString::number(d.used));
     if (next==shown) return;
     shown=next;
     for (auto *card:std::exchange(cards,{})) {card->hide();card->deleteLater();}

@@ -412,6 +412,15 @@ Viewer *ViewingSession::addView(int i) {
     connect(w,&Viewer::muted,this,[this](bool on){muted=on;for (auto &v:views) if (v) v->setMuted(on);});
     return w;
 }
+void ViewingSession::prefer(int fps,bool silent) {
+    const auto open=windows();
+    for (auto *w:open) w->limitRate(fps);
+    if (silent && config.audio && !open.isEmpty()) emit open.first()->muted(true);
+}
+void ViewingSession::fillMonitors() {
+    QSet<QScreen *> used;
+    for (auto *w:windows()) if (!w->isHidden() && !used.contains(w->screen())) {used.insert(w->screen());w->showFullScreen();}
+}
 QList<Viewer *> ViewingSession::windows() const {
     QList<Viewer *> result;
     for (const auto &v:views) if (v) result.append(v.data());

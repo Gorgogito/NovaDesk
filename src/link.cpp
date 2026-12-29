@@ -1158,7 +1158,7 @@ void Link::approve() {
 // What this side may do. Permissions and the platform limit the host's part.
 quint32 Link::abilities() const {
     quint32 result=FreePointer|PenInput|ManyScreens|Gamepads|PrivacyMode|DeepColor|DisplayModes|PowerControl|ResumeVisit|
-        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes|WakeAddress;
+        ArrangeDisplays|SecureShell|SmartKeys|FinerWeave|ScreenWishes|WakeAddress|PictureWishes;
     // A host tells only when several viewers can share its displays.
     if (!hosting || displayUsers) result|=DisplayUsers;
     result|=ColorProfiles; // A host that cannot read one says so.

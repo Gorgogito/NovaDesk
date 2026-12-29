@@ -85,7 +85,7 @@ Si un equipo guardado está apagado o suspendido, su tarjeta dice **Sin conexió
 - Si no enciende después de apagarlo, prueba a desactivar el inicio rápido de Windows. Por cable funciona mucho mejor que por Wi-Fi.
 - Si estaba apagado, NovaDesk responde cuando alguien inicia sesión en Windows, salvo que configures el [acceso antes de iniciar sesión](#acceso-antes-de-iniciar-sesión-en-windows). Si estaba suspendido, responde solo.
 
-Para un equipo sin NovaDesk, guarda su dirección MAC en **Equipos**, selecciónalo y elige **Encender**.
+Para un equipo sin NovaDesk, abre **Equipos → Avanzado: equipos sin NovaDesk**, guarda su dirección MAC, selecciónalo y elige **Encender**.
 
 ## Saber si un equipo está disponible
 
@@ -100,7 +100,9 @@ Cada tarjeta tiene una marca y una palabra debajo del nombre:
 | **Se necesita un código nuevo** | Ese equipo te deja entrar una vez por cada código. |
 | **ID y contraseña** | Se entra con su ID y su contraseña. Solo al conectarte sabrás si está encendido. |
 
-El menú **⋯** de la tarjeta permite cambiar el nombre, crear un acceso directo en el escritorio, encender el equipo o quitarlo de la lista.
+Debajo del estado, la tarjeta dice cuándo usaste ese equipo por última vez. Si está sin conexión, **¿Por qué?** muestra las causas más probables, en orden, y lo que puedes hacer desde aquí.
+
+El menú **⋯** de la tarjeta permite elegir [preferencias para ese equipo](#preferencias-para-cada-equipo), cambiar el nombre, crear un acceso directo en el escritorio, encender el equipo o quitarlo de la lista.
 
 **Mantener este equipo activo para ellos**, en **Ajustes → Acceso**, evita que el anfitrión se suspenda mientras está enchufado. La pantalla sí puede apagarse. Muchas laptops se suspenden al cerrar la tapa; eso se cambia en las opciones de energía de Windows.
 
@@ -211,6 +213,14 @@ En **Ajustes → Imagen** del anfitrión eliges qué importa más. Se aplica en 
 
 El menú de la sesión muestra el camino. **Directo** es lo más rápido. **Via server** significa que los datos cifrados pasan por un servidor intermedio y puede ir más lento.
 
+### Preferencias para cada equipo
+
+En el menú **⋯** de una tarjeta, elige **Preferencias…** para que ese equipo se abra a su manera: en qué pantalla, en pantalla completa, sin sonido, y con un máximo de tamaño de imagen, de imágenes por segundo y de velocidad. Se aplican la próxima vez que te conectes. Sirve, por ejemplo, para bajar la calidad solo en una laptop con Wi-Fi lento.
+
+- Los límites del otro equipo siempre se respetan: puedes pedir menos de lo que permite, no más.
+- El tamaño máximo y el límite de velocidad necesitan esta versión en los dos equipos. Una versión anterior los ignora y la sesión funciona igual.
+- El modo de imagen, como **Equilibrado** o **Fluido**, se sigue eligiendo en el anfitrión.
+
 ### Juegos y mandos
 
 Para jugar, elige el modo fluido. El mouse queda retenido en la ventana cuando el juego lo oculta. Para usar mandos de juego, activa **Controles de juego** en **Compartir → Más** antes de mostrar el código. Windows pide un administrador la primera vez.
@@ -236,10 +246,22 @@ En el visitante, abre **Sesiones → Energía** y elige **Reiniciar** o **Apagar
 - **Letra más grande:** usa **Ajustes → Accesibilidad → Tamaño del texto**. **Más contraste** oscurece el texto y marca los bordes.
 - **Buscar:** Ctrl+K encuentra cualquier herramienta, ajuste o equipo. F1 abre la ayuda.
 
+### Opciones del menú
+
+El menú de la izquierda muestra solo lo que usas. **Grabaciones**, **SSH** y **Teams** aparecen cuando tienen algo, y puedes mostrar u ocultar cada opción en **Ajustes → General → Opciones del menú**. Lo oculto sigue disponible con Ctrl+K.
+
+## Copia de seguridad de los ajustes
+
+En **Ajustes → General → Copia de seguridad de los ajustes**, elige **Guardar…** para crear un archivo y **Restaurar…** para volver a usarlo, en este equipo o en otro.
+
+- **Incluye** la apariencia, el idioma, la imagen, la conexión, el teclado, el menú, las conexiones SSH, los equipos sin NovaDesk, y los nombres y preferencias que diste a tus equipos.
+- **No incluye** contraseñas, claves, tu ID permanente, los equipos guardados ni quién puede conectarse. En un equipo nuevo tendrás que volver a conectarte una vez a cada uno con un código o con su ID. Tampoco guarda las variables de entorno de SSH, porque pueden contener contraseñas.
+- Al restaurar, los ajustes vuelven a como estaban en el archivo y NovaDesk se reinicia. De las listas solo se agrega lo que falta. Primero termina las sesiones abiertas.
+
 ## Conectar equipos sin NovaDesk
 
-- **SSH:** elige **SSH** en la barra lateral para abrir terminales, archivos y túneles en un servidor. También funciona con tus equipos guardados que tengan un servidor SSH.
-- **VNC y Escritorio remoto:** en **Equipos**, elige **Agregar equipo**, guarda su nombre o dirección, selecciónalo y elige **Abrir con**. Una conexión VNC sin cifrar muestra una advertencia: úsala solo en una red privada o una VPN.
+- **SSH:** abre **SSH** en la barra lateral o búscalo con Ctrl+K para abrir terminales, archivos y túneles en un servidor. También funciona con tus equipos guardados que tengan un servidor SSH.
+- **VNC y Escritorio remoto:** en **Equipos → Avanzado: equipos sin NovaDesk**, elige **Agregar equipo**, guarda su nombre o dirección, selecciónalo y elige **Abrir con**. Una conexión VNC sin cifrar muestra una advertencia: úsala solo en una red privada o una VPN.
 
 ## Actualizar NovaDesk
 

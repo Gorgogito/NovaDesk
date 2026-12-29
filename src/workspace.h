@@ -26,6 +26,8 @@ signals:
 private:
     void render(bool keepFilter=true);
     void personal(QVBoxLayout *v);
+    std::function<void(bool)> unfold; // Shows the part of a page that few need.
+    bool unfolded=false;
     void history(QVBoxLayout *v);
     void recordings(QVBoxLayout *v);
     void shells(QVBoxLayout *v); // SSH connections.

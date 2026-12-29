@@ -2,6 +2,7 @@
 #include "language.h"
 #include "log.h"
 #include <QDataStream>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QHostInfo>
@@ -126,6 +127,7 @@ bool write(const QList<Device> &list,bool incoming) {
             {"duration",d.duration},{"idle",d.idle},{"watermark",d.watermark}};
         if (!incoming && d.shell.size()==32) {row.insert("shell",d.shell);row.insert("account",d.account);}
         if (!incoming && !d.wake.isEmpty()) row.insert("wake",d.wake);
+        if (!incoming && d.used>0) row.insert("used",d.used);
         if (incoming) {
             row.insert("files",d.files);
             if (d.gamepads) row.insert("gamepads",true);
@@ -172,8 +174,9 @@ void collapse(QList<Device> &rows) {
         if (twin==kept.end()) kept.append(d);
         else {
             const auto wake=twin->wake.isEmpty()?d.wake:twin->wake;
+            const auto used=qMax(twin->used,d.used);
             if (twin->key.isEmpty() && !d.key.isEmpty()) *twin=d;
-            twin->wake=wake;
+            twin->wake=wake;twin->used=used;
         }
     }
     rows=std::move(kept);
@@ -449,6 +452,7 @@ QList<Device> devices(bool incoming) {
             if (d.shell.size()!=32) d.shell.clear();
             d.wake=v.value("wake").toByteArray();
             if (d.wake.size()%6 || d.wake.size()>24) d.wake.clear();
+            d.used=qMax<qint64>(0,v.value("used").toLongLong());
         }
         if (incoming && (d.key.size()!=32 || d.displays.isEmpty())) continue;
         if (incoming) {
@@ -496,6 +500,8 @@ bool setWake(const QByteArray &key,const QString &name,const QByteArray &adapter
 }
 bool save(const Device &given,bool incoming) {
     auto d=given;
+    // One that is visited is saved as each connection begins.
+    if (!incoming) d.used=QDateTime::currentSecsSinceEpoch();
     if (!incoming && d.wake.isEmpty()) for (const auto &old:devices(false)) if (same(old,d)) d.wake=old.wake;
     // A new invitation says nothing about SSH, so what is known stays.
     if (!incoming && d.shell.isEmpty() && !d.key.isEmpty())
