@@ -235,13 +235,16 @@ void EchoCanceller::State::place(int start) {
 void EchoCanceller::State::search(bool active) {
     const int depth=int(std::min<long long>(lags,count+1));
     double mic=0,miss=0;
+    // Where each past block is, once for all bins: a 64-bit division is slow.
+    std::size_t past[lags];
+    for (int l=0;l<depth;++l) past[l]=std::size_t((count-l)%R)*K;
+    float as[lags],bs[lags];
     for (int j=0;j<searchBins;++j) {
         const int k=firstBin+j*binStep;
         float *gr=gre.data()+std::size_t(j)*lags,*gi=gim.data()+std::size_t(j)*lags;
         float yr=0,yi=0,p=0;
         for (int l=0;l<depth;++l) {
-            const auto at=std::size_t((count-l)%R)*K+std::size_t(k);
-            const float a=xre[at],b=xim[at];
+            const float a=as[l]=xre[past[l]+std::size_t(k)],b=bs[l]=xim[past[l]+std::size_t(k)];
             yr+=gr[l]*a-gi[l]*b;yi+=gr[l]*b+gi[l]*a;
             p+=a*a+b*b;
         }
@@ -251,8 +254,7 @@ void EchoCanceller::State::search(bool active) {
         searchPower[j]+=.05f*(p/float(depth)-searchPower[j]);
         const float g=searchRate/(p+regular);
         for (int l=0;l<depth;++l) {
-            const auto at=std::size_t((count-l)%R)*K+std::size_t(k);
-            const float a=xre[at],b=xim[at];
+            const float a=as[l],b=bs[l];
             gr[l]+=g*(a*er+b*ei);gi[l]+=g*(a*ei-b*er);
         }
     }

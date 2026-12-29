@@ -9,7 +9,7 @@ mod files;
 mod forward;
 mod screen;
 mod trust;
-#[cfg(test)]
+#[cfg(all(test, unix))] // They talk through Unix sockets.
 mod tests;
 
 use alacritty_terminal::event::WindowSize;

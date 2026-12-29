@@ -32,6 +32,16 @@ int number(const QImage &img) {
     for (int b=0;b<bits;++b) if (qGray(img.pixel(b*block+block/2,block/2))>128) n|=1<<b;
     return n;
 }
+// Only how light each pixel is. 4:2:0 keeps one color for four pixels, so the
+// blue checkerboard bleeds at every edge, how much depends on the encoder.
+double lightness(const QImage &a,const QImage &b) {
+    double error=0;
+    for (int y=0;y<a.height();++y) {
+        const auto *p=reinterpret_cast<const QRgb *>(a.constScanLine(y)),*q=reinterpret_cast<const QRgb *>(b.constScanLine(y));
+        for (int x=0;x<a.width();++x) {const int d=qGray(p[x])-qGray(q[x]);error+=d*d;}
+    }
+    return error ? 10*std::log10(65025.0*a.width()*a.height()/error) : 99;
+}
 double psnr(const QImage &a,const QImage &b) {
     double error=0;
     for (int y=0;y<a.height();++y) {
@@ -77,7 +87,7 @@ bool motion(QSize size,int frames) {
     Decoder decoder(size);
     QList<int> encode,decode;
     qint64 bytes=0;
-    double worst=99;
+    double worst=99,light=99;
     QString shownBy;
     for (int i=0;i<frames;++i) {
         verify(src.acquire(0),"The test pattern stopped");
@@ -96,15 +106,15 @@ bool motion(QSize size,int frames) {
             const auto shown=pic.image();
             // A picture from an earlier frame would mean the encoder holds frames back.
             verify(number(shown)==(i&((1<<bits)-1)),"The decoded picture belongs to another frame");
-            worst=std::min(worst,psnr(shown,src.img));
+            worst=std::min(worst,psnr(shown,src.img));light=std::min(light,lightness(shown,src.img));
         }
         shownBy=pic.decoder;
     }
     qInfo().noquote()<<QString("%1x%2 Motion, %3 to %4 decoder, %5 frames").arg(size.width()).arg(size.height())
         .arg(encoder.name(),shownBy).arg(frames);
     qInfo().noquote()<<"  encode"<<times(encode)<<"| decode"<<times(decode)
-        <<QString("| %1 bytes per frame | lowest PSNR %2 dB").arg(bytes/encode.size()).arg(worst,0,'f',1);
-    verify(worst>=30,"Motion quality is too low");
+        <<QString("| %1 bytes per frame | lowest PSNR %2 dB, lightness %3 dB").arg(bytes/encode.size()).arg(worst,0,'f',1).arg(light,0,'f',1);
+    verify(light>=30 && worst>=24,"Motion quality is too low");
     return true;
 }
 // Studio needs H.264 4:4:4, which only NVENC offers. Elsewhere Studio must

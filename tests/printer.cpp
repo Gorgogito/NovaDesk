@@ -1075,7 +1075,12 @@ void records(const std::shared_ptr<FakeSystem> &system) {
     QSettings().setValue(recordKey(crashed),QVariantMap{{"kind",1},{"name","NovaDesk-Crash-"+crashed},{"port",""},{"attempts",0}});
     // Its lock names a process that no longer runs.
     QDir().mkpath(QFileInfo(lockPath(crashed)).path());
-    save(lockPath(crashed),QString("999999\n%1\n%2\n").arg(QCoreApplication::applicationName(),QSysInfo::machineHostName()).toUtf8());
+#ifdef _WIN32
+    const auto machine=qEnvironmentVariable("COMPUTERNAME"); // As QLockFile does. The host name can differ in case.
+#else
+    const auto machine=QSysInfo::machineHostName();
+#endif
+    save(lockPath(crashed),QString("999999\n%1\n%2\n").arg(QCoreApplication::applicationName(),machine).toUtf8());
     check(removeStaleQueues(system->runner())==1,"A crashed queue was not removed");
     check(system->seen().size()==1 && system->seen()[0].arguments==QStringList{"-x","NovaDesk-Crash-"+crashed},"Unexpected cleanup command");
     check(!QSettings().contains(recordKey(crashed)) && !QFileInfo::exists(lockPath(crashed)),"The crashed queue's record stayed");
