@@ -161,7 +161,7 @@ Die App spricht 22 Sprachen und richtet sich nach Ihrem System.
 - [Ein Problem lösen](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Desktop-Anleitung](../../guides/desktop.md) · [Teams-Anleitung](../../guides/teams.md)
 
-## Stand von 1.0.1
+## Stand von 1.0.2
 
 Windows ist am gründlichsten getestet. Das Freigeben eines Mac oder Linux-Computers und der Android-Betrachter sind noch eine Vorschau. Sehen Sie sich die [Pakete](../../guides/distribution.md) an oder [bauen Sie es selbst](../../guides/desktop.md#build-from-source).
 

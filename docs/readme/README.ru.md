@@ -161,7 +161,7 @@
 - [Решение проблем](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Руководство для компьютера](../../guides/desktop.md) · [Руководство по Teams](../../guides/teams.md)
 
-## Состояние версии 1.0.1
+## Состояние версии 1.0.2
 
 Лучше всего проверена версия для Windows. Показ экрана компьютера с macOS или Linux, а также приложение для просмотра на Android пока в предварительной версии. Смотрите [пакеты](../../guides/distribution.md) или [соберите приложение сами](../../guides/desktop.md#build-from-source).
 

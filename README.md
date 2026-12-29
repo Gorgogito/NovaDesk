@@ -161,7 +161,7 @@ The app speaks 22 languages and follows your system.
 - [Solve a problem](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Desktop guide](guides/desktop.md) · [Teams guide](guides/teams.md)
 
-## State of 1.0.1
+## State of 1.0.2
 
 Windows is tested the most. Sharing a Mac or a Linux computer, and the Android viewer, are in preview. See the [packages](guides/distribution.md) or [build it yourself](guides/desktop.md#build-from-source).
 

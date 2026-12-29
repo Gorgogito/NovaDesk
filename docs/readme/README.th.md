@@ -161,7 +161,7 @@
 - [แก้ปัญหา](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [คู่มือเดสก์ท็อป](../../guides/desktop.md) · [คู่มือ Teams](../../guides/teams.md)
 
-## สถานะของ 1.0.1
+## สถานะของ 1.0.2
 
 Windows ได้รับการทดสอบมากที่สุด การแชร์คอมพิวเตอร์ Mac หรือ Linux และโปรแกรมดูบน Android ยังอยู่ในขั้นพรีวิว ดู[แพ็กเกจ](../../guides/distribution.md) หรือ[บิลด์เอง](../../guides/desktop.md#build-from-source)
 

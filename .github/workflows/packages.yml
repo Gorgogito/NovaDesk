@@ -298,6 +298,7 @@ jobs:
             CMakeLists.txt
             packaging/release-check.py
             packaging/release-packages.json
+            docs/releases
           sparse-checkout-cone-mode: false
       - name: Collect the packages into a draft release
         env:
@@ -344,46 +345,6 @@ jobs:
           # The app and the website offer packages by these names.
           python3 packaging/release-check.py release --version "$version"
           ls -l release
-          cat > notes.md <<EOF
-          NovaDesk is a free, open-source remote desktop for Windows, macOS and Linux. See and control another computer with a 12-digit code, encrypted end to end and without an account.
-
-          **[Download for your computer](https://github.com/Gorgogito/NovaDesk/releases)** · [Documentation](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md)
-
-          ### New in $version
-
-          - **Drag files out of a session** to your desktop or a folder, or into the window of another session.
-          - **Faster file transfers:** about twice as fast on a local network, and around 20 times for folders full of small files.
-          - **Remove a virtual screen** and its windows move to your main display.
-          - **Sessions open again** when NovaDesk starts, with their windows and screens, also with the lid closed or the monitor off.
-          - **All screens on one board:** arrange the screens of every computer you are connected to, and the pointer goes from one to the next.
-          - **Smoother with several displays and sessions** at once. The pointer stays visible while you type.
-          - **Many crashes fixed,** such as the one when a session ended while a file dialog was open. If NovaDesk ever crashes, it starts again by itself.
-
-          Install it on both computers for all of this. It does not connect to FluxDesk.
-
-          ### What it does
-
-          - **Screen and control:** sharp text, low delay, several monitors and virtual screens.
-          - **Slow connections:** text arrives first and exact, photographs and film sharpen as the connection allows.
-          - **Files, clipboard, sound and chat** in both directions, with permissions you choose.
-          - **Access anytime** to your own computers, also after a restart.
-          - **SSH** terminals, files and tunnels.
-          - **Teams:** your own workspace server with members, policies and an audit log.
-          - **22 languages**, and updates from inside the app.
-
-          ### Packages
-
-          - **Windows** x64 and ARM64: portable ZIP, Full and Lite. The unsigned MSIX is for testing.
-          - **macOS** Apple silicon and Intel: app ZIP, Full and Lite.
-          - **Linux** x86_64 and aarch64: tarball, Full and Lite, and a Flatpak bundle.
-          - The source and the standalone Teams server.
-
-          ### Good to know
-
-          - Windows is tested the most. Sharing a Mac or a Linux computer is in preview.
-          - The packages are not signed by a publisher, so Windows and macOS ask before the first start. See how to open them on [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) and on a [Mac](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md).
-          - Check a download against SHA256SUMS.txt.
-          EOF
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --title "NovaDesk $version" --notes-file notes.md
+            --title "NovaDesk $version" --notes-file "docs/releases/$version.md"
 

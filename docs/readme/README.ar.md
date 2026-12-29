@@ -163,7 +163,7 @@
 - [حل مشكلة](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [دليل سطح المكتب](../../guides/desktop.md) · [دليل Teams](../../guides/teams.md)
 
-## حالة الإصدار 1.0.1
+## حالة الإصدار 1.0.2
 
 نظام Windows هو الأكثر اختبارًا. مشاركة جهاز Mac أو كمبيوتر بنظام Linux، وكذلك عارض Android، في مرحلة المعاينة. اطّلع على [الحزم](../../guides/distribution.md)، أو [ابنِه بنفسك](../../guides/desktop.md#build-from-source).
 

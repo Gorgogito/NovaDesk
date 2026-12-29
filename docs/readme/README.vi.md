@@ -161,7 +161,7 @@ Tự vận hành [máy chủ không gian làm việc](../../guides/teams.md) c�
 - [Khắc phục sự cố](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [Hướng dẫn cho máy tính](../../guides/desktop.md) · [Hướng dẫn Teams](../../guides/teams.md)
 
-## Tình trạng của 1.0.1
+## Tình trạng của 1.0.2
 
 Windows được kiểm thử nhiều nhất. Việc chia sẻ máy Mac hoặc máy Linux, cũng như trình xem trên Android, đang ở giai đoạn xem trước. Xem [các gói cài đặt](../../guides/distribution.md) hoặc [tự biên dịch](../../guides/desktop.md#build-from-source).
 

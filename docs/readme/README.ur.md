@@ -163,7 +163,7 @@ Claude Code، Codex یا Cursor کو MCP کے ذریعے [NovaDesk چلانے](.
 - [مسئلہ حل کریں](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#limits-and-troubleshooting)
 - [ڈیسک ٹاپ گائیڈ](../../guides/desktop.md) · [Teams گائیڈ](../../guides/teams.md)
 
-## 1.0.1 کی صورتحال
+## 1.0.2 کی صورتحال
 
 Windows کو سب سے زیادہ ٹیسٹ کیا گیا ہے۔ Mac یا Linux کمپیوٹر کو شیئر کرنا، اور Android ناظر، ابھی پیش نظارہ مرحلے میں ہیں۔ [پیکجز](../../guides/distribution.md) دیکھیں، یا [اسے خود بلڈ کریں](../../guides/desktop.md#build-from-source)۔
 

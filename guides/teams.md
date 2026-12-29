@@ -1,12 +1,12 @@
-# NovaDesk Teams 1.0.1
+# NovaDesk Teams 1.0.2
 
-Teams is an optional, self-hosted component of NovaDesk. Both Full and Lite can join the same workspace. Use 1.0.1 on both ends for the new tools. A person at the host approves every share, unless the workspace allows [unattended support](#unattended-support) and the person at that computer turned it on. Optional advance approval is limited to a single view-only visit. Optional server features add a credential vault, a recording archive, mail, calendar and service desk connections, device reports, managed settings, background jobs, directory sign-in and branding. Features that contact other services stay off until the operator configures them.
+Teams is an optional, self-hosted component of NovaDesk. Both Full and Lite can join the same workspace. Use 1.0.2 on both ends for the new tools. A person at the host approves every share, unless the workspace allows [unattended support](#unattended-support) and the person at that computer turned it on. Optional advance approval is limited to a single view-only visit. Optional server features add a credential vault, a recording archive, mail, calendar and service desk connections, device reports, managed settings, background jobs, directory sign-in and branding. Features that contact other services stay off until the operator configures them.
 
 ## Who operates each service
 
 NovaDesk maintainers provide the software. They do not run accounts, connection brokers, relays, customer workspaces or monitoring services. You can use **Personal** without ever deploying Teams or creating an account. For an offline Personal connection, choose **Share → How they connect → Same network only** on the host.
 
-| Component | Who selects or operates it | Connection and data flow in 1.0.1 |
+| Component | Who selects or operates it | Connection and data flow in 1.0.2 |
 |---|---|---|
 | Workspace | The user or organization deploying Teams | The Python service manages identities, policies, invitations, leases and workspace records. The operator controls HTTPS, storage, backups, access and recovery. |
 | Native sessions | The host and viewer | Media and collaboration travel over the encrypted peer connection. A configured relay may carry that traffic. The workspace must remain reachable for authorization checks. |
@@ -55,7 +55,7 @@ Desktop **Support → Conversation** includes assignment, a 30-minute booking in
 
 ## Working across networks
 
-Use the same HTTPS workspace origin and 1.0.1 release on both PCs and the server. Under **Share → How they connect**, **Any network (recommended)** tries matching private addresses first and can connect across networks without manual setup. **Only over the internet** omits private addresses. Local-only invitations are marked as such in the inbox. A LAN-only workspace policy requires an explicit local adapter, shown as **Only through** and its name. Saved access in Personal is unavailable in Teams, which has its own [unattended support](#unattended-support).
+Use the same HTTPS workspace origin and 1.0.2 release on both PCs and the server. Under **Share → How they connect**, **Any network (recommended)** tries matching private addresses first and can connect across networks without manual setup. **Only over the internet** omits private addresses. Local-only invitations are marked as such in the inbox. A LAN-only workspace policy requires an explicit local adapter, shown as **Only through** and its name. Saved access in Personal is unavailable in Teams, which has its own [unattended support](#unattended-support).
 
 During an attended session, open **Viewers** to invite up to two additional recipients. Each needs a separate claim, host decision and active authorization. The host can allow chat, drawing, file sharing and control within each recipient’s limits. Pending invitations or an open Viewers panel pause remote input for everyone. The host can revoke control, remove a viewer or use **Hand off** once to disconnect the first viewer and make an approved participant the lead. Existing permissions and deadlines stay in effect. Ending the lead’s session closes the group.
 
