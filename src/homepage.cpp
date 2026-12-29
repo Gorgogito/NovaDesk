@@ -7,6 +7,7 @@
 #include "computers.h"
 #include "deviceid.h"
 #include "idaccess.h"
+#include "wake.h"
 #include "log.h"
 #include "parts.h"
 #include "secretstore.h"
@@ -153,6 +154,7 @@ QWidget *Home::connectPage() {
     v->addStretch(1);
     connect(computers,&ComputerGrid::chosen,this,&Home::openComputer);
     connect(computers,&ComputerGrid::menuWanted,this,&Home::computerMenu);
+    connect(computers,&ComputerGrid::wakeWanted,this,&Home::wakeComputer);
     return scrolling(page);
 }
 void Home::fillStep(QLabel *step,int number,bool done) {
@@ -243,6 +245,12 @@ void Home::computerMenu(const Saved::Device &device,QMenu *menu) {
             refreshDevices();
         });
     }
+    if (!device.key.isEmpty() || !IdAccess::idOf(device.name).isEmpty()) {
+        auto *wake=menu->addAction(ui::glyph(Icon::Bolt),tr("Wake up"),this,[this,device]{wakeComputer(device);});
+        wake->setObjectName("wakeComputer");wake->setEnabled(!device.wake.isEmpty());
+        wake->setToolTip(device.wake.isEmpty()?tr("Connect once while it is on, so that this computer learns how to wake it. Both need this version."):
+                                               tr("Works in the same local network, if that computer is set up for Wake-on-LAN."));
+    }
     menu->addAction(ui::glyph(Icon::Trash,Tone::Danger),tr("Remove from this list…"),this,[this,device,name]{
         if (QMessageBox::question(this,tr("Remove computer"),tr("Remove %1 from this list? To connect again, you need a new code from it.").arg(name),
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
@@ -252,6 +260,41 @@ void Home::computerMenu(const Saved::Device &device,QMenu *menu) {
         if (!Saved::remove(device,false)) return showNotice(tr("Could not remove this computer."));
         refreshDevices();
     })->setObjectName("removeComputer");
+}
+// Nothing answers a wake packet, so look whether the computer comes.
+void Home::wakeComputer(const Saved::Device &device) {
+    const auto name=Saved::nameOf(device);
+    if (!Wake::send(device.wake)) return showNotice(tr("Could not reach the network."));
+    qCInfo(lcNet).noquote()<<"Asked"<<name<<"to wake up.";
+    waking.removeIf([&](const Waking &w){return w.device.key==device.key && w.device.name==device.name;});
+    waking.append({device,{}});waking.last().since.start();
+    showNotice(device.key.isEmpty()?tr("Asked %1 to wake up. Give it a minute, then choose Connect.").arg(name):
+                                    tr("Asked %1 to wake up. This can take a few minutes.").arg(name),true);
+    if (!wakeTimer) {
+        wakeTimer=new QTimer(this);wakeTimer->setInterval(3000);
+        connect(wakeTimer,&QTimer::timeout,this,&Home::followWaking);
+    }
+    wakeTimer->start();showPresence();
+}
+void Home::followWaking() {
+    for (int i=int(waking.size())-1;i>=0;--i) {
+        auto &w=waking[i];
+        const auto name=Saved::nameOf(w.device);
+        const auto state=w.device.key.isEmpty()?Presence::Checking:presenceOf(w.device.key);
+        if (state==Presence::Online || state==Presence::Connected) {
+            if (state==Presence::Online) showNotice(tr("%1 is ready to connect.").arg(name),true);
+            waking.removeAt(i);continue;
+        }
+        // One packet can get lost, and nobody would know.
+        if (w.asked<3) {++w.asked;Wake::send(w.device.wake);continue;}
+        if (w.device.key.isEmpty()) {waking.removeAt(i);continue;}
+        if (w.since.elapsed()<180000) continue;
+        showNotice(tr("%1 has not answered yet. It may wait for someone to sign in, be on another network, or not be set up for Wake-on-LAN.").arg(name));
+        waking.removeAt(i);
+    }
+    if (waking.isEmpty()) wakeTimer->stop();
+    else checkPresence();
+    showPresence();
 }
 void Home::joinCode(const QString &digits) {
     if (busy()) return;

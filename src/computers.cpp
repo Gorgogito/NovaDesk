@@ -34,15 +34,27 @@ public:
         go=button(tr("Connect"),"soft");ui::fix(go,0,38);
         go->setProperty("savedKey",device.key);go->setProperty("title",Saved::nameOf(device));
         go->setObjectName("soft");go->setProperty("latest",latest);
-        v->addWidget(go);
+        auto *ways=row(v,8);ways->addWidget(go,1);
+        wake=button(tr("Wake up"));ui::fix(wake,0,38);wake->setObjectName("wake");
+        wake->setAccessibleName(tr("Wake up %1").arg(Saved::nameOf(device)));
+        wake->setToolTip(tr("Works in the same local network, if that computer is set up for Wake-on-LAN."));
+        wake->hide();ways->addWidget(wake,1);
+        QObject::connect(wake,&QPushButton::clicked,owner,[=,this]{emit owner->wakeWanted(this->device);});
         QObject::connect(go,&QPushButton::clicked,owner,[=,this]{emit owner->chosen(this->device);});
         show(device.key.isEmpty()?Presence::Removed:Presence::Checking);
     }
-    void show(Presence::State state) {
+    void show(Presence::State state,bool waking=false) {
         auto words=Presence::label(state);
         const bool known=device.key.isEmpty() && !IdAccess::idOf(device.name).isEmpty();
         if (known) words={tr("ID and password"),tr("Connects with the ID of this computer and its password.")};
         else if (device.key.isEmpty()) words={tr("New code needed"),tr("This computer lets you in once for each code.")};
+        else if (waking && state!=Presence::Online && state!=Presence::Connected) {
+            words={tr("Waking up…"),tr("Asked it to wake up. Give it a minute.")};state=Presence::Checking;
+        }
+        // Whether one reached by ID is on shows only when connecting.
+        const bool offer=!device.wake.isEmpty() && (known || (!device.key.isEmpty() && state==Presence::Offline));
+        if (!offer && wake->hasFocus()) go->setFocus(Qt::OtherFocusReason);
+        wake->setVisible(offer);
         dot->show(state);
         word->setText(words.text);word->setToolTip(words.hint);
         word->setProperty("status",int(state));repolish(word);
@@ -59,7 +71,7 @@ public:
 private:
     StatusDot *dot;
     QLabel *word;
-    QPushButton *go;
+    QPushButton *go,*wake;
 };
 ComputerGrid::ComputerGrid(int rows,QWidget *parent):QWidget(parent),rows(rows) {
     grid=new QGridLayout(this);grid->setContentsMargins(0,0,0,0);grid->setSpacing(14);
@@ -69,7 +81,7 @@ ComputerGrid::~ComputerGrid()=default;
 void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     // The same computers keep their cards, and whoever uses the keyboard their place.
     QStringList next;
-    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+(d.key.isEmpty()?IdAccess::idOf(d.name):QString()));
+    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+(d.key.isEmpty()?IdAccess::idOf(d.name):QString())+QString::fromLatin1(d.wake.toHex()));
     if (next==shown) return;
     shown=next;
     for (auto *card:std::exchange(cards,{})) {card->hide();card->deleteLater();}
@@ -81,8 +93,8 @@ void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     columns=0;
     arrange();
 }
-void ComputerGrid::showStates(const std::function<Presence::State(const QByteArray &)> &state) {
-    for (auto *card:cards) if (!card->device.key.isEmpty()) card->show(state(card->device.key));
+void ComputerGrid::showStates(const std::function<Presence::State(const QByteArray &)> &state,const std::function<bool(const QByteArray &)> &waking) {
+    for (auto *card:cards) if (!card->device.key.isEmpty()) card->show(state(card->device.key),waking(card->device.key));
 }
 bool ComputerGrid::focusOn(const QByteArray &key) {
     for (auto *card:cards) if (card->device.key==key && !card->isHidden()) {card->choose();return true;}

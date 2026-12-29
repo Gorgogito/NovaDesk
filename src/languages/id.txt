@@ -525,10 +525,15 @@ Gamepad
 Mode privasi
 Mengakhiri kunjungan…
 Lainnya
+Bangunkan
+
+
 
 
 Perlu kode baru
 Komputer ini mengizinkan Anda masuk sekali untuk tiap kode.
+
+Permintaan bangun sudah dikirim. Tunggu satu menit.
 Tampilkan
 Masukkan kode baru
 Tampilkan %1
@@ -939,10 +944,16 @@ Pintasan ke %1 ada di desktop Anda.
 Ganti nama…
 Ganti nama komputer
 Nama di komputer ini
+
 Hapus dari daftar ini…
 Hapus komputer
 Hapus %1 dari daftar ini? Untuk tersambung lagi, Anda memerlukan kode baru darinya.
 Tidak dapat menghapus komputer ini.
+Tidak dapat menjangkau jaringan.
+
+
+
+
 Komputer lain mengirim undangan yang tidak dapat dipakai versi ini. Perbarui %1 di kedua komputer.
 Komputer ini tidak memiliki koneksi internet, dan tidak ada apa pun di jaringan ini yang menampilkan kode itu.
 Tidak ada apa pun di jaringan ini yang menampilkan kode itu.
@@ -2823,10 +2834,7 @@ Buka %1 di aplikasi Desktop Jarak Jauh Windows Anda?
 Instal klien Desktop Jarak Jauh yang kompatibel untuk masuk ke Windows.
 Tautan NovaDesk bertanda tangan…
 Memeriksa tautan terhadap ID host yang Anda simpan
-Bangunkan
 Untuk membangunkannya, edit komputer dan simpan alamat MAC-nya terlebih dahulu.
-Permintaan bangun sudah dikirim. Tunggu satu menit.
-Tidak dapat menjangkau jaringan.
 Tanda tangani undangan Pribadi
 Sertakan ID publik yang sama pada setiap undangan Pribadi dari profil Windows dan edisi ini.
 Penandatanganan membuat ID lokal

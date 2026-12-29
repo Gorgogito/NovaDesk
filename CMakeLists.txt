@@ -331,7 +331,7 @@ add_library(desktop_ui OBJECT src/home.cpp src/reconnect.cpp src/hostrequests.cp
     src/performance.cpp src/design.cpp src/helpindex.cpp src/quickfind.cpp src/startup.cpp src/unattended.cpp src/design.qrc
     src/vnc.cpp src/davshare.cpp src/managed.cpp src/archivequeue.cpp src/secrettyping.cpp src/helpassistant.cpp)
 # The pages of the main window and what they share, the permission guide and the connection check.
-target_sources(desktop_ui PRIVATE src/parts.cpp src/homepage.cpp src/sharingpages.cpp src/settingspage.cpp src/computers.cpp src/guide.cpp src/awake.cpp src/idaccess.cpp)
+target_sources(desktop_ui PRIVATE src/parts.cpp src/homepage.cpp src/sharingpages.cpp src/settingspage.cpp src/computers.cpp src/guide.cpp src/awake.cpp src/wake.cpp src/idaccess.cpp)
 target_sources(desktop_ui PRIVATE src/touch.cpp src/systemkeys.cpp)
 # The interface languages, compressed. See src/language.h and packaging/languages.py.
 target_sources(desktop_ui PRIVATE src/language.cpp src/languages/languages.qrc)

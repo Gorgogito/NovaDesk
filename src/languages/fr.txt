@@ -525,10 +525,15 @@ Manettes
 Mode confidentialité
 Fin de la session…
 Plus
+Réveiller
+
+
 
 
 Nouveau code requis
 Cet ordinateur vous laisse entrer une seule fois par code.
+
+Demande de réveil envoyée. Patientez une minute.
 Afficher
 Saisir un nouveau code
 Afficher %1
@@ -939,10 +944,16 @@ Un raccourci vers %1 se trouve sur votre bureau.
 Renommer…
 Renommer l’ordinateur
 Nom sur cet ordinateur
+
 Retirer de cette liste…
 Retirer l’ordinateur
 Retirer %1 de cette liste ? Pour vous reconnecter, il vous faudra un nouveau code de sa part.
 Impossible de retirer cet ordinateur.
+Impossible d’atteindre le réseau.
+
+
+
+
 L’autre ordinateur a envoyé une invitation que cette version ne peut pas utiliser. Mettez à jour %1 sur les deux ordinateurs.
 Cet ordinateur n’a pas de connexion Internet, et rien sur ce réseau n’affiche ce code.
 Rien sur ce réseau n’affiche ce code.
@@ -2823,10 +2834,7 @@ Ouvrir %1 dans votre application Bureau à distance Windows ?
 Installez un client Bureau à distance compatible pour vous connecter à Windows.
 Lien NovaDesk signé…
 Compare le lien avec l’ID d’hôte que vous avez enregistré
-Réveiller
 Pour le réveiller, modifiez d’abord l’ordinateur et enregistrez son adresse MAC.
-Demande de réveil envoyée. Patientez une minute.
-Impossible d’atteindre le réseau.
 Signer les invitations personnelles
 Inclure le même ID public dans chaque invitation personnelle de ce profil Windows et de cette édition.
 La signature crée un ID local

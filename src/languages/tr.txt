@@ -525,10 +525,15 @@ Oyun kumandaları
 Gizlilik modu
 Ziyaret sonlandırılıyor…
 Diğer
+Uyandır
+
+
 
 
 Yeni kod gerekiyor
 Bu bilgisayar her kodla yalnızca bir kez girmenize izin verir.
+
+Uyanması istendi. Bir dakika tanıyın.
 Göster
 Yeni kod gir
 %1 göster
@@ -939,10 +944,16 @@ Masaüstünde kısayol oluşturulamadı.
 Yeniden adlandır…
 Bilgisayarı yeniden adlandır
 Bu bilgisayardaki adı
+
 Bu listeden kaldır…
 Bilgisayarı kaldır
 %1 bu listeden kaldırılsın mı? Yeniden bağlanmak için ondan yeni bir kod almanız gerekir.
 Bu bilgisayar kaldırılamadı.
+Ağa ulaşılamadı.
+
+
+
+
 Diğer bilgisayar bu sürümün kullanamadığı bir davet gönderdi. Her iki bilgisayarda %1 uygulamasını güncelleyin.
 Bu bilgisayarın internet bağlantısı yok ve bu ağda o kodu gösteren bir şey yok.
 Bu ağda o kodu gösteren bir şey yok.
@@ -2823,10 +2834,7 @@ Windows oturum açma
 Windows'ta oturum açmak için uyumlu bir Uzak Masaüstü istemcisi kurun.
 İmzalı NovaDesk bağlantısı…
 Bağlantıyı kaydettiğiniz ana bilgisayar kimliğiyle karşılaştırır
-Uyandır
 Uyandırmak için önce bilgisayarı düzenleyip MAC adresini kaydedin.
-Uyanması istendi. Bir dakika tanıyın.
-Ağa ulaşılamadı.
 Kişisel davetleri imzala
 Bu Windows profilinden ve sürüm paketinden gönderilen her Kişisel davete aynı ortak kimliği ekle.
 İmzalama yerel bir kimlik oluşturur

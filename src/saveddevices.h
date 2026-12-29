@@ -17,6 +17,8 @@ struct Device {
     // of its door and the name of the account there. See shelldoor.h.
     QByteArray shell;
     QString account;
+    // What wakes a computer we visit, as it told us. See wake.h.
+    QByteArray wake;
     bool restore(Config &cfg,const QVector<Display> &available) const;
     // The same when the displays it was allowed to see are not all there, such
     // as with the lid closed or the monitor off. Only a device that may control
@@ -43,4 +45,6 @@ QString nameOf(const Device &device);
 void setNickname(const QByteArray &key,const QString &name); // Empty brings its own name back.
 // Viewer: keep the way to SSH on a saved computer. An empty key forgets it.
 bool setShell(const QByteArray &key,const QByteArray &shell,const QString &account);
+// Viewer: keep what wakes a computer. Those without a key go by their name.
+bool setWake(const QByteArray &key,const QString &name,const QByteArray &adapters);
 }

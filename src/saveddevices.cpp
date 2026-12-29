@@ -125,6 +125,7 @@ bool write(const QList<Device> &list,bool incoming) {
             {"control",d.control},{"screens",d.displays},
             {"duration",d.duration},{"idle",d.idle},{"watermark",d.watermark}};
         if (!incoming && d.shell.size()==32) {row.insert("shell",d.shell);row.insert("account",d.account);}
+        if (!incoming && !d.wake.isEmpty()) row.insert("wake",d.wake);
         if (incoming) {
             row.insert("files",d.files);
             if (d.gamepads) row.insert("gamepads",true);
@@ -169,7 +170,11 @@ void collapse(QList<Device> &rows) {
             return !k.name.compare(d.name,Qt::CaseInsensitive);
         });
         if (twin==kept.end()) kept.append(d);
-        else if (twin->key.isEmpty() && !d.key.isEmpty()) *twin=d;
+        else {
+            const auto wake=twin->wake.isEmpty()?d.wake:twin->wake;
+            if (twin->key.isEmpty() && !d.key.isEmpty()) *twin=d;
+            twin->wake=wake;
+        }
     }
     rows=std::move(kept);
 }
@@ -442,6 +447,8 @@ QList<Device> devices(bool incoming) {
         if (!incoming) {
             d.shell=v.value("shell").toByteArray();d.account=v.value("account").toString().left(64);
             if (d.shell.size()!=32) d.shell.clear();
+            d.wake=v.value("wake").toByteArray();
+            if (d.wake.size()%6 || d.wake.size()>24) d.wake.clear();
         }
         if (incoming && (d.key.size()!=32 || d.displays.isEmpty())) continue;
         if (incoming) {
@@ -478,8 +485,18 @@ bool setShell(const QByteArray &key,const QByteArray &shell,const QString &accou
     }
     return false;
 }
+bool setWake(const QByteArray &key,const QString &name,const QByteArray &adapters) {
+    auto rows=devices(false);
+    for (auto &entry:rows) if (entry.key==key && (!key.isEmpty() || entry.name==name)) {
+        if (entry.wake==adapters) return true;
+        entry.wake=adapters;
+        return write(rows,false);
+    }
+    return false;
+}
 bool save(const Device &given,bool incoming) {
     auto d=given;
+    if (!incoming && d.wake.isEmpty()) for (const auto &old:devices(false)) if (same(old,d)) d.wake=old.wake;
     // A new invitation says nothing about SSH, so what is known stays.
     if (!incoming && d.shell.isEmpty() && !d.key.isEmpty())
         for (const auto &old:devices(false)) if (old.key==d.key) {d.shell=old.shell;d.account=old.account;}

@@ -525,10 +525,15 @@ Pady do gier
 Tryb prywatności
 Kończenie wizyty…
 Więcej
+Wybudź
+
+
 
 
 Potrzebny nowy kod
 Ten komputer wpuszcza jeden raz na każdy kod.
+
+Wysłano prośbę o wybudzenie. Daj mu minutę.
 Pokaż
 Wpisz nowy kod
 Pokaż %1
@@ -939,10 +944,16 @@ Skrót do %1 jest na Twoim pulpicie.
 Zmień nazwę…
 Zmiana nazwy komputera
 Nazwa na tym komputerze
+
 Usuń z tej listy…
 Usuń komputer
 Usunąć %1 z tej listy? Aby połączyć się ponownie, potrzebujesz nowego kodu z tego komputera.
 Nie można usunąć tego komputera.
+Nie można połączyć się z siecią.
+
+
+
+
 Drugi komputer wysłał zaproszenie, którego ta wersja nie obsługuje. Zaktualizuj %1 na obu komputerach.
 Ten komputer nie ma połączenia z internetem, a w tej sieci nic nie pokazuje tego kodu.
 W tej sieci nic nie pokazuje tego kodu.
@@ -2823,10 +2834,7 @@ Otworzyć %1 w aplikacji Pulpit zdalny Windows?
 Zainstaluj zgodnego klienta Pulpitu zdalnego, aby logować się do Windows.
 Podpisany link NovaDesk…
 Porównuje link z zapisanym identyfikatorem hosta
-Wybudź
 Aby go wybudzić, najpierw edytuj komputer i zapisz jego adres MAC.
-Wysłano prośbę o wybudzenie. Daj mu minutę.
-Nie można połączyć się z siecią.
 Podpisuj zaproszenia z profilu Osobiste
 Dołączaj ten sam publiczny identyfikator do każdego zaproszenia z profilu Osobiste z tego profilu Windows i tego wydania.
 Podpisywanie tworzy lokalny identyfikator

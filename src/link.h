@@ -140,6 +140,8 @@ public:
     void enableArranging(std::shared_ptr<Arranger> arranger);
     // Host: this viewer is a saved device and may use SSH here. See shelldoor.h.
     void offerShell(QByteArray key,QString account);
+    // Host: the same for waking this computer. See wake.h.
+    void offerWake(QByteArray adapters);
     // Host: where the displays are looked up. Tests use this.
     void setDisplaySource(std::function<QVector<Display>()> source) {controls->look=std::move(source);}
     // Host: a visit by invitation that loses its connection may come back
@@ -236,6 +238,8 @@ signals:
     void powerOffered(int actions);
     // Viewer: the way to SSH on that computer, or no key if there is none.
     void shellOffered(QByteArray key,QString account);
+    // Viewer: the adapters that wake that computer.
+    void wakeOffered(QByteArray adapters);
     void hostGoing(int action);
     // Host: ask the person here about administrator access, and take the
     // question away again with elevationSettled().

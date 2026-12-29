@@ -525,10 +525,15 @@ Gamepad
 Modalità privacy
 Chiusura della sessione…
 Altro
+Riattiva
+
+
 
 
 Serve un nuovo codice
 Questo computer ti fa entrare una sola volta per ogni codice.
+
+Richiesta di riattivazione inviata. Attendi un minuto.
 Mostra
 Inserisci nuovo codice
 Mostra %1
@@ -939,10 +944,16 @@ Un collegamento a %1 è sul desktop.
 Rinomina…
 Rinomina computer
 Nome su questo computer
+
 Rimuovi da questo elenco…
 Rimuovi computer
 Rimuovere %1 da questo elenco? Per riconnetterti ti servirà un suo nuovo codice.
 Impossibile rimuovere questo computer.
+Impossibile raggiungere la rete.
+
+
+
+
 L'altro computer ha inviato un invito che questa versione non può usare. Aggiorna %1 su entrambi i computer.
 Questo computer non ha una connessione a Internet e nulla su questa rete mostra quel codice.
 Nulla su questa rete mostra quel codice.
@@ -2823,10 +2834,7 @@ Aprire %1 nell'app Desktop remoto di Windows?
 Installa un client Desktop remoto compatibile per accedere a Windows.
 Link NovaDesk firmato…
 Controlla il link rispetto all'ID host che hai salvato
-Riattiva
 Per riattivarlo, prima modifica il computer e salva il suo indirizzo MAC.
-Richiesta di riattivazione inviata. Attendi un minuto.
-Impossibile raggiungere la rete.
 Firma gli inviti personali
 Include lo stesso ID pubblico in ogni invito personale di questo profilo ed edizione di Windows.
 La firma crea un ID locale

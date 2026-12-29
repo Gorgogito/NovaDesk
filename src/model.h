@@ -60,6 +60,7 @@ enum Ability : quint32 {
     SecureShell=262144, // The host tells a saved device the way to its SSH server. See shelldoor.h.
     FinerWeave=1048576, // Weave 2 with film.h and letters.h, which takes far less on slow connections.
     ScreenWishes=2097152, // The viewer says which size a new virtual screen should have.
+    WakeAddress=4194304, // The host tells a saved device which adapters can wake it. See wake.h.
 };
 struct Display {
     QString id, name;

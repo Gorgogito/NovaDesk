@@ -1,4 +1,5 @@
 #include "workspace.h"
+#include "wake.h"
 #include "language.h"
 #include "brandinfo.h"
 #include "parts.h"
@@ -1396,9 +1397,7 @@ void Library::personal(QVBoxLayout *v) {
         if (!selected(t).isValid()) return;
         auto mac=QByteArray::fromHex(rows.at(selected(t).toInt()).toObject()["mac"].toString().toLatin1());
         if (mac.size()!=6) return status->setText(tr("To wake it up, edit the computer and save its MAC address first."));
-        QUdpSocket socket;auto packet=QByteArray(6,char(255))+mac.repeated(16);
-        const bool sent=socket.writeDatagram(packet,QHostAddress::Broadcast,9)==packet.size();
-        if (!sent) qCWarning(lcNet).noquote()<<"Could not send a wake packet for"<<rows.at(selected(t).toInt()).toObject()["name"].toString()+":"<<socket.errorString();
+        const bool sent=Wake::send(mac);
         status->setText(sent?tr("Asked it to wake up. Give it a minute."):tr("Could not reach the network."));
     });
     needsSelection(t,wake);r->removeWidget(wake);r->insertWidget(1,wake);

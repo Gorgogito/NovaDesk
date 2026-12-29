@@ -131,6 +131,13 @@ You can still choose **Connect** on an offline computer, for example right after
 
 **More** on a card has **Rename…**, **Put on the desktop** and **Remove from this list…**. For a computer that offers [SSH](#ssh-to-a-saved-computer), it also opens a terminal or its files.
 
+**Wake it up**  When a saved computer is off or asleep, its card says **Offline** and offers **Wake up**. A computer reached by ID always offers it, as whether that one is on shows only when connecting. NovaDesk sends a Wake-on-LAN packet, looks for three minutes whether the computer answers, and tells you when you can connect.
+
+- Connect once while the computer is on, with this version on both. It then tells yours the hardware addresses of its network adapters. Only devices with saved access, or visitors with the ID and password, learn them.
+- Both must be in the same local network. Over the internet, another computer in that network has to send the packet.
+- That computer has to allow it: turn on **Wake on LAN** in its BIOS or UEFI and in the settings of its network adapter in Windows. After a full shutdown many need Windows' **Fast startup** off. A cable works far better than Wi-Fi.
+- After it was off, NovaDesk answers only once someone signed in there, unless you set up [access before sign-in](#access-before-sign-in). From sleep it answers again by itself.
+
 **Keep it awake**  A computer cannot be reached while it sleeps. **Settings → Access → Keep this computer awake for them** is on by default. It works while at least one device is allowed, NovaDesk runs in Personal mode and the computer is plugged in. The screen may still turn off. On Linux it needs a desktop that offers this to apps, such as GNOME or KDE.
 
 **Use this computer** includes file sharing, so a device you allow with it can also copy files on future visits. To leave files out, turn off **Copy files both ways** on the **Share** page before you show the code. If you choose **Only watch** when the device asks, NovaDesk remembers it for watching only. Incoming files are saved without asking, in the folder they are dropped on or in **Downloads → NovaDesk**. A device allowed without file sharing keeps it off. To add it, show a new code with **Copy files both ways** turned on and check **Always let this computer in** again.

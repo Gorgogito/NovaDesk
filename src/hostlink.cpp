@@ -44,6 +44,7 @@ quint32 Link::hostWithheld() const {
     if (!c.power || !c.actions || c.withdrawn || !personal) bits|=PowerControl;
     if (!c.arranger || !cfg.control || revoked || c.withdrawn || !personal) bits|=ArrangeDisplays;
     if (c.shellKey.size()!=32 || !cfg.control || revoked || c.withdrawn || !personal) bits|=SecureShell;
+    if (c.adapters.isEmpty() || c.withdrawn || !personal) bits|=WakeAddress;
     if (c.resumeSeconds<10 || !net || !personal || (saved && !c.resuming) || c.resumeWithdrawn) bits|=ResumeVisit;
     return bits;
 }
@@ -55,6 +56,7 @@ void Link::offerHostControls() {
     if (can(DisplayModes)) for (int i=0;i<cfg.screens.size() && phase==Phase::Live;++i) if (present(i)) sendModes(i);
     if (can(PowerControl) && phase==Phase::Live) send(Machine,0,op(W::PowerOffer,byte(controls->actions)));
     if (can(SecureShell) && phase==Phase::Live) send(Machine,0,op(W::Shell,controls->shellKey+controls->shellAccount.toUtf8().left(64)));
+    if (can(WakeAddress) && phase==Phase::Live) send(Machine,0,op(W::Adapters,controls->adapters));
     if (phase==Phase::Live) tellLayout();
 }
 void Link::sendModes(int i) {
@@ -323,6 +325,12 @@ void Link::offerShell(QByteArray key,QString account) {
     stateAbilities();
     offerHostControls();
 }
+void Link::offerWake(QByteArray adapters) {
+    if (!hosting) return;
+    controls->adapters=std::move(adapters);
+    stateAbilities();
+    offerHostControls();
+}
 bool Link::machineMessage(const QByteArray &b) {
     auto &c=*controls;
     if (b.isEmpty() || b.size()>128) return false;
@@ -388,6 +396,10 @@ bool Link::machineMessage(const QByteArray &b) {
         emit shellOffered(b.mid(1,32),account);
         return true;
     }
+    case W::Adapters:
+        if (b.size()<7 || b.size()>25 || b.size()%6!=1) return false;
+        emit wakeOffered(b.mid(1));
+        return true;
     case W::PowerOffer:
         if (b.size()!=2 || quint8(b[1])>7) return false;
         c.actions=quint8(b[1]);

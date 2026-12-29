@@ -525,10 +525,15 @@ Gamepads
 Datenschutzmodus
 Besuch wird beendet…
 Mehr
+Aufwecken
+
+
 
 
 Neuer Code nötig
 Dieser Computer lässt Sie pro Code einmal ein.
+
+Weckanfrage gesendet. Warten Sie eine Minute.
 Anzeigen
 Neuen Code eingeben
 %1 anzeigen
@@ -939,10 +944,16 @@ Eine Verknüpfung zu %1 liegt auf Ihrem Desktop.
 Umbenennen…
 Computer umbenennen
 Name auf diesem Computer
+
 Aus dieser Liste entfernen…
 Computer entfernen
 %1 aus dieser Liste entfernen? Um sich wieder zu verbinden, brauchen Sie einen neuen Code von dort.
 Dieser Computer konnte nicht entfernt werden.
+Das Netzwerk ist nicht erreichbar.
+
+
+
+
 Der andere Computer hat eine Einladung gesendet, die diese Version nicht verwenden kann. Aktualisieren Sie %1 auf beiden Computern.
 Dieser Computer hat keine Internetverbindung, und nichts in diesem Netzwerk zeigt diesen Code.
 Nichts in diesem Netzwerk zeigt diesen Code.
@@ -2823,10 +2834,7 @@ Windows-Anmeldung
 Installieren Sie einen kompatiblen Remotedesktop-Client, um sich bei Windows anzumelden.
 Signierter NovaDesk-Link…
 Prüft den Link gegen die gespeicherte Host-ID
-Aufwecken
 Um ihn aufzuwecken, bearbeiten Sie den Computer und speichern Sie zuerst seine MAC-Adresse.
-Weckanfrage gesendet. Warten Sie eine Minute.
-Das Netzwerk ist nicht erreichbar.
 Private Einladungen signieren
 Jeder privaten Einladung aus diesem Windows-Profil und dieser Edition dieselbe öffentliche ID beifügen.
 Das Signieren erstellt eine lokale ID

@@ -8,6 +8,7 @@
 #include "language.h"
 #include "saveddevices.h"
 #include "secretstore.h"
+#include "wake.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QDebug>
@@ -100,6 +101,8 @@ int viewer(const QString &id,const QString &password,bool keep) {
     }),"Neither a picture nor a reason");
     if (window) {
         check(until(5000,[&]{return !Saved::devices(false).isEmpty() && !IdAccess::idOf(Saved::devices(false).first().name).isEmpty();}),"The computer was not listed");
+        // Both are this computer, so it learns the adapters found here.
+        check(until(5000,[&]{return Saved::devices(false).first().wake==Wake::adapters();}),"What wakes the computer was not kept");
         window->findChild<QPushButton *>("disconnect")->click();
         check(until(8000,[&]{return !window && home.isVisible();}),"The visit did not end");
     }

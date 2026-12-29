@@ -1,6 +1,7 @@
 #include "home.h"
 #include "language.h"
 #include "shelldoor.h"
+#include "wake.h"
 #include "brandinfo.h"
 #include "log.h"
 #include "participants.h"
@@ -110,6 +111,7 @@ void Home::offerHostControls(const Config &cfg) {
         l->allowResume(seconds);
     });
     offerShell();
+    offerWake();
 }
 // A saved device that may control this computer learns the way to its SSH server.
 void Home::offerShell() {
@@ -122,6 +124,14 @@ void Home::offerShell() {
     door->update(true,relayAccess()); // This visit may be the first it was allowed.
     const auto key=door->keyFor(pendingDevice.local);
     if (!key.isEmpty()) QMetaObject::invokeMethod(link,[l=link,key,account=ShellDoor::account()]{l->offerShell(key,account);});
+}
+// Whoever may come back anytime learns what wakes this computer.
+void Home::offerWake() {
+    if (!link || !hosting || team->signedIn() || team->managed()) return;
+    const auto devices=Saved::devices(true);
+    if (!byId && std::none_of(devices.begin(),devices.end(),[&](const Saved::Device &d){return !d.key.isEmpty() && d.key==pendingDevice.key;})) return;
+    const auto adapters=Wake::adapters();
+    if (!adapters.isEmpty()) QMetaObject::invokeMethod(link,[l=link,adapters]{l->offerWake(adapters);});
 }
 // Host: the visit was lost, not ended. The same viewer may come back with
 // the secret it got, which works once.

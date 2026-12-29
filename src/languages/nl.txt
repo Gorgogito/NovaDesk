@@ -525,10 +525,15 @@ Gamepads
 Privacymodus
 Bezoek beëindigen…
 Meer
+Wekken
+
+
 
 
 Nieuwe code nodig
 Deze computer laat je één keer per code binnen.
+
+Gevraagd om wakker te worden. Geef hem even een minuut.
 Tonen
 Nieuwe code invoeren
 %1 tonen
@@ -939,10 +944,16 @@ Een snelkoppeling naar %1 staat op je bureaublad.
 Naam wijzigen…
 Computernaam wijzigen
 Naam op deze computer
+
 Uit deze lijst verwijderen…
 Computer verwijderen
 %1 uit deze lijst verwijderen? Om weer te verbinden heb je een nieuwe code van die computer nodig.
 Kan deze computer niet verwijderen.
+Kan het netwerk niet bereiken.
+
+
+
+
 De andere computer heeft een uitnodiging gestuurd die deze versie niet kan gebruiken. Werk %1 op beide computers bij.
 Deze computer heeft geen internetverbinding en niets op dit netwerk toont die code.
 Niets op dit netwerk toont die code.
@@ -2823,10 +2834,7 @@ Windows-aanmelding
 Installeer een geschikte client voor Extern bureaublad om bij Windows aan te melden.
 Ondertekende NovaDesk-link…
 Controleert de link met de host-ID die je hebt opgeslagen
-Wekken
 Bewerk eerst de computer en sla zijn MAC-adres op om hem te wekken.
-Gevraagd om wakker te worden. Geef hem even een minuut.
-Kan het netwerk niet bereiken.
 Persoonlijke uitnodigingen ondertekenen
 Neem dezelfde openbare ID op in elke Persoonlijke uitnodiging van dit Windows-profiel en deze editie.
 Ondertekenen maakt een lokale ID

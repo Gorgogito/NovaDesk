@@ -3,6 +3,7 @@
 #include "language.h"
 #include "workspace.h"
 #include "brandinfo.h"
+#include "wake.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDialog>
@@ -432,6 +433,8 @@ int main(int argc,char **argv) {
         auto other=contact;other.name="OFFICE";other.key=QByteArray(32,'B');
         check(Saved::seed(Saved::Identity::Viewer,true).size()==32 && Saved::save(other,false) && Saved::save(contact,false),
               "Could not create test contact");
+        const auto one=QByteArray::fromHex("02a1b2c3d4e5"),two=QByteArray::fromHex("02a1b2c3d4e6");
+        check(Saved::setWake(contact.key,contact.name,one+two) && Saved::save(contact,false) && Saved::devices(false).first().wake==one+two,"The adapters were not kept");
         // Without internet access there is no way to this contact, so its
         // mark is red at once and the test stays off the network.
         QSettings().setValue("publicRelays",false);
@@ -456,6 +459,22 @@ int main(int argc,char **argv) {
                       button(recent,"primary","Connect")->mapTo(&recent,QPoint()).y()>first.bottom(),"Clipped or overlapping saved computers");
                 capture(&recent,QString("access-")+(dark?"dark":"light")+(compactMode?"-small":""));
             }
+        }
+        // Waking: only a computer that is off, and only once it told how.
+        {
+            const auto wakes=[&]{QList<QPushButton *> list;for (auto *b:recent.findChildren<QPushButton *>("wake")) if (b->isVisible()) list<<b;return list;};
+            check(Wake::valid(one+two) && !Wake::valid({}) && !Wake::valid(one.left(5)) && !Wake::valid(QByteArray(6,0)) &&
+                  !Wake::valid(QByteArray(6,char(255))) && !Wake::valid(one.repeated(5)),"Hardware addresses");
+            check(Wake::packet(one).size()==102 && Wake::packet(one).startsWith(QByteArray(6,char(255))+one) && Wake::packet(one).endsWith(one),"Wake packet");
+            QList<QByteArray> sent;
+            Wake::instead=[&](const QByteArray &packet){sent<<packet;return true;};
+            recent.resize(1121,720);settle();
+            check(wakes().size()==1 && wakes()[0]->accessibleName()=="Wake up "+contact.name,"No way to wake the computer that is off");
+            capture(&recent,"wake");
+            wakes()[0]->click();settle();
+            check(sent==QList<QByteArray>{Wake::packet(one),Wake::packet(two)},"Not every adapter was asked");
+            check(wakes().isEmpty() && connect->property("statusText")=="Waking up…","The card does not say that it wakes up");
+            Wake::instead=[](const QByteArray &){return true;};
         }
         // A name of one's own stays with the computer here.
         Saved::setNickname(contact.key,"My studio");

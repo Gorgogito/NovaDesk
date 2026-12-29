@@ -180,6 +180,13 @@ private:
     // shelldoor.h and sshwindow.h.
     ShellDoor *door=nullptr;
     void offerShell();
+    // Waking saved computers, see wake.h.
+    void offerWake();
+    void wakeComputer(const Saved::Device &device);
+    void followWaking();
+    struct Waking {Saved::Device device;QElapsedTimer since;int asked=1;};
+    QList<Waking> waking;
+    QTimer *wakeTimer=nullptr;
     void addShells(QMenu *menu,const QByteArray &only={}); // Saved computers with SSH.
     bool openSsh(const QString &text); // False if it is something else.
     // AI agents through MCP, off until turned on. See mcp.h and mcppanel.cpp.

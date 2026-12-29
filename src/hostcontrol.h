@@ -90,7 +90,7 @@ QByteArray randomBytes(int size);
 namespace HostWire {
 enum Op : quint8 {
     // To the viewer.
-    Modes=1, ModeResult, PowerOffer, PowerResult, Ticket, Layout, LayoutResult, Shell,
+    Modes=1, ModeResult, PowerOffer, PowerResult, Ticket, Layout, LayoutResult, Shell, Adapters,
     // To the host.
     AskMode=17, RestoreMode, AskPower, ResumeKey, Proof, AskLayout
 };
@@ -187,6 +187,7 @@ struct HostControls {
     // Host: the way to its SSH server, for a saved device. See shelldoor.h.
     QByteArray shellKey;
     QString shellAccount;
+    QByteArray adapters; // Host: what wakes it, for the same devices. See wake.h.
 };
 }
 Q_DECLARE_METATYPE(nova::DisplayMode)

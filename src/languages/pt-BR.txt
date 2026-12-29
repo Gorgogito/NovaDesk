@@ -525,10 +525,15 @@ Controles de jogo
 Modo de privacidade
 Encerrando o acesso…
 Mais
+Ativar pela rede
+
+
 
 
 É preciso um novo código
 Este computador permite a entrada uma vez para cada código.
+
+O pedido de ativação foi enviado. Aguarde um minuto.
 Mostrar
 Digitar novo código
 Mostrar %1
@@ -939,10 +944,16 @@ Um atalho para %1 está na sua área de trabalho.
 Renomear…
 Renomear computador
 Nome neste computador
+
 Remover desta lista…
 Remover computador
 Remover %1 desta lista? Para conectar de novo, você precisará de um novo código dele.
 Não foi possível remover este computador.
+Não foi possível alcançar a rede.
+
+
+
+
 O outro computador enviou um convite que esta versão não pode usar. Atualize o %1 nos dois computadores.
 Este computador não tem conexão com a internet, e nada nesta rede mostra esse código.
 Nada nesta rede mostra esse código.
@@ -2823,10 +2834,7 @@ Abrir %1 no app Área de Trabalho Remota do Windows?
 Instale um cliente de Área de Trabalho Remota compatível para fazer login no Windows.
 Link assinado do NovaDesk…
 Confere o link com o ID de anfitrião que você salvou
-Ativar pela rede
 Para ativá-lo, primeiro edite o computador e salve o endereço MAC dele.
-O pedido de ativação foi enviado. Aguarde um minuto.
-Não foi possível alcançar a rede.
 Assinar convites pessoais
 Incluir o mesmo ID público em todos os convites pessoais deste perfil e edição do Windows.
 Assinar cria um ID local

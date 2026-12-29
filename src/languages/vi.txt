@@ -525,10 +525,15 @@ Tay cầm chơi game
 Chế độ riêng tư
 Đang kết thúc lượt kết nối…
 Thêm
+Đánh thức
+
+
 
 
 Cần mã mới
 Máy tính này chỉ cho bạn vào một lần với mỗi mã.
+
+Đã yêu cầu máy thức dậy. Đợi một phút.
 Hiện
 Nhập mã mới
 Hiện %1
@@ -939,10 +944,16 @@ Lối tắt đến %1 đã có trên màn hình nền của bạn.
 Đổi tên…
 Đổi tên máy tính
 Tên trên máy tính này
+
 Xóa khỏi danh sách này…
 Xóa máy tính
 Xóa %1 khỏi danh sách này? Để kết nối lại, bạn cần mã mới từ máy đó.
 Không xóa được máy tính này.
+Không liên lạc được mạng.
+
+
+
+
 Máy tính kia đã gửi lời mời mà phiên bản này không dùng được. Hãy cập nhật %1 trên cả hai máy tính.
 Máy tính này không có kết nối Internet, và không máy nào trên mạng này đang hiện mã đó.
 Không máy nào trên mạng này đang hiện mã đó.
@@ -2823,10 +2834,7 @@ Mở %1 trong ứng dụng Windows Remote Desktop của bạn?
 Hãy cài trình khách Remote Desktop tương thích để đăng nhập vào Windows.
 Liên kết NovaDesk đã ký…
 Đối chiếu liên kết với ID máy chia sẻ bạn đã lưu
-Đánh thức
 Để đánh thức, trước hết hãy sửa máy tính và lưu địa chỉ MAC của nó.
-Đã yêu cầu máy thức dậy. Đợi một phút.
-Không liên lạc được mạng.
 Ký lời mời Cá nhân
 Kèm cùng một ID công khai trong mọi lời mời Cá nhân từ hồ sơ Windows và ấn bản này.
 Việc ký sẽ tạo một ID cục bộ

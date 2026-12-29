@@ -525,10 +525,15 @@ Controles de juego
 Modo de privacidad
 Terminando la sesión…
 Más
+Encender
+Encender %1
+Funciona en la misma red local, si ese equipo está configurado para Wake-on-LAN.
 ID y contraseña
 Se conecta con el ID de este equipo y su contraseña.
 Se necesita un código nuevo
 Este equipo te deja entrar una vez por cada código.
+Encendiendo…
+Se le pidió que se encienda. Dale un minuto.
 Mostrar
 Escribir código nuevo
 Mostrar %1
@@ -939,10 +944,16 @@ En tu escritorio hay un acceso directo a %1.
 Cambiar nombre…
 Cambiar nombre del equipo
 Nombre en este equipo
+Conéctate una vez mientras esté encendido para que este equipo aprenda a encenderlo. Ambos necesitan esta versión.
 Quitar de esta lista…
 Quitar equipo
 ¿Quitar %1 de esta lista? Para volver a conectarte, necesitarás un código nuevo de ese equipo.
 No se pudo quitar este equipo.
+No se pudo llegar a la red.
+Se pidió a %1 que se encienda. Espera un minuto y luego elige Conectar.
+Se pidió a %1 que se encienda. Puede tardar unos minutos.
+Ya puedes conectarte a %1.
+%1 aún no responde. Puede que espere a que alguien inicie sesión, que esté en otra red o que no esté configurado para Wake-on-LAN.
 El otro equipo envió una invitación que esta versión no puede usar. Actualiza %1 en ambos equipos.
 Este equipo no tiene conexión a Internet y nada en esta red muestra ese código.
 Nada en esta red muestra ese código.
@@ -1264,7 +1275,7 @@ bandeja invitación invitado navegador personal cerrar sesión
 Miembros
 destinatario mensaje contacto
 Dispositivos
-inscribir activar
+inscribir activar encender
 Soporte
 solicitud ticket caso
 Directiva
@@ -2777,7 +2788,7 @@ Editar…
 Quitar…
 Crear una clave…
 Equipos sin NovaDesk
-Ábrelos con VNC o con Escritorio remoto de Windows, o actívalos a través de la red.
+Ábrelos con VNC o con Escritorio remoto de Windows, o enciéndelos a través de la red.
 Dirección MAC
 Host o IP
 ID de anfitrión
@@ -2823,10 +2834,7 @@ Inicio de sesión de Windows
 Instala un cliente de Escritorio remoto compatible para iniciar sesión en Windows.
 Enlace firmado de NovaDesk…
 Comprueba el enlace con el ID de anfitrión que guardaste
-Activar
-Para activarlo, edita el equipo y guarda primero su dirección MAC.
-Se le pidió que se active. Dale un minuto.
-No se pudo llegar a la red.
+Para encenderlo, edita el equipo y guarda primero su dirección MAC.
 Firmar invitaciones personales
 Incluye el mismo ID público en cada invitación personal de este perfil de Windows y esta edición.
 Al firmar se crea un ID local

@@ -16,7 +16,7 @@ public:
     void setRows(int rows);
     ~ComputerGrid() override;
     void setComputers(const QList<Saved::Device> &devices);
-    void showStates(const std::function<Presence::State(const QByteArray &)> &state);
+    void showStates(const std::function<Presence::State(const QByteArray &)> &state,const std::function<bool(const QByteArray &)> &waking);
     int count() const {return int(cards.size());}
     int hiddenCount() const {return qMax(0,count()-shownCards);}
     // Puts the keyboard on a computer, so that Enter connects. False without its card.
@@ -24,6 +24,7 @@ public:
 signals:
     void arranged(); // Another number of cards fits.
     void chosen(nova::Saved::Device device);
+    void wakeWanted(nova::Saved::Device device);
     // Fills the menu of a card, each time it opens.
     void menuWanted(nova::Saved::Device device,QMenu *menu);
 protected:

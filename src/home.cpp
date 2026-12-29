@@ -22,6 +22,7 @@
 #include "teamunattended.h"
 #include "mcp.h"
 #include "shelldoor.h"
+#include "wake.h"
 #include "sshwindow.h"
 #include "stats.h"
 #include "updatewindow.h"
@@ -193,7 +194,8 @@ static QPixmap sidebarLogo(bool compact) {
 }
 void Home::showPresence() {
     for (auto *grid:{computers,allComputers})
-        if (grid) grid->showStates([this](const QByteArray &key){return presenceOf(key);});
+        if (grid) grid->showStates([this](const QByteArray &key){return presenceOf(key);},
+            [this](const QByteArray &key){return std::ranges::any_of(waking,[&](const Waking &w){return w.device.key==key;});});
 }
 QFrame *Home::sidebar() {
     auto *panel=frame("side");
@@ -360,6 +362,7 @@ Home::Home() {
     allComputers=new ComputerGrid;libraryLayout->addWidget(allComputers);
     allComputers->hide();
     connect(allComputers,&ComputerGrid::chosen,this,[this](const Saved::Device &device){showPage(0);openComputer(device);});
+    connect(allComputers,&ComputerGrid::wakeWanted,this,&Home::wakeComputer);
     connect(allComputers,&ComputerGrid::menuWanted,this,&Home::computerMenu);
     pages->addWidget(roomy(libraryPanel,rooms));
     // Messages have the full width and stay until read. Some offer what to do next.
@@ -1275,12 +1278,22 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
         *shell={key,account};
         if (client && !client->computer.isEmpty()) Saved::setShell(client->computer,key,account);
     });
-    connect(link,&Link::hostSaved,this,[this,shell,client=QPointer(client)](QByteArray info){
+    struct Adapters {QByteArray list,key;QString name;};
+    auto adapters=std::make_shared<Adapters>();
+    connect(link,&Link::wakeOffered,this,[this,adapters,client=QPointer(client)](QByteArray list){
+        if (!Wake::valid(list)) return;
+        adapters->list=list;
+        if (client && !client->computer.isEmpty()) adapters->key=client->computer;
+        if (!adapters->key.isEmpty() || !adapters->name.isEmpty()) {Saved::setWake(adapters->key,adapters->name,list);refreshDevices();}
+    });
+    connect(link,&Link::hostSaved,this,[this,shell,adapters,client=QPointer(client)](QByteArray info){
         if (team->signedIn() || team->managed()) return;
         const auto device=Saved::fromHost(info);
         if (client) client->computer=device.key;
         const bool saved=Saved::save(device,false);
         if (saved && !shell->key.isEmpty()) Saved::setShell(device.key,shell->key,shell->account);
+        adapters->key=device.key;adapters->name=device.name;
+        if (saved && !adapters->list.isEmpty()) Saved::setWake(device.key,device.name,adapters->list);
         if (saved) refreshDevices();
         else showNotice(tr("Could not save this computer."));
     });

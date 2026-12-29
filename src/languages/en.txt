@@ -525,10 +525,15 @@ Gamepads
 Privacy mode
 Ending the visit…
 More
+Wake up
+Wake up %1
+Works in the same local network, if that computer is set up for Wake-on-LAN.
 ID and password
 Connects with the ID of this computer and its password.
 New code needed
 This computer lets you in once for each code.
+Waking up…
+Asked it to wake up. Give it a minute.
 Show
 Enter new code
 Show %1
@@ -939,10 +944,16 @@ A shortcut to %1 is on your desktop.
 Rename…
 Rename computer
 Name on this computer
+Connect once while it is on, so that this computer learns how to wake it. Both need this version.
 Remove from this list…
 Remove computer
 Remove %1 from this list? To connect again, you need a new code from it.
 Could not remove this computer.
+Could not reach the network.
+Asked %1 to wake up. Give it a minute, then choose Connect.
+Asked %1 to wake up. This can take a few minutes.
+%1 is ready to connect.
+%1 has not answered yet. It may wait for someone to sign in, be on another network, or not be set up for Wake-on-LAN.
 The other computer sent an invitation this version cannot use. Update %1 on both computers.
 This computer has no internet connection, and nothing on this network shows that code.
 Nothing on this network shows that code.
@@ -2823,10 +2834,7 @@ Open %1 in your Windows Remote Desktop app?
 Install a compatible Remote Desktop client to sign in to Windows.
 Signed NovaDesk link…
 Checks the link against the host ID you saved
-Wake up
 To wake it up, edit the computer and save its MAC address first.
-Asked it to wake up. Give it a minute.
-Could not reach the network.
 Sign Personal invitations
 Include the same public ID with every Personal invitation from this Windows profile and edition.
 Signing creates a local ID
