@@ -1262,9 +1262,9 @@ Allowed computers
 allowed devices trusted always allow remove access approval anytime
 Text size and contrast
 accessibility large bigger font zoom vision readable high contrast
+appearance mode colors
 Use light theme
 Use dark theme
-appearance mode colors
 Help and keyboard shortcuts
 guide pairing instructions
 Check for updates
@@ -1453,9 +1453,12 @@ Picture
 Connection
 Access
 Accessibility
-System
-Light, dark, or the same as your system.
 Same as the system
+Midnight
+Graphite
+Sepia
+Color-blind friendly
+The system switches between the light and the dark theme you chose last.
 %1 opens again in the language you choose.
 The language changes the next time you open %1.
 Open when I sign in
@@ -1734,6 +1737,7 @@ When it looks stuck or shows odd characters. The program there goes on.
 Larger text
 Smaller text
 Font
+System
 Use Option as Meta key
 Programs may copy to my clipboard
 For programs there that copy by themselves, such as tmux and vim. They can never read it.

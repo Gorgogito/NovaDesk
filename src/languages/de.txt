@@ -1262,9 +1262,9 @@ Erlaubte Computer
 erlaubte geräte vertraut immer erlauben entfernen zugriff bestätigung jederzeit
 Textgröße und Kontrast
 barrierefreiheit groß größer schrift zoom sehen lesbar hoher kontrast
+darstellung design modus farben
 Helles Design verwenden
 Dunkles Design verwenden
-darstellung design modus farben
 Hilfe und Tastenkürzel
 anleitung koppeln kopplung anweisungen
 Nach Updates suchen
@@ -1453,9 +1453,12 @@ Bild
 Verbindung
 Zugriff
 Barrierefreiheit
-System
-Hell, dunkel oder wie Ihr System.
 Wie das System
+Mitternacht
+Graphit
+Sepia
+Für Farbenblinde geeignet
+Das System wechselt zwischen dem hellen und dem dunklen Design, das Sie zuletzt gewählt haben.
 %1 öffnet sich in der gewählten Sprache neu.
 Die Sprache ändert sich beim nächsten Öffnen von %1.
 Bei der Anmeldung öffnen
@@ -1734,6 +1737,7 @@ Wenn es hängt oder seltsame Zeichen zeigt. Das Programm dort läuft weiter.
 Größerer Text
 Kleinerer Text
 Schriftart
+System
 Option als Meta-Taste verwenden
 Programme dürfen in meine Zwischenablage kopieren
 Für Programme dort, die selbst kopieren, etwa tmux und vim. Lesen können sie sie nie.

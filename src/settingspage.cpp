@@ -17,6 +17,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QDir>
+#include <QHash>
 #include <QMenu>
 #include <QPainter>
 #include <QScreen>
@@ -114,14 +115,15 @@ QWidget *Home::settingsPage() {
     connect(topicMenu,&QComboBox::activated,this,[this](int id){topics->button(id)->setChecked(true);topicPages->setCurrentIndex(id);});
 
     // General
-    auto *look=new Segments(tr("Appearance"),{tr("System"),tr("Light"),tr("Dark")});look->setObjectName("segments");ui::fix(look,230,40);
-    look->setCurrent(ui::followsSystem()?0:ui::darkMode()?2:1);
-    connect(look->group,&QButtonGroup::idClicked,this,[this](int id){
-        if (id) return setTheme(id==2);
-        ui::followSystem();themeChanged();
-    });
-    appearance=look;
-    general->addWidget(option(tr("Appearance"),tr("Light, dark, or the same as your system."),look));
+    appearance=new ui::Combo;appearance->setObjectName("appearance");appearance->setAccessibleName(tr("Appearance"));
+    appearance->setIconSize({18,18});ui::fix(appearance,240,40);
+    appearance->addItem(ui::swatch({}),tr("Same as the system"),QString());
+    const QHash<QString,QString> themeNames{{"light",tr("Light")},{"dark",tr("Dark")},{"midnight",tr("Midnight")},
+        {"graphite",tr("Graphite")},{"sepia",tr("Sepia")},{"colorblind",tr("Color-blind friendly")}};
+    for (const auto &key:ui::themes()) appearance->addItem(ui::swatch(key),themeNames.value(key,key),key);
+    appearance->setCurrentIndex(ui::followsSystem()?0:appearance->findData(ui::theme()));
+    connect(appearance,&QComboBox::activated,this,[this]{chooseTheme(appearance->currentData().toString());});
+    general->addWidget(option(tr("Appearance"),tr("The system switches between the light and the dark theme you chose last."),appearance));
     general->addWidget(line());
     auto *language=new ui::Combo;language->setObjectName("language");language->setAccessibleName(tr("Language"));wide(language);
     language->addItem(tr("Same as the system"),QString());

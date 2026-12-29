@@ -1262,9 +1262,9 @@ Computer consentiti
 dispositivi consentiti attendibili consenti sempre rimuovi accesso approvazione in qualsiasi momento
 Dimensione testo e contrasto
 accessibilità grande carattere più grande font zoom vista leggibile contrasto elevato
+aspetto modalità colori
 Usa tema chiaro
 Usa tema scuro
-aspetto modalità colori
 Guida e scorciatoie da tastiera
 guida abbinamento istruzioni
 Controlla aggiornamenti
@@ -1453,9 +1453,12 @@ Immagine
 Connessione
 Accesso
 Accessibilità
-Sistema
-Chiaro, scuro o come il sistema.
 Come il sistema
+Mezzanotte
+Grafite
+Seppia
+Adatto ai daltonici
+Il sistema passa tra l'ultimo tema chiaro e l'ultimo tema scuro che hai scelto.
 %1 si riapre nella lingua che scegli.
 La lingua cambia alla prossima apertura di %1.
 Apri quando accedo
@@ -1734,6 +1737,7 @@ Quando sembra bloccato o mostra caratteri strani. Il programma lì continua.
 Testo più grande
 Testo più piccolo
 Carattere
+Sistema
 Usa Option come tasto Meta
 I programmi possono copiare nei miei appunti
 Per i programmi lì che copiano da soli, come tmux e vim. Non possono mai leggerli.

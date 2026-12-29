@@ -188,6 +188,9 @@ void Home::quickFind() {
     if (personal) topic(Icon::Shield,tr("Allowed computers"),tr("allowed devices trusted always allow remove access approval anytime"),
                         accessList->findChild<QPushButton *>("changeAccess")?static_cast<QWidget *>(accessList->findChild<QPushButton *>("changeAccess")):startup);
     topic(Icon::Accessibility,tr("Text size and contrast"),tr("accessibility large bigger font zoom vision readable high contrast"),textSizes->group->checkedButton());
+    QStringList themeNames;
+    for (int i=0;i<appearance->count();++i) themeNames<<appearance->itemText(i);
+    topic(Icon::Eye,tr("Appearance"),tr("appearance mode colors")+" "+themeNames.join(' '),appearance);
     search->add(ui::darkMode()?Icon::Sun:Icon::Moon,ui::darkMode()?tr("Use light theme"):tr("Use dark theme"),
                 tr("appearance mode colors"),[this]{setTheme(!ui::darkMode());});
     search->add(Icon::Help,tr("Help and keyboard shortcuts"),tr("guide pairing instructions"),[this]{showHelp();});

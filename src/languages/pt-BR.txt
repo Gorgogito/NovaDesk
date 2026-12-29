@@ -1262,9 +1262,9 @@ Computadores permitidos
 dispositivos permitidos confiáveis sempre permitir remover acesso aprovação a qualquer momento
 Tamanho do texto e contraste
 acessibilidade grande aumentar fonte zoom visão legível alto contraste
+aparência modo cores
 Usar tema claro
 Usar tema escuro
-aparência modo cores
 Ajuda e atalhos de teclado
 guia pareamento instruções
 Verificar atualizações
@@ -1453,9 +1453,12 @@ Imagem
 Conexão
 Acesso
 Acessibilidade
-Sistema
-Claro, escuro ou igual ao sistema.
 Igual ao sistema
+Meia-noite
+Grafite
+Sépia
+Adequado para daltônicos
+O sistema alterna entre o último tema claro e o último tema escuro que você escolheu.
 O %1 reabre no idioma que você escolher.
 O idioma muda na próxima vez que você abrir o %1.
 Abrir quando eu fizer login
@@ -1734,6 +1737,7 @@ Quando parecer travado ou mostrar caracteres estranhos. O programa de lá contin
 Texto maior
 Texto menor
 Fonte
+Sistema
 Usar Option como tecla Meta
 Programas podem copiar para minha área de transferência
 Para programas de lá que copiam sozinhos, como tmux e vim. Eles nunca podem lê-la.

@@ -93,7 +93,7 @@ The sidebar has **Home**, **Computers** and **Share** at the top. **History**, *
 
 Press **Ctrl+K** or click **Search** at the top to find a tool, setting, saved computer, history entry or indexed recording. Type a few words, use the arrow keys to choose a result and press Enter. Esc closes the list. **Ctrl+F** focuses the current list’s filter or opens **Quick find**. Searches run on this computer.
 
-NovaDesk starts with the light theme. Choose **System**, **Light** or **Dark** under **Settings → General → Appearance**, or select the sun or the moon at the top of the window. NovaDesk remembers your choice for this profile and edition.
+NovaDesk starts with the light theme. Choose another under **Settings → General → Appearance**: **Light**, **Dark**, **Midnight** (navy and cyan), **Graphite** (softer grays), **Sepia** (warm paper) or **Color-blind friendly** (blue and orange instead of green and red). The sun and the moon at the top of the window switch between the light and the dark theme you chose last, and so does **Same as the system**. The SSH terminal follows the theme. NovaDesk remembers your choice for this profile and edition.
 
 **Settings → General → Language** starts with **Same as the system**. Choose another language and NovaDesk opens again in it. During a session, or while an SSH window is open, the language changes the next time you open NovaDesk. These guides are in English, so search them in English.
 

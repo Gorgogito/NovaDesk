@@ -304,7 +304,7 @@ void SshWindow::begin() {
         ended=true;light(Light::Trouble,place);
         return card(tr("This connection cannot be opened"),why.isEmpty()?tr("Check its settings."):why,true);
     }
-    link->setPalette(TerminalView::palette(ui::darkMode()));
+    link->setPalette(TerminalView::palette());
     link->shareClipboard(copies->isChecked());
     if (fresh) for (const auto &t:what.tunnels) tunnels->add(t.toObject());
     else tunnels->again();

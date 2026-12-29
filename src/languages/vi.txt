@@ -1262,9 +1262,9 @@ Máy tính được phép
 thiết bị được phép tin cậy luôn cho phép xóa quyền truy cập phê duyệt bất cứ lúc nào
 Cỡ chữ và độ tương phản
 trợ năng lớn chữ to phông thu phóng thị lực dễ đọc độ tương phản cao
+giao diện chế độ màu sắc
 Dùng giao diện sáng
 Dùng giao diện tối
-giao diện chế độ màu sắc
 Trợ giúp và phím tắt
 hướng dẫn ghép đôi chỉ dẫn
 Kiểm tra bản cập nhật
@@ -1453,9 +1453,12 @@ Hình ảnh
 Kết nối
 Truy cập
 Trợ năng
-Hệ thống
-Sáng, tối hoặc theo hệ thống của bạn.
 Theo hệ thống
+Nửa đêm
+Than chì
+Nâu đỏ
+Phù hợp với người mù màu
+Hệ thống chuyển giữa giao diện sáng và giao diện tối bạn chọn gần nhất.
 %1 mở lại bằng ngôn ngữ bạn chọn.
 Ngôn ngữ sẽ thay đổi vào lần sau bạn mở %1.
 Mở khi tôi đăng nhập
@@ -1734,6 +1737,7 @@ Dùng khi terminal có vẻ bị treo hoặc hiện ký tự lạ. Chương trì
 Chữ lớn hơn
 Chữ nhỏ hơn
 Phông chữ
+Hệ thống
 Dùng Option làm phím Meta
 Chương trình được sao chép vào bảng nhớ tạm của tôi
 Dành cho chương trình ở đó tự sao chép, như tmux và vim. Chúng không bao giờ đọc được bảng nhớ tạm.

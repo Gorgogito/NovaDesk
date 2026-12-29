@@ -149,13 +149,15 @@ private:
     void checkConnection();
     void keepAwake();
     void themeChanged();
-    parts::Segments *appearance=nullptr,*textSizes=nullptr;
+    parts::Segments *textSizes=nullptr;
+    QComboBox *appearance=nullptr;
     QFrame *sidebar();
     QWidget *toolbar();
     void openWorkspace(QString page={});
     void openLibrary(int index,QString filter={});
     void quickFind();
     void setTheme(bool dark);
+    void chooseTheme(const QString &key); // Empty follows the system.
     void updateWorkspace();
     void updateShareOptions();
     // Applies a changed workspace settings profile to this window, without a restart.

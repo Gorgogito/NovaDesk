@@ -1262,9 +1262,9 @@ Ordinateurs autorisés
 autorisés appareils fiables toujours autoriser retirer accès approbation à tout moment
 Taille du texte et contraste
 accessibilité grand plus gros police zoom vision lisible contraste élevé
+apparence mode couleurs
 Utiliser le thème clair
 Utiliser le thème sombre
-apparence mode couleurs
 Aide et raccourcis clavier
 guide association instructions
 Rechercher des mises à jour
@@ -1453,9 +1453,12 @@ Image
 Connexion
 Accès
 Accessibilité
-Système
-Clair, sombre ou comme votre système.
 Comme le système
+Minuit
+Graphite
+Sépia
+Adapté au daltonisme
+Le système alterne entre le dernier thème clair et le dernier thème sombre que vous avez choisis.
 %1 se rouvre dans la langue choisie.
 La langue changera à la prochaine ouverture de %1.
 Ouvrir à l’ouverture de session
@@ -1734,6 +1737,7 @@ Quand il semble bloqué ou affiche des caractères étranges. Le programme là-b
 Texte plus grand
 Texte plus petit
 Police
+Système
 Utiliser Option comme touche Méta
 Les programmes peuvent copier dans mon presse-papiers
 Pour les programmes là-bas qui copient d’eux-mêmes, comme tmux et vim. Ils ne peuvent jamais le lire.

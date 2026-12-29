@@ -36,6 +36,7 @@ public:
     // Text to paste. Nothing in it can end a bracketed paste early.
     static QByteArray pasteBytes(QString text,bool bracketed);
     static QVector<QRgb> palette(bool dark);
+    static QVector<QRgb> palette(); // On the paper of the theme.
     enum Mode : quint32 { Visible=1, AppCursor=2, AppKeypad=4, Clicks=8, Bracketed=16, Sgr=32, Motion=64, FocusReports=1<<11,
                           Alternate=1<<12, Drags=1<<13, Utf8Mouse=1<<14, AlternateScroll=1<<15 };
 signals:

@@ -91,7 +91,18 @@ QVector<QRgb> TerminalView::palette(bool dark) {
     for (auto &one:c) one|=0xff000000u;
     return c;
 }
-TerminalView::TerminalView(SshSession *session,QWidget *parent):QAbstractScrollArea(parent),link(session),colors(palette(ui::darkMode())) {
+QVector<QRgb> TerminalView::palette() {
+    auto c=palette(ui::darkMode());
+    const auto theme=ui::theme();
+    if (theme=="light" || theme=="dark") return c;
+    // Reddish orange and bluish green, which everyone can tell apart.
+    if (theme=="colorblind") {c[1]=0xffb23c00u;c[2]=0xff00705au;c[9]=0xff8f3000u;c[10]=0xff005a48u;}
+    c[256]=ui::colors().text.rgb();c[257]=ui::colors().field.rgb();c[258]=ui::colors().accent.rgb();
+    for (int i=0;i<8;++i) c[259+i]=mix(c[i],c[257],35);
+    c[268]=mix(c[256],c[257],35);
+    return c;
+}
+TerminalView::TerminalView(SshSession *session,QWidget *parent):QAbstractScrollArea(parent),link(session),colors(palette()) {
     setObjectName("terminal");setAccessibleName(tr("Terminal"));
     setFrameShape(QFrame::NoFrame);
     setFocusPolicy(Qt::StrongFocus);
@@ -611,7 +622,7 @@ void TerminalView::focusOutEvent(QFocusEvent *e) {
 void TerminalView::changeEvent(QEvent *e) {
     QAbstractScrollArea::changeEvent(e);
     if (e->type()==QEvent::PaletteChange || e->type()==QEvent::StyleChange) {
-        const auto next=palette(ui::darkMode());
+        const auto next=palette();
         if (next!=colors) {
             colors=next;
             if (link) link->setPalette(colors);

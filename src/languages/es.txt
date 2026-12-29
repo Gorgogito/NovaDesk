@@ -1262,9 +1262,9 @@ Equipos permitidos
 dispositivos permitidos confianza permitir siempre quitar acceso aprobación cualquier momento
 Tamaño del texto y contraste
 accesibilidad grande más grande fuente zoom visión legible alto contraste
+apariencia modo colores
 Usar tema claro
 Usar tema oscuro
-apariencia modo colores
 Ayuda y atajos de teclado
 guía emparejar instrucciones
 Buscar actualizaciones
@@ -1453,9 +1453,12 @@ Imagen
 Conexión
 Acceso
 Accesibilidad
-Sistema
-Claro, oscuro o el mismo que tu sistema.
 El del sistema
+Medianoche
+Grafito
+Sepia
+Apto para daltónicos
+El sistema alterna entre el último tema claro y el último tema oscuro que elegiste.
 %1 se abrirá de nuevo en el idioma que elijas.
 El idioma cambiará la próxima vez que abras %1.
 Abrir al iniciar sesión
@@ -1734,6 +1737,7 @@ Para cuando parece atascada o muestra caracteres raros. El programa de allí sig
 Texto más grande
 Texto más pequeño
 Fuente
+Sistema
 Usar Option como tecla Meta
 Los programas pueden copiar en mi portapapeles
 Para programas de allí que copian por sí solos, como tmux y vim. Nunca pueden leerlo.

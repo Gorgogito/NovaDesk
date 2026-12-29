@@ -22,8 +22,15 @@ struct Colors {
     QColor command, shortcutFill, shortcutEdge, scroll, scrollActive;
 };
 const Colors &colors();
+// Switches between the light and the dark theme that were chosen last.
 bool darkMode();
 void setDarkMode(bool dark);
+// Every theme by its key: "light", "dark", "midnight" and so on. Choosing one
+// also makes it the one for its half of the day when the system decides.
+QStringList themes();
+QString theme();
+void setTheme(const QString &key);
+QIcon swatch(const QString &key); // Its colors. Without a key, those the system switches between.
 // The theme of the system, now and when it changes, until someone picks one.
 bool followsSystem();
 void followSystem();
@@ -77,7 +84,7 @@ QIcon glyph(Icon id,Tone normal=Tone::Muted,Tone active=Tone::OnTint);
 QIcon trailing(Icon id,Tone tone); // Behind the text, with room before it.
 QPixmap symbol(Icon id,int size,QColor color);
 // The mark and the name, for something dark or light behind it.
-QPixmap logo(int height,bool onDark); // All white in the dark theme, which has no color.
+QPixmap logo(int height,bool onDark); // All white in themes that have no color.
 inline QPixmap logo(int height) {return logo(height,darkMode());}
 QImage artwork();
 class Combo final : public QComboBox {

@@ -267,6 +267,35 @@ int main(int argc,char **argv) {
               qApp->palette().color(QPalette::HighlightedText)==QColor("#ffffff") &&
               ui::artwork().constBits()==art.constBits(),"Light theme preference or cache");
         button(window,"nav","Settings")->click();capture(&window,"settings-light");
+        // Every theme is readable, also with stronger contrast, and is kept.
+        auto *themes=window.findChild<QComboBox *>("appearance");
+        check(themes && themes->count()==ui::themes().size()+1 && themes->currentData()=="light","Theme choices");
+        const auto choose=[&](const QString &key){
+            const int index=themes->findData(key);check(index>=0,"A theme is missing");
+            themes->setCurrentIndex(index);emit themes->activated(index);settle();
+        };
+        for (const auto &key:ui::themes()) {
+            choose(key);
+            check(ui::theme()==key && !ui::followsSystem() && QSettings().value(ui::darkMode()?"darkTheme":"lightTheme")==key &&
+                  QSettings().value("darkMode").toBool()==ui::darkMode(),"A theme was not kept");
+            check((ui::colors().canvas.lightness()<128)==ui::darkMode() && button(window,"theme",ui::darkMode()?"Dark theme":"Light theme")->isChecked(),"A theme is on the wrong side");
+            check(!qApp->styleSheet().contains('@'),"Unresolved color in a theme");
+            checkContrast();capture(&window,"theme-"+key);
+            ui::setHighContrast(true);checkContrast();ui::setHighContrast(false);
+        }
+        // The sun and the moon return to the last of their kind, also after a restart.
+        choose("midnight");choose("sepia");
+        button(window,"theme","Dark theme")->click();settle();
+        check(ui::theme()=="midnight" && themes->currentData()=="midnight","The moon forgot the dark theme");
+        styleApp();check(ui::theme()=="midnight","A restart lost the theme");
+        button(window,"theme","Light theme")->click();settle();
+        check(ui::theme()=="sepia" && themes->currentData()=="sepia","The sun forgot the light theme");
+        choose("");
+        check(ui::followsSystem() && !QSettings().contains("darkMode") && QStringList({"midnight","sepia"}).contains(ui::theme()),"The system does not use the chosen themes");
+        // Something unknown, or on the wrong side, is no theme.
+        QSettings().setValue("darkTheme","sepia");QSettings().setValue("lightTheme","nonsense");QSettings().setValue("darkMode",true);
+        styleApp();check(ui::theme()=="dark","A broken setting was not ignored");
+        choose("dark");choose("light");
         for (auto title:{"Computers","History","Recordings"}) {
             button(window,"library",title)->click();settle();
             check(pages->currentIndex()==4 && pages->currentWidget()->findChild<QTableWidget *>()->isVisible(),

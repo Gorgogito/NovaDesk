@@ -113,6 +113,82 @@ const Colors carbonStrong=branded({
     .side="#000000", .sideText="#ffffff", .sideMuted="#dde2ea", .sideLine="#97a2b2", .sideHover="#262f3b", .sideTint="#3b3b42", .sideAccent="#ffffff",
     .command="#ffffff", .shortcutFill="#161c25", .shortcutEdge="#dde2ea", .scroll="#97a2b2", .scrollActive="#ffffff"
 });
+template<class F> Colors with(Colors c,F change) {change(c);return branded(c);}
+// Deep navy with a cyan accent, for those who want color in the dark.
+const Colors midnight=branded({
+    .canvasTop="#0f1a33", .canvas="#070d1c", .top="#18264a", .surface="#111c38", .field="#060b18", .raised="#22335c", .well="#0b142a",
+    .rollover="#2a3d6b", .selected="#345083", .border="#2c3f6b", .outline="#8296c4", .edge="#4c629a", .grid="#1f2e54",
+    .ink="#ffffff", .text="#eaf0ff", .muted="#b9c7e6", .faint="#8fa1c9", .disabled="#66779f", .onAccent="#00131c", .onTint="#ffffff",
+    .accent="#5fd8f5", .tint="#1d4a7a", .picked=QColor(95,216,245,qRound(255*.13)), .primary="#38c8ec", .hover="#6bdaf5", .pressed="#1fa9cc", .primaryEdge="#12718c",
+    .green="#4be3a2", .warning="#ffc94d", .red="#ff9dab", .dangerTint=QColor(255,126,146,qRound(255*.17)),
+    .side="#050a16", .sideText="#eaf0ff", .sideMuted="#a9b8da", .sideLine="#1f2c4d", .sideHover="#16223f", .sideTint="#1d4a7a", .sideAccent="#22d3ee",
+    .command="#eaf0ff", .shortcutFill="#22335c", .shortcutEdge="#8296c4", .scroll="#4c629a", .scrollActive="#8fa1c9"
+});
+// Middle grays and text that is not quite white, easier than black for long hours.
+const Colors graphite=branded({
+    .canvasTop="#2b2d31", .canvas="#1f2124", .top="#34373c", .surface="#2c2e33", .field="#1a1c1f", .raised="#42464d", .well="#25272b",
+    .rollover="#4a4e56", .selected="#565b64", .border="#4b4f57", .outline="#a0a5ae", .edge="#6c717a", .grid="#3b3e44",
+    .ink="#f1f2f4", .text="#e3e5e8", .muted="#d0d3d8", .faint="#a4a9b2", .disabled="#82868f", .onAccent="#14181d", .onTint="#ffffff",
+    .accent="#a9c7f0", .tint="#374b67", .picked=QColor(169,199,240,qRound(255*.13)), .primary="#a9c7f0", .hover="#c3d8f5", .pressed="#88abd9", .primaryEdge="#5f7fa9",
+    .green="#7fdcae", .warning="#f2c76e", .red="#ffa9b3", .dangerTint=QColor(255,126,146,qRound(255*.15)),
+    .side="#17181b", .sideText="#e6e8eb", .sideMuted="#b3b7be", .sideLine="#34363b", .sideHover="#292b2f", .sideTint="#374b67", .sideAccent="#a9c7f0",
+    .command="#e3e5e8", .shortcutFill="#42464d", .shortcutEdge="#a0a5ae", .scroll="#6c717a", .scrollActive="#a4a9b2"
+});
+// Paper and brown ink: light without the glare of white.
+const Colors sepia=branded({
+    .canvasTop="#e6d9bd", .canvas="#dccba8", .top="#fbf5e6", .surface="#f7efdc", .field="#fdf9ef", .raised="#f1e6cd", .well="#ebdfc4",
+    .rollover="#e2d1ab", .selected="#d3bd8e", .border="#b39f78", .outline="#75623f", .edge="#4f3f22", .grid="#d8c9a8",
+    .ink="#1f1406", .text="#2e2010", .muted="#4a381d", .faint="#675335", .disabled="#857353", .onAccent="#fffaf0", .onTint="#fffaf0",
+    .accent="#7a3a10", .tint="#4a2c12", .picked="#ebdfc4", .primary="#8a4413", .hover="#70350d", .pressed="#552707", .primaryEdge="#3b1a04",
+    .green="#1f5a2e", .warning="#7a3a00", .red="#951a1a", .dangerTint="#f8d5c8",
+    .side="#21160b", .sideText="#f5ecd9", .sideMuted="#c9b896", .sideLine="#463420", .sideHover="#362615", .sideTint="#75380e", .sideAccent="#f0b35a",
+    .command="#2e2010", .shortcutFill="#ebdfc4", .shortcutEdge="#75623f", .scroll="#9c875f", .scrollActive="#4a381d"
+});
+// Good is blue and bad is orange, and they differ in brightness too, so nobody
+// has to tell red from green.
+const Colors distinct=with(day,[](Colors &c){
+    c.accent="#00508c";c.primary="#005a9c";c.hover="#00477c";c.pressed="#00345c";c.primaryEdge="#00243f";
+    c.tint="#0b2f4f";c.sideTint="#004f86";c.sideAccent="#ffb000";
+    c.green="#005a8c";c.warning="#7d5000";c.red="#7a2400";c.dangerTint="#ffdfc7";
+});
+const Colors midnightStrong=with(carbonStrong,[](Colors &c){
+    c.canvasTop=c.canvas=c.top=c.surface=c.field=c.well="#00040f";c.raised=c.shortcutFill="#14234a";c.rollover="#22386e";c.selected="#30508f";
+    c.accent=c.primary="#7fe6ff";c.hover="#b0f0ff";c.pressed="#4fd0ee";c.tint=c.sideTint="#1d4a7a";c.picked="#0f2144";
+    c.sideHover="#14234a";c.sideAccent="#7fe6ff";
+});
+const Colors sepiaStrong=with(dayStrong,[](Colors &c){
+    c.canvasTop=c.canvas=c.picked="#efe4ca";c.top=c.surface=c.field=c.raised=c.well=c.shortcutFill="#fffaee";
+    c.rollover="#e2d1ab";c.selected="#d3bd8e";c.border="#5e4a26";c.outline=c.shortcutEdge="#2e2010";c.grid="#9c875f";
+    c.muted="#35260f";c.faint="#45351a";c.disabled="#6d5a38";c.accent=c.primary="#5a2806";c.hover="#411b02";
+    c.sideHover="#362615";c.sideTint="#6b310a";c.sideAccent="#ffc873";c.scroll="#5e4a26";
+});
+const Colors distinctStrong=with(dayStrong,[](Colors &c){
+    c.accent=c.primary="#003a66";c.hover="#002a4a";c.sideTint="#004f86";c.sideAccent="#ffc24d";
+    c.green="#003f66";c.warning="#5e3c00";c.red="#5c1a00";c.dangerTint="#ffdfc7";
+});
+struct Look {
+    const char *key; // What the settings keep.
+    bool dark;
+    const Colors &normal,&strong;
+    QColor hoverRow,tintHover;
+    bool gray; // Without blue in the picture and the logo.
+};
+// The first light and the first dark one are what someone gets who never chose.
+const Look looks[]{
+    {"light",false,day,dayStrong,"#edf0f5",day.primary,false},
+    {"dark",true,carbon,carbonStrong,"#212124","#53535b",true},
+    {"midnight",true,midnight,midnightStrong,"#182648","#28609a",false},
+    {"graphite",true,graphite,carbonStrong,"#383b41","#4a638a",true},
+    {"sepia",false,sepia,sepiaStrong,"#f1e7d0",sepia.primary,false},
+    {"colorblind",false,distinct,distinctStrong,"#edf0f5",distinct.primary,false},
+};
+// The one for light and the one for dark, by `dark`.
+int picks[]{0,1};
+const Look &look() {return looks[picks[dark]];}
+int lookNamed(const QString &key) {
+    for (int i=0;i<int(std::size(looks));++i) if (key==QLatin1String(looks[i].key)) return i;
+    return -1;
+}
 QColor tone(Tone role) {
     const auto &c=colors();
     switch (role) {
@@ -458,15 +534,15 @@ protected:
     void paintEvent(QPaintEvent *) override {
         // Kept, as the picture below can change with every frame.
         const auto ratio=devicePixelRatioF();const auto pixels=(QSizeF(size())*ratio).toSize();
-        if (drawn.size()!=pixels || look!=dark+2*strong) {
-            look=dark+2*strong;drawn=QPixmap(pixels);drawn.setDevicePixelRatio(ratio);drawn.fill(Qt::transparent);
+        if (drawn.size()!=pixels || made!=dark+2*strong) {
+            made=dark+2*strong;drawn=QPixmap(pixels);drawn.setDevicePixelRatio(ratio);drawn.fill(Qt::transparent);
             QPainter once(&drawn);paintShadow(once,rect().adjusted(room,room,-room,-room),Depth::Overlay);
         }
         QPainter(this).drawPixmap(0,0,drawn);
     }
 private:
     QPixmap drawn;
-    int look=-1;
+    int made=-1;
     static constexpr int room=50;
     void follow() {
         setGeometry(over->geometry().adjusted(-room,-room,room,room));
@@ -584,7 +660,7 @@ void frameWindow(QWidget *widget) {
     DwmSetWindowAttribute(handle,textColor,&words,sizeof words);
 }
 #endif
-const Colors &colors() {return strong?(dark?carbonStrong:dayStrong):dark?carbon:day;}
+const Colors &colors() {return strong?look().strong:look().normal;}
 bool darkMode() {return dark;}
 bool highContrast() {return strong;}
 int textSize() {return percent;}
@@ -742,7 +818,7 @@ QIcon trailing(Icon id,Tone tone) {
 QPixmap logo(int height,bool onDark) {
     QPixmap pm(qCeil(logoWidth*height/96)*3,height*3);pm.fill(Qt::transparent);
     QPainter p(&pm);p.scale(height/32.,height/32.);
-    drawLogo(p,onDark?QColor(Qt::white):brandInk,dark?QColor(Qt::white):onDark?brandBlue:brandDeep);
+    drawLogo(p,onDark?QColor(Qt::white):brandInk,look().gray?QColor(Qt::white):onDark?brandBlue:brandDeep);
     p.end();pm.setDevicePixelRatio(3);return pm;
 }
 Combo::Combo(QWidget *parent) : QComboBox(parent) {
@@ -790,8 +866,8 @@ void Switch::paintEvent(QPaintEvent *) {
         p.drawRect(track.adjusted(-1,-2,2,3));
     }
 }
-// The night picture has a blue cabin and river. The dark theme is black, so
-// they turn gray, and the warm light in the windows stays.
+// The night picture has a blue cabin and river. In themes without blue they turn
+// gray, and the warm light in the windows stays.
 static QImage withoutBlue(QImage image) {
     image=image.convertToFormat(QImage::Format_RGB32);
     for (int y=0;y<image.height();++y) {
@@ -803,6 +879,10 @@ static QImage withoutBlue(QImage image) {
 }
 // Decode each theme once, only when used, and share the result with thumbnails.
 static QFuture<QImage> &loadArtwork() {
+    if (dark && !look().gray) {
+        static auto blueNight=QtConcurrent::run([]{return QImage(":/ui/alpine-night.png");});
+        return blueNight;
+    }
     if (dark) {
         static auto nightArt=QtConcurrent::run([]{return withoutBlue(QImage(":/ui/alpine-night.png"));});
         return nightArt;
@@ -831,7 +911,7 @@ void Landscape::paintEvent(QPaintEvent *) {
     if (isRightToLeft()) {p.translate(width(),0);p.scale(-1,1);} // The text is on the right then.
     // White text on the left keeps at least 7:1 over snow and sky.
     QLinearGradient shade(0,0,width(),0);
-    const QColor deep=dark?QColor(3,3,4):QColor(5,14,34);
+    const QColor deep=look().gray?QColor(3,3,4):QColor(5,14,34);
     for (const auto &[at,alpha]:std::initializer_list<std::pair<double,int>>{{0,244},{.42,214},{.72,56},{1,0}})
         shade.setColorAt(at,QColor(deep.red(),deep.green(),deep.blue(),strong && at<.7?252:alpha));
     p.fillRect(rect(),shade);
@@ -911,13 +991,13 @@ static void applyTheme(bool useDark) {
         {"scroll",c.scroll},{"scrollActive",c.scrollActive},{"grid",c.grid},
         {"command",c.command},{"shortcutEdge",c.shortcutEdge},{"shortcutFill",c.shortcutFill},
         {"tipFill",pal.color(QPalette::ToolTipBase)},{"tipText",pal.color(QPalette::ToolTipText)},
-        {"hoverRow",dark?QColor("#212124"):QColor("#edf0f5")},
+        {"hoverRow",look().hoverRow},
         {"well",c.well},{"raised",c.raised},{"edge",c.edge},{"primaryEdge",c.primaryEdge},{"faint",c.faint},
         {"canvasTop",c.canvasTop},{"top",c.top},{"onTint",c.onTint},{"picked",c.picked},
         {"side",c.side},{"sideText",c.sideText},{"sideMuted",c.sideMuted},{"sideLine",c.sideLine},{"sideHover",c.sideHover},
         {"sideTint",c.sideTint},{"sideAccent",c.sideAccent},
         {"tintEdge",dark?QColor(c.accent.red(),c.accent.green(),c.accent.blue(),strong?255:64):strong?QColor("#000000"):QColor("#0a1833")},
-        {"tipEdge",dark?c.outline:c.ink},{"tintHover",dark?QColor("#53535b"):c.primary},
+        {"tipEdge",dark?c.outline:c.ink},{"tintHover",look().dark?look().tintHover:c.primary},
         {"badgeFill",QColor("#a11a30")},{"badgeHover",QColor("#7d1022")},
 #ifdef NOVA_MOBILE
         {"nightSheet",carbon.field},{"nightKey",carbon.selected},{"nightInk",carbon.ink},{"nightMuted",carbon.muted},
@@ -951,6 +1031,40 @@ void setDarkMode(bool enabled) {
     QSettings().setValue("darkMode",enabled);QSettings().remove("followSystem");
     const bool before=std::exchange(following,false);
     if (enabled!=dark || before) applyTheme(enabled);
+}
+QStringList themes() {
+    QStringList keys;
+    for (const auto &one:looks) keys<<one.key;
+    return keys;
+}
+QString theme() {return look().key;}
+void setTheme(const QString &key) {
+    const int index=lookNamed(key);
+    if (index<0) return;
+    const bool night=looks[index].dark;
+    QSettings().setValue(night?"darkTheme":"lightTheme",key);
+    const bool other=std::exchange(picks[night],index)!=index;
+    const bool shown=night==dark && !following;
+    setDarkMode(night);
+    if (other && shown) applyTheme(night);
+}
+QIcon swatch(const QString &key) {
+    const int index=lookNamed(key);
+    QPixmap pm(54,54);pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    // The system's: one half light, one half dark, as chosen for each.
+    const auto half=[&](const Look &from,QRect at){
+        const auto &c=from.normal;
+        p.fillRect(at,c.canvas);
+        p.setClipRect(at);
+        p.fillRect(QRect(9,9,36,36),c.surface);p.fillRect(QRect(9,30,36,15),c.primary);
+        p.setClipping(false);
+    };
+    if (index>=0) half(looks[index],{0,0,54,54});
+    else {half(looks[picks[false]],{0,0,27,54});half(looks[picks[true]],{27,0,27,54});}
+    p.setPen(QPen(QColor("#808080"),3));p.drawRect(QRectF(1.5,1.5,51,51));
+    p.end();
+    return QIcon(pm);
 }
 bool followsSystem() {return following;}
 static bool systemDark() {
@@ -1055,6 +1169,10 @@ void styleApp() {
 #endif
     percent=qBound(100,prefs.value("textSize",systemTextSize()).toInt(),150);
     strong=prefs.value("highContrast",systemWantsContrast()).toBool();
+    for (const bool night:{false,true}) {
+        const int chosen=lookNamed(prefs.value(night?"darkTheme":"lightTheme").toString());
+        picks[night]=chosen>=0 && looks[chosen].dark==night?chosen:int(night);
+    }
     // Light unless someone asks for dark, or for whatever the system has.
     following=!prefs.contains("darkMode") && prefs.value("followSystem").toBool();
     applyTheme(following?systemDark():prefs.value("darkMode",false).toBool());

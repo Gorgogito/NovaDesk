@@ -1262,9 +1262,9 @@ Dozwolone komputery
 dozwolone urządzenia zaufane zawsze zezwalaj usuń dostęp zatwierdzanie w każdej chwili
 Rozmiar tekstu i kontrast
 ułatwienia dostępu duża większa czcionka powiększenie wzrok czytelność wysoki kontrast
+wygląd motyw tryb kolory
 Użyj jasnego motywu
 Użyj ciemnego motywu
-wygląd motyw tryb kolory
 Pomoc i skróty klawiaturowe
 poradnik parowanie instrukcje
 Sprawdź aktualizacje
@@ -1453,9 +1453,12 @@ Obraz
 Połączenie
 Dostęp
 Ułatwienia dostępu
-System
-Jasny, ciemny lub taki jak w systemie.
 Taki jak w systemie
+Północ
+Grafit
+Sepia
+Dla daltonistów
+System przełącza między ostatnio wybranym jasnym i ciemnym motywem.
 %1 otworzy się ponownie w wybranym języku.
 Język zmieni się przy następnym otwarciu %1.
 Otwieraj po zalogowaniu
@@ -1734,6 +1737,7 @@ Gdy wygląda na zawieszony lub pokazuje dziwne znaki. Program w nim działa dale
 Większy tekst
 Mniejszy tekst
 Czcionka
+System
 Używaj klawisza Option jako Meta
 Programy mogą kopiować do mojego schowka
 Dla tamtejszych programów, które kopiują same, np. tmux i vim. Nigdy nie mogą odczytać schowka.

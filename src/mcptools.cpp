@@ -238,7 +238,7 @@ QJsonArray McpTools::definitions() {
         "NovaDesk settings. Without values it only reads them. Keys: video_mode (Motion, Studio, Lossless, Weave), resolution "
         "(native, 2160p, 1440p, 1080p, 720p, 540p), frame_rate (30, 60, 90, 120), target_mbps (5 to 500), "
         "allow_internet_connections (true or false), open_sessions_on (automatic or a monitor number), lost_visits_continue "
-        "(0, 60, 120 or 300 seconds), theme (light or dark).",
+        "(0, 60, 120 or 300 seconds), theme (light, dark, midnight, graphite, sepia or colorblind).",
         schema({{"values",QJsonObject{{"type","object"},{"description","Settings to change, such as {\"video_mode\":\"Weave\",\"frame_rate\":60}."}}}}),
         hints(false,false,true,false)));
     list.append(tool("allowed_devices","Devices allowed to connect",
@@ -1072,8 +1072,8 @@ QJsonObject McpTools::settings(const QJsonObject &args) {
             if (index<0) problems<<"lost_visits_continue is 0, 60, 120 or 300 seconds.";
             else {comeBack->setCurrentIndex(index);changed<<name;}
         } else if (name=="theme") {
-            if (word!="dark" && word!="light") problems<<"theme is light or dark.";
-            else {h->setTheme(word=="dark");changed<<name;}
+            if (!ui::themes().contains(word)) problems<<"theme is one of "+ui::themes().join(", ")+".";
+            else {h->chooseTheme(word);changed<<name;}
         } else problems<<"Unknown setting "+name+".";
     }
     QStringList modes;
@@ -1092,7 +1092,7 @@ QJsonObject McpTools::settings(const QJsonObject &args) {
     out<<"open_sessions_on: "+(h->destination->currentIndex()?QString::number(h->destination->currentIndex()):QString("automatic"))+
          " (monitors: "+monitors.join("; ")+")";
     if (comeBack) out<<"lost_visits_continue: "+QString::number(comeBack->currentData().toInt())+" seconds";
-    out<<QString("theme: %1").arg(ui::darkMode()?"dark":"light");
+    out<<"theme: "+ui::theme();
     return text(out.join('\n'),changed.isEmpty() && !problems.isEmpty());
 }
 

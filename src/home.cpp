@@ -312,11 +312,16 @@ void Home::setTheme(bool dark) {
     ui::setDarkMode(dark);
     themeChanged();
 }
+void Home::chooseTheme(const QString &key) {
+    if (key.isEmpty()) ui::followSystem(); else ui::setTheme(key);
+    themeChanged();
+}
 // The colors, the contrast or the text size are different now.
 void Home::themeChanged() {
     side->findChild<QLabel *>("logo")->setPixmap(sidebarLogo(property("compact").toBool()));
     (ui::darkMode()?moon:sun)->setChecked(true);
-    appearance->setCurrent(ui::followsSystem()?0:ui::darkMode()?2:1);
+    appearance->setItemIcon(0,ui::swatch({}));
+    appearance->setCurrentIndex(ui::followsSystem()?0:appearance->findData(ui::theme()));
     showPresence();
     QResizeEvent same(size(),size());resizeEvent(&same);
 }

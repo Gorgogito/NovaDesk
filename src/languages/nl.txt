@@ -1262,9 +1262,9 @@ Toegestane computers
 toegestane apparaten vertrouwd altijd toestaan verwijderen toegang goedkeuring altijd
 Tekstgrootte en contrast
 toegankelijkheid groot groter lettertype zoomen zicht leesbaar hoog contrast
+weergave modus kleuren
 Licht thema gebruiken
 Donker thema gebruiken
-weergave modus kleuren
 Help en sneltoetsen
 handleiding koppelen instructies
 Controleren op updates
@@ -1453,9 +1453,12 @@ Beeld
 Verbinding
 Toegang
 Toegankelijkheid
-Systeem
-Licht, donker of hetzelfde als je systeem.
 Zelfde als het systeem
+Middernacht
+Grafiet
+Sepia
+Geschikt voor kleurenblinden
+Het systeem wisselt tussen het lichte en het donkere thema dat je het laatst koos.
 %1 opent opnieuw in de taal die je kiest.
 De taal verandert de volgende keer dat je %1 opent.
 Openen als ik me aanmeld
@@ -1734,6 +1737,7 @@ Als die vastgelopen lijkt of vreemde tekens toont. Het programma daar loopt door
 Grotere tekst
 Kleinere tekst
 Lettertype
+Systeem
 Option als Meta-toets gebruiken
 Programma's mogen naar mijn klembord kopiëren
 Voor programma's daar die zelf kopiëren, zoals tmux en vim. Ze kunnen het nooit lezen.

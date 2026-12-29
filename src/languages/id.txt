@@ -1262,9 +1262,9 @@ Komputer yang diizinkan
 perangkat diizinkan tepercaya selalu izinkan hapus akses persetujuan kapan saja
 Ukuran teks dan kontras
 aksesibilitas besar lebih besar font zoom penglihatan terbaca kontras tinggi
+tampilan mode warna
 Gunakan tema terang
 Gunakan tema gelap
-tampilan mode warna
 Bantuan dan pintasan keyboard
 panduan pemasangan petunjuk
 Periksa pembaruan
@@ -1453,9 +1453,12 @@ Gambar
 Koneksi
 Akses
 Aksesibilitas
-Sistem
-Terang, gelap, atau sama dengan sistem Anda.
 Sama dengan sistem
+Tengah malam
+Grafit
+Sepia
+Ramah buta warna
+Sistem beralih antara tema terang dan tema gelap yang terakhir Anda pilih.
 %1 terbuka kembali dalam bahasa yang Anda pilih.
 Bahasa berubah saat Anda membuka %1 berikutnya.
 Buka saat saya masuk
@@ -1734,6 +1737,7 @@ Saat terlihat macet atau menampilkan karakter aneh. Program di sana tetap berjal
 Teks lebih besar
 Teks lebih kecil
 Font
+Sistem
 Gunakan Option sebagai tombol Meta
 Program boleh menyalin ke papan klip saya
 Untuk program di sana yang menyalin sendiri, seperti tmux dan vim. Program itu tidak pernah bisa membacanya.

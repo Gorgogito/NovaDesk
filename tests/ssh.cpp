@@ -90,6 +90,15 @@ void keys() {
         check(p.size()==269,"palette");
         for (int i=1;i<8;++i) check(qAbs(light(p[i])-light(p[257]))>60,QString("color %1 is readable, dark %2").arg(i).arg(dark));
     }
+    for (const auto &name:ui::themes()) {
+        ui::setTheme(name);
+        const auto p=T::palette();
+        const auto light=[](QRgb c){return 0.2126*qRed(c)+0.7152*qGreen(c)+0.0722*qBlue(c);};
+        check(p.size()==269,"palette of a theme");
+        for (int i=1;i<8;++i) check(qAbs(light(p[i])-light(p[257]))>60,QString("color %1 is readable in %2").arg(i).arg(name));
+        for (const auto c:p) check(qAlpha(c)==255,"a color of a theme is not solid");
+    }
+    ui::setTheme("dark");ui::setTheme("light");
 }
 void hosts(const QString &folder) {
     const auto config=folder+"/config";

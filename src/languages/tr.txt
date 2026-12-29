@@ -1262,9 +1262,9 @@ başlat giriş açılış uzak masaüstü windows parola pin
 izinli aygıtlar güvenilen her zaman izin ver erişimi kaldır onay her zaman
 Metin boyutu ve karşıtlık
 erişilebilirlik büyük yazı tipi yakınlaştırma görme okunabilir yüksek karşıtlık
+görünüm kip mod renkler
 Açık temayı kullan
 Koyu temayı kullan
-görünüm kip mod renkler
 Yardım ve klavye kısayolları
 kılavuz eşleştirme yönergeler
 Güncellemeleri denetle
@@ -1453,9 +1453,12 @@ Görüntü
 Bağlantı
 Erişim
 Erişilebilirlik
-Sistem
-Açık, koyu veya sisteminizle aynı.
 Sistemle aynı
+Gece yarısı
+Grafit
+Sepya
+Renk körlüğüne uygun
+Sistem, en son seçtiğiniz açık ve koyu tema arasında geçiş yapar.
 %1, seçtiğiniz dilde yeniden açılır.
 Dil, %1 uygulamasını bir sonraki açışınızda değişir.
 Oturum açtığımda aç
@@ -1734,6 +1737,7 @@ Takılmış gibi göründüğünde veya tuhaf karakterler gösterdiğinde. Orada
 Daha büyük metin
 Daha küçük metin
 Yazı tipi
+Sistem
 Option'ı Meta tuşu olarak kullan
 Programlar panoma kopyalayabilsin
 tmux ve vim gibi oradaki kendiliğinden kopyalayan programlar için. Panoyu asla okuyamazlar.
