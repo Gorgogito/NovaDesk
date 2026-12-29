@@ -657,6 +657,8 @@ Workspace assistant answer
 Back to the answer
 <p><small>Quoted by the workspace from its copy of the guides.</small></p>
 <p>Asking the workspace assistant…</p>
+From the guides in English:
+Nothing in the guides matches. Try another word.
 Windows will ask for an administrator on this computer. Approve it once and later screens open without asking.
 Your desktop will ask on this computer. Choose the virtual display.
 Adding a virtual screen.

@@ -106,14 +106,14 @@ def verify(path):
                          "Qt6Concurrent.dll","Qt6Multimedia.dll","multimedia/windowsmediaplugin.dll","imageformats/qjpeg.dll",
                          "PolicyDefinitions/NovaDesk.admx","PolicyDefinitions/en-US/NovaDesk.adml"):
                 assert prefix+name in entries
-            for name in ("README.md","guides/desktop.md","guides/distribution.md","docs/mark.svg"):
+            for name in ("README.md","guides/desktop.md","guides/desktop.es.md","guides/distribution.md","docs/mark.svg"):
                 assert archive.read(prefix+name)==Path(name).read_bytes()
         else:
             prefix = ""
             for name in entries:
                 assert archive.read(name) == Path(name).read_bytes(),name
             if "source" in path.name:
-                for name in ["README.md","guides/desktop.md","docs/mark.svg","src/printing.cpp","src/participants.cpp","net/Cargo.lock","packaging/msix.ps1",
+                for name in ["README.md","guides/desktop.md","guides/desktop.es.md","docs/mark.svg","src/printing.cpp","src/participants.cpp","net/Cargo.lock","packaging/msix.ps1",
                              "packaging/target.cmake","packaging/windows-target.ps1","packaging/flatpak.sh","src/portal.cpp","src/portal.h",
                              "packaging/mac-bundle.py","packaging/NovaDesk.entitlements","guides/distribution.md","tests/wayland.sh",
                              "packaging/linux/io.github.gorgogito.NovaDesk.desktop","packaging/linux/io.github.gorgogito.NovaDesk.metainfo.xml.in",

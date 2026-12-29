@@ -657,6 +657,8 @@ Antwort des Assistenten
 Zurück zur Antwort
 <p><small>Vom Arbeitsbereich aus seiner Kopie der Anleitungen zitiert.</small></p>
 <p>Der Assistent des Arbeitsbereichs wird gefragt…</p>
+
+
 Windows fragt auf diesem Computer nach einem Administrator. Bestätigen Sie das einmal, dann öffnen sich weitere Bildschirme ohne Nachfrage.
 Ihr Desktop fragt auf diesem Computer. Wählen Sie den virtuellen Bildschirm.
 Ein virtueller Bildschirm wird hinzugefügt.

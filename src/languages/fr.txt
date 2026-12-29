@@ -657,6 +657,8 @@ Réponse de l’assistant de l’espace de travail
 Revenir à la réponse
 <p><small>Cité par l’espace de travail à partir de sa copie des guides.</small></p>
 <p>Interrogation de l’assistant de l’espace de travail…</p>
+
+
 Windows demandera un administrateur sur cet ordinateur. Approuvez une fois et les écrans suivants s’ouvriront sans demande.
 Votre bureau vous posera la question sur cet ordinateur. Choisissez l’écran virtuel.
 Ajout d’un écran virtuel.

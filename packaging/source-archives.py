@@ -25,7 +25,7 @@ def contents():
     team = [*legal, Path("guides/teams.md"), *selected("team", "*.py *.html *.css *.js *.woff2")]
     source = [
         *team, *map(Path, [".gitignore", ".gitattributes", "CMakeLists.txt", "README.md", "CONTRIBUTING.md",
-                          "guides/desktop.md", "guides/distribution.md"]),
+                          "guides/desktop.md", "guides/desktop.es.md", "guides/distribution.md"]),
         Path(".github/actionlint.yaml"), *selected(".github/workflows", "*.yml"),
         *selected("src", "*.cpp *.mm *.h *.h.in *.qrc assets/*.png assets/*.qss assets/fonts/*.ttf languages/*.txt languages/*.qrc"),
         *selected("docs", "*.svg *.gif buttons/*.svg icons/*.svg readme/*.md"),

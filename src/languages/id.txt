@@ -657,6 +657,8 @@ Jawaban asisten ruang kerja
 Kembali ke jawaban
 <p><small>Dikutip oleh ruang kerja dari salinan panduannya.</small></p>
 <p>Menanyakan asisten ruang kerja…</p>
+
+
 Windows akan meminta administrator di komputer ini. Setujui sekali, dan layar berikutnya terbuka tanpa bertanya.
 Desktop Anda akan bertanya di komputer ini. Pilih layar virtual.
 Menambahkan layar virtual.

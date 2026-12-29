@@ -657,6 +657,8 @@ Respuesta del asistente del espacio de trabajo
 Volver a la respuesta
 <p><small>Citado por el espacio de trabajo desde su copia de las guías.</small></p>
 <p>Preguntando al asistente del espacio de trabajo…</p>
+De las guías en inglés:
+No hay nada en las guías sobre eso. Prueba con otra palabra.
 Windows pedirá un administrador en este equipo. Apruébalo una vez y las siguientes pantallas se abrirán sin preguntar.
 Tu escritorio preguntará en este equipo. Elige la pantalla virtual.
 Agregando una pantalla virtual.

@@ -657,6 +657,8 @@ Odpowiedź asystenta przestrzeni roboczej
 Wróć do odpowiedzi
 <p><small>Cytat przytoczony przez przestrzeń roboczą z jej kopii poradników.</small></p>
 <p>Pytanie do asystenta przestrzeni roboczej…</p>
+
+
 Windows poprosi o administratora na tym komputerze. Zatwierdź raz, a kolejne ekrany będą otwierać się bez pytania.
 Twój pulpit zapyta na tym komputerze. Wybierz ekran wirtualny.
 Dodawanie ekranu wirtualnego.

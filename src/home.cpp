@@ -934,7 +934,7 @@ void Home::showHelp(QString query) {
     HelpAssistant::attach(layout,search,stack,team);
     connect(search,&QLineEdit::textChanged,dialog,[stack,results](QString query){
         if (query.trimmed().isEmpty()) {stack->setCurrentIndex(0);return;}
-        results->setPlainText(searchGuides(query));
+        results->setPlainText(searchGuides(query,Language::current()));
         stack->setCurrentIndex(1);
     });
     search->setText(query);

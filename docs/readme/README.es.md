@@ -24,7 +24,7 @@
   <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Seguridad</a> ·
   <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance">Velocidad</a> ·
   <a href="https://github.com/Gorgogito/NovaDesk">Comparación</a> ·
-  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md">Documentación</a>
+  <a href="https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.es.md">Documentación</a>
 </p>
 
 <div align="center">
@@ -152,7 +152,7 @@ La app habla 22 idiomas y sigue el de tu sistema.
 ## Guías (en inglés)
 
 - Instalar en [Windows](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [macOS](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md) · [Linux](https://github.com/Gorgogito/NovaDesk/blob/main/guides/distribution.md)
-- [Tu primera conexión, paso a paso](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-two-computers)
+- [Tu primera conexión, paso a paso](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.es.md#conectar-dos-equipos)
 - [Accede a tu equipo cuando no hay nadie delante](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#connect-again-without-asking)
 - [Conectar sin abrir puertos](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)
 - [Trabajar con una conexión lenta](https://github.com/Gorgogito/NovaDesk/blob/main/guides/desktop.md#internet-performance)

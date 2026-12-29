@@ -57,7 +57,7 @@ mkdir -p "$app/Contents/Resources" # A renamed client without an icon has none y
 cp -R packaging/licenses "$app/Contents/Resources/"
 cp README.md LICENSE NOTICE TRADEMARKS.md "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Resources/guides" "$app/Contents/Resources/docs"
-cp guides/desktop.md guides/teams.md guides/distribution.md "$app/Contents/Resources/guides/"
+cp guides/desktop.md guides/desktop.es.md guides/teams.md guides/distribution.md "$app/Contents/Resources/guides/"
 cp docs/mark.svg "$app/Contents/Resources/docs/"
 mkdir -p "$app/Contents/Resources/team"
 cp team/*.py team/*.{html,css,js,woff2} "$app/Contents/Resources/team/"

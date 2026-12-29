@@ -657,6 +657,8 @@ Yalnızca siz istediğinizde, arama alanındaki soruyu %1 adresine gönderir.
 Yanıta dön
 <p><small>Çalışma alanı, kılavuzların kendi kopyasından alıntıladı.</small></p>
 <p>Çalışma alanı yardımcısına soruluyor…</p>
+
+
 Windows bu bilgisayarda bir yönetici isteyecek. Bir kez onaylayın, sonraki ekranlar sorulmadan açılır.
 Masaüstünüz bu bilgisayarda soracak. Sanal ekranı seçin.
 Sanal ekran ekleniyor.

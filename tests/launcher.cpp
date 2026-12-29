@@ -4,6 +4,7 @@
 #include "workspace.h"
 #include "brandinfo.h"
 #include "wake.h"
+#include "helpindex.h"
 #include <QApplication>
 #include <QComboBox>
 #include <QDialog>
@@ -417,6 +418,22 @@ int main(int argc,char **argv) {
         check(results->toPlainText().contains("NOVA_WAKE_TARGETS"),"Teams guide");
         query->setText("qzxqzx");
         check(results->toPlainText().startsWith("No matches"),"Unrelated help");
+        // In Spanish the guide in Spanish answers first, with or without accents.
+        {
+            const auto first=[](const char *question){return searchGuides(QString::fromUtf8(question),"es").section('\n',0,0);};
+            const std::pair<const char *,const char *> asked[]{
+                {"¿Cómo enciendo un equipo?","Encender un equipo a distancia"},{"prender pc apagada","Encender un equipo a distancia"},
+                {"contraseña permanente","Conectar con ID permanente y contraseña"},{"olvide la contrasena","Conectar con ID permanente y contraseña"},
+                {"imprimir","Imprimir en tu impresora"},{"impresora","Imprimir en tu impresora"},{"enviar archivos","Enviar y recibir archivos"},
+                {"va muy lento","Imagen y velocidad"},{"micrófono","Sonido, micrófono, chat y grabación"},{"microfono","Sonido, micrófono, chat y grabación"},
+                {"cambiar idioma","Apariencia, idioma y lectura"},{"varios monitores","Varias pantallas"},{"actualizar","Actualizar NovaDesk"},{"pantalla negra","No se conecta o algo no funciona"},{"No se conecta","No se conecta o algo no funciona"}};
+            QStringList wrong;
+            for (const auto &[question,section]:asked)
+                if (const auto got=first(question);got!="Guía · "+QString::fromUtf8(section)) wrong<<QString("The help answers \"%1\" with %2").arg(QString::fromUtf8(question),got);
+            if (!wrong.isEmpty()) throw std::runtime_error(wrong.join("; ").toStdString());
+            check(searchGuides("NOVA_WAKE_TARGETS","es").contains("NOVA_WAKE_TARGETS") && searchGuides("qzxqzx","es").startsWith("Nothing in the guides") &&
+                  !searchGuides(QString::fromUtf8("¿Cómo enciendo un equipo?"),"es").contains("From the guides in English"),"Help beyond the Spanish guide");
+        }
         query->clear();
         check(!results->isVisible(),"Shortcuts not restored");
         button(*dialog,"primary","Done")->click();settle();

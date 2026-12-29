@@ -1,6 +1,6 @@
 # NovaDesk desktop guide
 
-[Build from source](#build-from-source) · [Start a session](#start-a-session) · [Session tools](#session-tools) · [Teams](teams.md)
+[Build from source](#build-from-source) · [Start a session](#start-a-session) · [Session tools](#session-tools) · [Teams](teams.md) · [Guía en español](desktop.es.md)
 
 NovaDesk is a modified version of FluxDesk, which is made by TLK Industries (https://github.com/Fluxdeskk/FluxDesk).
 
@@ -95,7 +95,7 @@ Press **Ctrl+K** or click **Search** at the top to find a tool, setting, saved c
 
 NovaDesk starts with the light theme. Choose another under **Settings → General → Appearance**: **Light**, **Dark**, **Midnight** (navy and cyan), **Graphite** (softer grays), **Sepia** (warm paper) or **Color-blind friendly** (blue and orange instead of green and red). The sun and the moon at the top of the window switch between the light and the dark theme you chose last, and so does **Same as the system**. The SSH terminal follows the theme. NovaDesk remembers your choice for this profile and edition.
 
-**Settings → General → Language** starts with **Same as the system**. Choose another language and NovaDesk opens again in it. During a session, or while an SSH window is open, the language changes the next time you open NovaDesk. These guides are in English, so search them in English.
+**Settings → General → Language** starts with **Same as the system**. Choose another language and NovaDesk opens again in it. During a session, or while an SSH window is open, the language changes the next time you open NovaDesk. In Spanish, **Help** searches the [Spanish guide](desktop.es.md) first. The other guides are in English, so search them in English.
 
 **Make it easier to read**  **Settings → Accessibility → Text size** makes text and buttons larger everywhere in NovaDesk. Choose **Normal**, **Large**, **Larger** or **Largest**. **Stronger contrast** gives darker text and clear edges around everything. Every action works without a mouse: Tab moves, Space chooses and Escape closes. **Keyboard → Show shortcuts** lists the shortcuts. Screen readers such as VoiceOver, Narrator, NVDA and Orca read every button, field and message.
 

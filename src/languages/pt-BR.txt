@@ -657,6 +657,8 @@ Resposta do assistente do espaço de trabalho
 Voltar à resposta
 <p><small>Citado pelo espaço de trabalho a partir da cópia dos guias dele.</small></p>
 <p>Perguntando ao assistente do espaço de trabalho…</p>
+
+
 O Windows pedirá um administrador neste computador. Aprove uma vez e as próximas telas abrirão sem perguntar.
 Sua área de trabalho vai perguntar neste computador. Escolha a tela virtual.
 Adicionando uma tela virtual.

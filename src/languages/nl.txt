@@ -657,6 +657,8 @@ Antwoord van de werkruimte-assistent
 Terug naar het antwoord
 <p><small>Door de werkruimte geciteerd uit haar kopie van de handleidingen.</small></p>
 <p>Vraag stellen aan de werkruimte-assistent…</p>
+
+
 Windows vraagt om een administrator op deze computer. Keur dit één keer goed en latere schermen openen zonder te vragen.
 Je bureaublad stelt een vraag op deze computer. Kies het virtuele beeldscherm.
 Een virtueel scherm toevoegen.

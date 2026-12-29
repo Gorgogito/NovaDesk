@@ -657,6 +657,8 @@ Risposta dell'assistente dell'area di lavoro
 Torna alla risposta
 <p><small>Citato dall'area di lavoro dalla propria copia delle guide.</small></p>
 <p>Domanda all'assistente dell'area di lavoro in corso…</p>
+
+
 Windows chiederà un amministratore su questo computer. Approva una volta e gli schermi successivi si apriranno senza chiedere.
 Il desktop lo chiederà su questo computer. Scegli lo schermo virtuale.
 Aggiunta di uno schermo virtuale.
