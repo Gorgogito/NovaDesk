@@ -6,6 +6,7 @@
 #include "code.h"
 #include "computers.h"
 #include "deviceid.h"
+#include "idaccess.h"
 #include "log.h"
 #include "parts.h"
 #include "secretstore.h"
@@ -89,7 +90,8 @@ QWidget *Home::connectPage() {
         if (!team->signedIn() && !team->managed()) {
             const auto digits=Code::digits(s);
             const auto parsed=DeviceId::verify(s.trimmed());
-            if (Code::valid(digits)) connectHint->setText(tr("That is a complete code. Choose Connect."));
+            if (Code::lasting(digits)) connectHint->setText(tr("The permanent ID of a computer. Choose Connect, then type its password."));
+            else if (Code::valid(digits)) connectHint->setText(tr("That is a complete code. Choose Connect."));
             else if (const auto trouble=Code::trouble(digits);!trouble.isEmpty()) setError(trouble);
             else if (const auto ssh=SshHosts::typed(s)) connectHint->setText(tr("Opens SSH to %1: a terminal, files and tunnels.").arg(ssh->address()));
             else connectHint->setText(!parsed.fingerprint.isEmpty()?tr("Signed host ID · %1").arg(parsed.fingerprint):
@@ -195,6 +197,9 @@ void Home::updateHome() {
     const int allowed=personal?int(Saved::devices(true).size()):0;
     shareNote->setText(!personal?tr("Choose who may see it."):allowed?tr("%1 can also connect anytime.")
         .arg(allowed==1?tr("1 computer"):tr("%1 computers").arg(allowed)):tr("Shows a code that lets someone in."));
+    const auto lasting=IdAccess::host();
+    if (personal && lasting.on) shareNote->setText(tr("ID %1 works anytime with its password.").arg(Code::grouped(lasting.id)));
+    if (idNote) idNote->setText(lasting.on?tr("On. The ID of this computer is %1.").arg(Code::grouped(lasting.id)):tr("Off."));
 }
 void Home::quickShare() {
     if (busy() || !sessions.isEmpty()) return;
@@ -213,6 +218,7 @@ void Home::askForCode(const QString &computer) {
 }
 void Home::openComputer(const Saved::Device &device) {
     for (auto *s:sessions) if (s->computer==device.key && !device.key.isEmpty() && !s->ending()) return s->focus();
+    if (device.key.isEmpty()) if (const auto id=IdAccess::idOf(device.name);!id.isEmpty()) return joinById(id);
     if (device.key.isEmpty() || presenceOf(device.key)==Presence::Removed) return askForCode(Saved::nameOf(device));
     // Read again, as its addresses may have changed since the card was made.
     for (const auto &d:Saved::devices(false)) if (d.key==device.key) return reconnect(d);
@@ -242,6 +248,7 @@ void Home::computerMenu(const Saved::Device &device,QMenu *menu) {
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
         // What was kept to sign in there over SSH goes too.
         for (const auto &h:SshHosts::devices()) if (h.device==device.key) Secrets::remove(h.account());
+        if (device.key.isEmpty()) IdAccess::forget(IdAccess::idOf(device.name));
         if (!Saved::remove(device,false)) return showNotice(tr("Could not remove this computer."));
         refreshDevices();
     })->setObjectName("removeComputer");
@@ -254,7 +261,21 @@ void Home::joinCode(const QString &digits) {
         setError(!trouble.isEmpty()?trouble:tr("A code has %1 digits. %2 more to go.").arg(Code::length).arg(left));
         field->setFocus();return;
     }
+    if (Code::lasting(digits)) return joinById(digits);
     lastAttempt=[this,digits]{field->setText(Code::grouped(digits));joinCode(digits);};
+    lookFor([digits](CodeSearch &s,RelayAccess relays){s.start(digits,relays);},[this](const QString &invitation){
+        const auto parsed=DeviceId::verify(invitation);
+        if (parsed.link.isEmpty() && (invitation.contains('#') || !Invite::parse(invitation).valid())) {
+            leaveSession();
+            return setError(tr("The other computer sent an invitation this version cannot use. Update %1 on both computers.").arg(product));
+        }
+        joinInvitation(parsed.link.isEmpty()?invitation:parsed.link);
+    },[this,digits](int problem){
+        field->setText(Code::grouped(digits));
+        codeFailed(problem);
+    });
+}
+void Home::lookFor(std::function<void(CodeSearch &,RelayAccess)> begin,std::function<void(const QString &)> found,std::function<void(int)> failed) {
     online=true;
     if (pages->currentIndex()!=3) previous=0;
     stopListeners();presence->cancel();
@@ -263,22 +284,16 @@ void Home::joinCode(const QString &digits) {
     stage(Stage::Connecting);
     status(tr("Looking for the other computer"),tr("Keep its code on the screen. This takes a few seconds."));
     qCInfo(lcApp)<<"Looks for the computer that shows the code someone typed.";
-    connect(search.get(),&CodeSearch::found,this,[this](QString invitation){
+    connect(search.get(),&CodeSearch::found,this,[this,found](QString invitation){
         search.release()->deleteLater();
-        const auto parsed=DeviceId::verify(invitation);
-        if (parsed.link.isEmpty() && (invitation.contains('#') || !Invite::parse(invitation).valid())) {
-            leaveSession();
-            return setError(tr("The other computer sent an invitation this version cannot use. Update %1 on both computers.").arg(product));
-        }
-        joinInvitation(parsed.link.isEmpty()?invitation:parsed.link);
+        found(invitation);
     });
-    connect(search.get(),&CodeSearch::failed,this,[this,digits](CodeSearch::Problem problem){
+    connect(search.get(),&CodeSearch::failed,this,[this,failed](CodeSearch::Problem problem){
         search.release()->deleteLater();
         leaveSession();
-        field->setText(Code::grouped(digits));
-        codeFailed(int(problem));
+        failed(int(problem));
     });
-    search->start(digits,relayAccess());
+    begin(*search,relayAccess());
 }
 void Home::codeFailed(int problem) {
     QString text;

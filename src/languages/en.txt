@@ -525,6 +525,8 @@ Gamepads
 Privacy mode
 Ending the visit…
 More
+ID and password
+Connects with the ID of this computer and its password.
 New code needed
 This computer lets you in once for each code.
 Show
@@ -821,6 +823,7 @@ The other screen shows this number too. If it is different, choose Decline.
 It is at %1 and has your code. Allow it only if you know who it is.
 Invited %1. %2
 Continuing the visit…
+The password is right. This takes a moment.
 Now choose Allow on the other computer
 It shows this number too. If it is different, choose Cancel.
 It asks there whether to let you in. You have one minute.
@@ -897,6 +900,7 @@ Manage your computers
 Code from the other computer
 Twelve digits. An invitation link works too.
 Paste a code or an invitation link
+The permanent ID of a computer. Choose Connect, then type its password.
 That is a complete code. Choose Connect.
 Opens SSH to %1: a terminal, files and tunnels.
 Signed host ID · %1
@@ -925,6 +929,9 @@ Choose who may see it.
 1 computer
 %1 computers
 Shows a code that lets someone in.
+ID %1 works anytime with its password.
+On. The ID of this computer is %1.
+Off.
 Choose Show code on %1, then type it here.
 Put on the desktop
 Could not create a shortcut on the desktop.
@@ -989,6 +996,39 @@ Waiting for %1 to come back
 The connection was lost. The visit continues as approved if the same device returns in time. No one else can use it.
 1 display
 %1 displays
+This did not work. It needs 128 MB of free memory. Close something and try again.
+Use at least 8 characters.
+Use letters too, not only digits.
+Use more different characters.
+Connect with ID and password
+Whoever knows both can connect anytime, and nobody here has to choose Allow. Share them only with people you trust completely.
+ID of this computer
+Copy the ID
+Repeat the password
+Leave empty to keep the current one
+New password
+At least 8 characters, and not one you use elsewhere.
+They can
+They see all screens, use the mouse and keyboard, hear sound and copy files.
+They see all screens and cannot change anything.
+It works while %1 is open here, also in the background, and someone is signed in with the screen unlocked.
+Turn off
+Could not change this. Try again.
+Save
+Turn on
+The two passwords are different.
+Password of the other computer
+Password of %1
+ID %1. The password was chosen there, under Settings, Access.
+Remember it on this computer
+Access with ID and password is unavailable. Set the password again under Settings, Access.
+This computer can now be reached with its ID and password.
+Access with ID and password is off.
+Someone connects with ID and password
+They know the password of this computer.
+The password is right, but that computer is busy. Someone is connected to it, or a question is open there.
+No computer answers to this ID and password. Check both, and that %1 is open there.
+Type the password again
 Opens again as soon as it answers: %1
 Do not open
 %1 no longer allows this computer. Ask for a new code.
@@ -1258,6 +1298,7 @@ Anonymous usage statistics
 telemetry analytics privacy tracking settings share aptabase
 Startup and sign-in
 start login boot remote desktop windows password pin
+permanent unattended access fixed id password without asking
 Allowed computers
 allowed devices trusted always allow remove access approval anytime
 Text size and contrast
@@ -1501,11 +1542,12 @@ After a lost connection
 Someone you let in can come back without a new code. Never after you end the session.
 Computers that can connect anytime
 Allowed devices
+Set up…
+Reach this computer from any other without anyone choosing Allow here.
 SSH for these computers
 Those that may use the mouse and keyboard can also reach the SSH server here. It still asks for an account.
 Keep this computer awake for them
 It cannot be reached while it sleeps. Only while it is plugged in. The screen may still turn off.
-Set up…
 Let them in after a restart, also before anyone signs in.
 Let assistants such as Claude Code or Codex operate %1 through MCP.
 Text size
@@ -1528,6 +1570,7 @@ Keeps small details clear during movement. Switches to Balanced on unsupported c
 Keeps colors exact. Moving pictures can use a lot of data.
 Keeps text sharp and saves data by sending only the parts of the screen that change.
 Your workspace turned this off.
+None yet. Connections with a code ask first, those with ID and password don't.
 None yet. Every connection asks first. To let one of your own computers in anytime, choose Always let this computer in when it connects.
 Can use this computer
 Can only watch
@@ -1570,7 +1613,6 @@ Your private invitation
 Reveal invitation
 Hide invitation
 Not in the same place? Send a link instead.
-They can
 They use the mouse and keyboard, and whatever else you share.
 Always let this computer in
 Ask before it connects again
@@ -1784,7 +1826,6 @@ Sign in as %1
 That passphrase was not right.
 That was not accepted. Try again.
 The server accepts the key %1. Enter its passphrase. It does not leave this computer.
-Remember it on this computer
 Kept in %1.
 Unlock
 Without this key
@@ -1847,7 +1888,6 @@ The port opens on the server. Connections to it arrive at the address you enter 
 127.0.0.1 means the server itself. Any other computer it can reach works too.
 Open tunnel
 Enter a name or address, without a URL.
-Turn off
 Could not set it up. Use the complete NovaDesk folder and approve the Windows prompt as an administrator.
 Could not turn it off. Approve the Windows prompt as an administrator.
 Access before sign-in is on. %1 can reach this PC after a restart, at the sign-in screen and while it is locked. Windows still asks for a password there.
@@ -1968,7 +2008,6 @@ Only these people (optional)
 Allow keyboard and mouse control
 The team policy allows viewing only.
 While NovaDesk is open and signed in here, the people you choose can connect without asking. Named people must also be in a chosen group. A notice names whoever is connected and can end the visit. Turning this off ends a visit in progress at once.
-Save
 Name this computer and choose up to 32 groups with valid names.
 Unattended support needs X11. The Wayland screen picker asks someone each time.
 Saving…

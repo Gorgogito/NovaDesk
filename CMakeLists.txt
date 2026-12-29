@@ -331,7 +331,7 @@ add_library(desktop_ui OBJECT src/home.cpp src/reconnect.cpp src/hostrequests.cp
     src/performance.cpp src/design.cpp src/helpindex.cpp src/quickfind.cpp src/startup.cpp src/unattended.cpp src/design.qrc
     src/vnc.cpp src/davshare.cpp src/managed.cpp src/archivequeue.cpp src/secrettyping.cpp src/helpassistant.cpp)
 # The pages of the main window and what they share, the permission guide and the connection check.
-target_sources(desktop_ui PRIVATE src/parts.cpp src/homepage.cpp src/sharingpages.cpp src/settingspage.cpp src/computers.cpp src/guide.cpp src/awake.cpp)
+target_sources(desktop_ui PRIVATE src/parts.cpp src/homepage.cpp src/sharingpages.cpp src/settingspage.cpp src/computers.cpp src/guide.cpp src/awake.cpp src/idaccess.cpp)
 target_sources(desktop_ui PRIVATE src/touch.cpp src/systemkeys.cpp)
 # The interface languages, compressed. See src/language.h and packaging/languages.py.
 target_sources(desktop_ui PRIVATE src/language.cpp src/languages/languages.qrc)
@@ -754,6 +754,12 @@ if(BUILD_TESTING)
   add_executable(NovaSessionCheck tests/session.cpp)
   target_link_libraries(NovaSessionCheck PRIVATE desktop_ui)
   link_nova(NovaSessionCheck)
+  # Access with a permanent ID and a password, between two processes on this computer.
+  add_executable(NovaIdCheck tests/idaccess.cpp)
+  target_link_libraries(NovaIdCheck PRIVATE desktop_ui)
+  link_nova(NovaIdCheck)
+  add_test(NAME id-access COMMAND NovaIdCheck -platform offscreen)
+  set_tests_properties(id-access PROPERTIES TIMEOUT 300)
   # Pictures of every page for looking at the design. See tests/gallery.cpp.
   # Pictures of every page. As a test it looks for text that is cut off, at many window and text sizes.
   add_executable(NovaGallery tests/gallery.cpp)

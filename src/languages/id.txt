@@ -525,6 +525,8 @@ Gamepad
 Mode privasi
 Mengakhiri kunjungan…
 Lainnya
+
+
 Perlu kode baru
 Komputer ini mengizinkan Anda masuk sekali untuk tiap kode.
 Tampilkan
@@ -821,6 +823,7 @@ Layar satunya juga menampilkan angka ini. Jika berbeda, pilih Tolak.
 Ia berada di %1 dan memiliki kode Anda. Izinkan hanya jika Anda tahu siapa itu.
 %1 diundang. %2
 Melanjutkan kunjungan…
+
 Sekarang pilih Izinkan di komputer lain
 Di sana juga ditampilkan angka ini. Jika berbeda, pilih Batal.
 Di sana akan ditanya apakah Anda boleh masuk. Anda punya waktu satu menit.
@@ -897,6 +900,7 @@ Kelola komputer Anda
 Kode dari komputer lain
 Dua belas digit. Tautan undangan juga bisa.
 Tempel kode atau tautan undangan
+
 Kode sudah lengkap. Pilih Sambungkan.
 Membuka SSH ke %1: terminal, file, dan tunnel.
 ID host bertanda tangan · %1
@@ -925,6 +929,9 @@ Pilih siapa yang boleh melihatnya.
 1 komputer
 %1 komputer
 Menampilkan kode yang mengizinkan seseorang masuk.
+
+
+
 Pilih Tampilkan kode di %1, lalu ketik di sini.
 Taruh di desktop
 Tidak dapat membuat pintasan di desktop.
@@ -989,6 +996,39 @@ Menunggu %1 kembali
 Koneksi terputus. Kunjungan berlanjut sesuai persetujuan jika perangkat yang sama kembali tepat waktu. Orang lain tidak dapat memakainya.
 1 layar
 %1 layar
+
+
+
+
+
+
+
+
+
+
+
+
+Mereka dapat
+
+
+
+Nonaktifkan
+
+Simpan
+
+
+
+
+
+Ingat di komputer ini
+
+
+
+
+
+
+
+
 Terbuka lagi segera setelah komputer merespons: %1
 Jangan buka
 %1 tidak lagi mengizinkan komputer ini. Minta kode baru.
@@ -1258,6 +1298,7 @@ Statistik penggunaan anonim
 telemetri analitik privasi pelacakan pengaturan bagikan aptabase
 Mulai dan masuk
 mulai login boot desktop jarak jauh windows kata sandi pin
+
 Komputer yang diizinkan
 perangkat diizinkan tepercaya selalu izinkan hapus akses persetujuan kapan saja
 Ukuran teks dan kontras
@@ -1501,11 +1542,12 @@ Setelah koneksi terputus
 Orang yang Anda izinkan masuk dapat kembali tanpa kode baru. Tidak pernah setelah Anda mengakhiri sesi.
 Komputer yang dapat tersambung kapan saja
 Perangkat yang diizinkan
+Siapkan…
+
 SSH untuk komputer ini
 Komputer yang boleh menggunakan mouse dan keyboard juga dapat menjangkau server SSH di sini. Server tetap meminta akun.
 Jaga komputer ini tetap terjaga untuk mereka
 Komputer tidak dapat dijangkau saat tidur. Hanya saat tersambung ke daya. Layar tetap bisa mati.
-Siapkan…
 Izinkan mereka masuk setelah mulai ulang, juga sebelum ada yang masuk.
 Izinkan asisten seperti Claude Code atau Codex mengoperasikan %1 lewat MCP.
 Ukuran teks
@@ -1528,6 +1570,7 @@ Menjaga detail kecil tetap jelas saat bergerak. Beralih ke Seimbang di komputer 
 Menjaga warna tetap persis. Gambar bergerak dapat memakai banyak data.
 Menjaga teks tetap tajam dan menghemat data dengan hanya mengirim bagian layar yang berubah.
 Ruang kerja Anda menonaktifkan ini.
+
 Belum ada. Setiap koneksi bertanya dulu. Agar salah satu komputer Anda sendiri dapat masuk kapan saja, pilih Selalu izinkan komputer ini masuk saat ia tersambung.
 Dapat memakai komputer ini
 Hanya dapat melihat
@@ -1570,7 +1613,6 @@ Undangan pribadi Anda
 Tampilkan undangan
 Sembunyikan undangan
 Tidak di tempat yang sama? Kirim tautan saja.
-Mereka dapat
 Mereka memakai mouse dan keyboard, serta apa pun yang Anda bagikan.
 Selalu izinkan komputer ini masuk
 Tanyakan sebelum ia tersambung lagi
@@ -1784,7 +1826,6 @@ Masuk sebagai %1
 Frasa sandi itu salah.
 Tidak diterima. Coba lagi.
 Server menerima kunci %1. Masukkan frasa sandinya. Frasa sandi tidak meninggalkan komputer ini.
-Ingat di komputer ini
 Disimpan di %1.
 Buka kunci
 Tanpa kunci ini
@@ -1847,7 +1888,6 @@ Port terbuka di server. Koneksi ke port itu tiba di alamat yang Anda masukkan di
 127.0.0.1 berarti server itu sendiri. Komputer lain yang dapat dijangkaunya juga bisa.
 Buka tunnel
 Masukkan nama atau alamat, tanpa URL.
-Nonaktifkan
 Tidak dapat menyiapkannya. Gunakan folder NovaDesk yang lengkap dan setujui perintah Windows sebagai administrator.
 Tidak dapat menonaktifkannya. Setujui perintah Windows sebagai administrator.
 Akses sebelum masuk aktif. %1 dapat menjangkau PC ini setelah mulai ulang, di layar masuk, dan saat terkunci. Windows tetap meminta kata sandi di sana.
@@ -1968,7 +2008,6 @@ Hanya orang-orang ini (opsional)
 Izinkan kontrol keyboard dan mouse
 Kebijakan tim hanya mengizinkan melihat.
 Selama NovaDesk terbuka dan sudah masuk di sini, orang yang Anda pilih dapat tersambung tanpa bertanya. Orang yang disebut juga harus berada dalam grup yang dipilih. Pemberitahuan menyebut siapa yang tersambung dan dapat mengakhiri kunjungan. Menonaktifkan ini langsung mengakhiri kunjungan yang sedang berlangsung.
-Simpan
 Beri nama komputer ini dan pilih hingga 32 grup dengan nama yang valid.
 Bantuan tanpa pengawasan memerlukan X11. Pemilih layar Wayland meminta seseorang setiap kali.
 Menyimpan…

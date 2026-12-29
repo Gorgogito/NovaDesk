@@ -525,6 +525,8 @@ Controles de juego
 Modo de privacidad
 Terminando la sesión…
 Más
+ID y contraseña
+Se conecta con el ID de este equipo y su contraseña.
 Se necesita un código nuevo
 Este equipo te deja entrar una vez por cada código.
 Mostrar
@@ -821,6 +823,7 @@ La otra pantalla también muestra este número. Si es distinto, elige Rechazar.
 Está en %1 y tiene tu código. Permítelo solo si sabes quién es.
 Invitación a %1. %2
 Continuando la sesión…
+La contraseña es correcta. Esto toma un momento.
 Ahora elige Permitir en el otro equipo
 Allí también se muestra este número. Si es distinto, elige Cancelar.
 Allí preguntan si dejarte entrar. Tienes un minuto.
@@ -897,6 +900,7 @@ Gestionar tus equipos
 Código del otro equipo
 Doce dígitos. Un enlace de invitación también sirve.
 Pega un código o un enlace de invitación
+Es el ID permanente de un equipo. Elige Conectar y luego escribe su contraseña.
 Es un código completo. Elige Conectar.
 Abre SSH con %1: terminal, archivos y túneles.
 ID de anfitrión firmado · %1
@@ -925,6 +929,9 @@ Elige quién puede verlo.
 1 equipo
 %1 equipos
 Muestra un código que deja entrar a alguien.
+El ID %1 funciona en cualquier momento con su contraseña.
+Activado. El ID de este equipo es %1.
+Desactivado.
 Elige Mostrar código en %1 y escríbelo aquí.
 Poner en el escritorio
 No se pudo crear un acceso directo en el escritorio.
@@ -989,6 +996,39 @@ Esperando a que vuelva %1
 Se perdió la conexión. La sesión continuará como se aprobó si el mismo dispositivo vuelve a tiempo. Nadie más puede usarla.
 1 pantalla
 %1 pantallas
+No funcionó. Se necesitan 128 MB de memoria libre. Cierra algo e inténtalo de nuevo.
+Usa al menos 8 caracteres.
+Usa también letras, no solo números.
+Usa caracteres más variados.
+Conectar con ID y contraseña
+Quien conozca ambos puede conectarse en cualquier momento, sin que nadie elija Permitir aquí. Compártelos solo con personas de plena confianza.
+ID de este equipo
+Copiar el ID
+Repite la contraseña
+Déjalo vacío para conservar la actual
+Nueva contraseña
+Al menos 8 caracteres, y que no uses en otro lugar.
+Puede
+Ven todas las pantallas, usan el mouse y el teclado, oyen el sonido y copian archivos.
+Ven todas las pantallas y no pueden cambiar nada.
+Funciona mientras %1 esté abierto aquí, también en segundo plano, con una sesión iniciada y la pantalla desbloqueada.
+Desactivar
+No se pudo cambiar. Inténtalo de nuevo.
+Guardar
+Activar
+Las dos contraseñas son distintas.
+Contraseña del otro equipo
+Contraseña de %1
+ID %1. La contraseña se eligió en ese equipo, en Ajustes, Acceso.
+Recordarla en este equipo
+El acceso con ID y contraseña no está disponible. Vuelve a definir la contraseña en Ajustes, Acceso.
+Ya se puede acceder a este equipo con su ID y contraseña.
+El acceso con ID y contraseña está desactivado.
+Alguien se conecta con ID y contraseña
+Conoce la contraseña de este equipo.
+La contraseña es correcta, pero ese equipo está ocupado. Hay alguien conectado o una pregunta abierta allí.
+Ningún equipo responde a este ID y contraseña. Revisa ambos y que %1 esté abierto allí.
+Escribir la contraseña de nuevo
 Se abrirá de nuevo en cuanto responda: %1
 No abrir
 %1 ya no permite este equipo. Pide un nuevo código.
@@ -1258,6 +1298,7 @@ Estadísticas de uso anónimas
 telemetría analítica privacidad seguimiento ajustes compartir aptabase
 Arranque e inicio de sesión
 arranque inicio sesión escritorio remoto windows contraseña pin
+permanente acceso desatendido id fijo contraseña sin preguntar sin permiso anydesk
 Equipos permitidos
 dispositivos permitidos confianza permitir siempre quitar acceso aprobación cualquier momento
 Tamaño del texto y contraste
@@ -1501,11 +1542,12 @@ Tras perderse la conexión
 Alguien a quien dejaste entrar puede volver sin un código nuevo. Nunca después de que termines la sesión.
 Equipos que pueden conectarse en cualquier momento
 Dispositivos permitidos
+Configurar…
+Accede a este equipo desde cualquier otro sin que nadie elija Permitir aquí.
 SSH para estos equipos
 Los que pueden usar el mouse y el teclado también pueden acceder al servidor SSH de aquí. Este sigue pidiendo una cuenta.
 Mantener este equipo activo para ellos
 No se puede llegar a él mientras está en reposo. Solo mientras está enchufado. La pantalla puede apagarse igualmente.
-Configurar…
 Permitirles entrar tras un reinicio, también antes de que alguien inicie sesión.
 Permite que asistentes como Claude Code o Codex manejen %1 mediante MCP.
 Tamaño del texto
@@ -1528,6 +1570,7 @@ Mantiene nítidos los pequeños detalles en movimiento. Cambia a Equilibrado en 
 Mantiene los colores exactos. Las imágenes en movimiento pueden usar muchos datos.
 Mantiene el texto nítido y ahorra datos enviando solo las partes de la pantalla que cambian.
 Tu espacio de trabajo lo desactivó.
+Aún ninguno. Las conexiones con código preguntan primero; las de ID y contraseña, no.
 Aún ninguno. Cada conexión pregunta primero. Para que uno de tus equipos entre en cualquier momento, elige Permitir siempre este equipo cuando se conecte.
 Puede usar este equipo
 Solo puede mirar
@@ -1570,7 +1613,6 @@ Tu invitación privada
 Ver invitación
 Ocultar invitación
 ¿No están en el mismo lugar? Envía un enlace.
-Puede
 Usa el mouse y el teclado, y todo lo demás que compartas.
 Permitir siempre este equipo
 Preguntar antes de que vuelva a conectarse
@@ -1784,7 +1826,6 @@ Entrar como %1
 Esa frase de contraseña no era correcta.
 No se aceptó. Inténtalo de nuevo.
 El servidor acepta la clave %1. Escribe su frase de contraseña. No sale de este equipo.
-Recordarla en este equipo
 Guardada en %1.
 Desbloquear
 Sin esta clave
@@ -1847,7 +1888,6 @@ El puerto se abre en el servidor. Las conexiones a él llegan a la dirección qu
 127.0.0.1 es el propio servidor. También sirve cualquier otro equipo al que pueda llegar.
 Abrir túnel
 Escribe un nombre o una dirección, sin URL.
-Desactivar
 No se pudo configurar. Usa la carpeta completa de NovaDesk y aprueba el aviso de Windows como administrador.
 No se pudo desactivar. Aprueba el aviso de Windows como administrador.
 El acceso antes de iniciar sesión está activado. %1 puede llegar a este PC tras un reinicio, en la pantalla de inicio de sesión y mientras está bloqueado. Windows sigue pidiendo allí una contraseña.
@@ -1968,7 +2008,6 @@ Solo estas personas (opcional)
 Permitir control de teclado y mouse
 La directiva de la organización solo permite ver.
 Mientras NovaDesk esté abierto y con la sesión iniciada aquí, las personas que elijas podrán conectarse sin preguntar. Las personas indicadas también deben estar en un grupo elegido. Un aviso dice quién tiene conexión y permite terminar la sesión. Si desactivas esto, una sesión en curso termina al momento.
-Guardar
 Pon nombre a este equipo y elige hasta 32 grupos con nombres válidos.
 El soporte sin supervisión requiere X11. El selector de pantalla de Wayland pregunta a alguien cada vez.
 Guardando…

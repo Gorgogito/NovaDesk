@@ -143,6 +143,23 @@ The computers check their saved keys on each connection. No code, invitation or 
 
 **Links and shortcuts**  Opening a `nova://` invitation link, or starting NovaDesk with `--connect` and the link or a code, fills in the field on **Home** without connecting. A NovaDesk that is already running receives it. The macOS app, the Windows MSIX package and the installed Linux desktop entry open these links. A portable copy on Windows does so after you turn on **Settings → General → Open invitation links here**. **Put on the desktop** under **More** on a card makes a shortcut to that computer. The shortcut opens NovaDesk and asks before connecting. While you are signed in to a workspace, links are refused, because invitations arrive in the team inbox. The Windows link and shortcut code has not run on Windows yet.
 
+## Connect with a permanent ID and password
+
+This reaches a computer from any other one, without a code from its screen and without anyone choosing **Allow** there. It is off until you turn it on.
+
+1. On the computer you want to reach, choose **Settings → Access → Connect with ID and password → Set up…**. Note its ID of 12 digits, which stays the same, type a password twice, choose **Use this computer** or **Only watch**, and choose **Turn on**.
+2. On the other computer, type the ID in the code field on **Home**, choose **Connect** and type the password. Check **Remember it on this computer** to connect with one click on its card from then on.
+
+The visitor sees all screens. With **Use this computer** they also use the mouse and keyboard, hear sound and copy files. The computer shows who is connected, and **Stop sharing** ends the visit. Restarting it for the visitor or changing its resolution still asks there.
+
+- It needs NovaDesk open on that computer, also in the background, with someone signed in and the screen unlocked. To get in before anyone signs in, allow the device once and set up [access before sign-in](#access-before-sign-in).
+- One visit at a time. While a session, a question or a dialog is open there, the visitor reads that the computer is busy.
+- The password needs at least 8 characters and more than digits. A long one that you use nowhere else is the only thing between your computer and someone who learns the ID.
+- A new password ends the old one at once, also where it was remembered. It does not end a visit that is going on. **Turn off** ends the access.
+- Neither computer stores the password. Both derive a secret from the ID and the password, and each guess takes 128 MB of memory and about a third of a second. The host keeps that secret, and so does a viewer that remembers it, sealed for your Windows account. Whoever can use a computer that remembers it can connect with it.
+- A wrong password reaches nobody, so the host cannot count or report wrong attempts, and the viewer cannot tell a wrong password from a computer that is off. A connection service sees a public key that stays the same until the password changes.
+- Both computers need this version. It is not available while the computer is in a Teams workspace, or where saved access is turned off by an administrator.
+
 ## Unattended support in Teams
 
 If your workspace allows it, chosen people from your workspace can connect to this computer without asking each time.
@@ -764,6 +781,15 @@ cd NovaDesk
 ```
 
 Use CMake 3.24+, C++20, stable Rust 1.91+ with Cargo, Qt 6.6+ including Multimedia and the OpenSSL backend, and OpenSSL 3. Rust dependencies are pinned in `net/Cargo.lock`. See the [platform guide](distribution.md) for specific packages and native architectures.
+
+**Quick start on Windows x64**  `packaging/dev.ps1` keeps Qt, OpenSSL and FFmpeg in place, in `..\sdk` beside the repository or in `NOVA_SDK`. It needs the C++ workload of the Visual Studio Build Tools, Python, CMake and Rust.
+
+```powershell
+pwsh packaging/dev.ps1 setup    # once: fetches what is missing
+pwsh packaging/dev.ps1 build
+pwsh packaging/dev.ps1 test     # or: test -Pick '^id-access$'
+pwsh packaging/dev.ps1 package  # writes dist/<version>
+```
 
 **Windows x64 and ARM64**  In the matching Visual Studio developer PowerShell, set `QT_DIR` to the Qt kit. Set `-OpenSslRoot` if OpenSSL is outside the default vcpkg installation. Run each build in a separate process.
 

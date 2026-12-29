@@ -3,6 +3,7 @@
 #include "language.h"
 #include "awake.h"
 #include "code.h"
+#include "idaccess.h"
 #include "computers.h"
 #include "guide.h"
 #include "parts.h"
@@ -448,7 +449,7 @@ Home::~Home() {
     ui::silenceDialogs(this);
     // Agents first, so that nothing they asked for runs while the rest goes.
     delete std::exchange(agents,nullptr);
-    search.reset();desk.reset();
+    search.reset();desk.reset();idDesk.reset();
     pages->disconnect(this);presenceTimer->stop();presence->cancel();
     if (comeback && comeback->given) *comeback->given=1;
     stopListeners();
@@ -1177,7 +1178,7 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
     stopListeners();presence->cancel();
     pendingDevice={};pairingAddresses.clear();reconnecting=adopt!=nullptr;
     groupBase={}; // Only an invitation from host() admits several viewers.
-    visitor.clear();awaitingVisit=false;restoreDisplays->hide();
+    visitor.clear();awaitingVisit=false;byId=false;restoreDisplays->hide();
     alwaysAllow->hide();alwaysAllow->setChecked(false);alwaysAllow->setEnabled(true);alwaysAllow->setToolTip({});forgetAccess->hide();
     desk.reset();
     enterSession();
@@ -1224,6 +1225,8 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
         participants->adopt(guest,text);
     });
     connect(link,&Link::invitation,this,[this](QString text){
+        // Only the visitor who proved the password gets it.
+        if (byId) {if (idDesk) idDesk->offer(text);return;}
         countdown(options.invitationSeconds);
         const bool local=Invite::parse(text).localOnly();
         if (local) routeName=tr("Local network");
@@ -1256,6 +1259,7 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
             pairingAddresses.append(QHostAddress(qFromBigEndian<quint32>(original.internet.constData()+offset)));
         if (localOnly && !std::any_of(pairingAddresses.cbegin(),pairingAddresses.cend(),
             [](const auto &ip){return ip.isPrivateUse();})) return;
+        if (byId) return; // Nobody here answers, and it proves the password each time.
         alwaysAllow->show();
         if (Managed::denied("savedAccess")) {
             alwaysAllow->setEnabled(false);alwaysAllow->setToolTip(tr("Set by your workspace."));
@@ -1283,6 +1287,17 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
     connect(link,&Link::pending,this,[this](QString ip){
         clearInvitation();
         desk.reset(); // Its code let one person ask. Nobody else gets in with it.
+        // The invitation went only to someone who proved the password.
+        if (byId) {
+            if (idDesk) idDesk->withdraw();
+            if (disconnecting) return;
+            qCInfo(lcAccess).noquote()<<"Lets"<<(pendingDevice.name.isEmpty()?QString("someone"):pendingDevice.name)<<"in with ID and password.";
+            Workspace::log("Connected with ID and password",pendingDevice.name);
+            if (help) help->reject();
+            showNormal();raise();qApp->alert(this);
+            QMetaObject::invokeMethod(link,&Link::approve);
+            return;
+        }
         if (teamShare && teamShare->preapproved()) {
             if (!teamShare->ready() || disconnecting) return end();
             status(tr("Checking authorization"),tr("Verifying the preapproved visit…"));
@@ -1313,6 +1328,7 @@ void Home::setup(Role role,Link *adopt,QByteArray computer) {
     connect(link,&Link::waiting,this,[this]{
         if (reconnecting && comeback && comeback->resume.secret.size()) return status(tr("Reconnecting"),tr("Continuing the visit…"));
         if (reconnecting) return status(tr("Connecting"),tr("Checking saved access…"));
+        if (byId) return status(tr("Connecting"),tr("The password is right. This takes a moment."));
         if (online) {status(tr("Now choose Allow on the other computer"),tr("It shows this number too. If it is different, choose Cancel."));sessionCode(verificationCode);}
         else status(tr("Now choose Allow on the other computer"),tr("It asks there whether to let you in. You have one minute."));
         sessionLabel->setText(tr("Almost there"));
@@ -1631,6 +1647,11 @@ void Home::cleanup(ViewingSession *client,const QString &message) {
         delete client;
         auto *old=std::exchange(link,nullptr);
         if (!old && !sharing) return;
+        // Nobody here asked for a visit that came to nothing.
+        if (std::exchange(byId,false) && wasHosting) {
+            if (idDesk) idDesk->withdraw();
+            if (!sharing) text.clear();
+        }
         // A visit that was lost, not ended here, may come back for a while.
         const auto back=old && hosting && sharing && !disconnecting && !(participants && participants->handedOff()) ?
             old->resumption() : Resume{};
@@ -1679,8 +1700,8 @@ void Home::cleanup(ViewingSession *client,const QString &message) {
 bool Home::availableInBackground() const {
     // Closing during an active share must still stop screen capture.
     // A restart or shutdown for a viewer waits for this app to quit.
-    return !link && !sharing && sessions.isEmpty() && !team->signedIn() && !team->managed() && !served && !powerStarting() &&
-        !Saved::devices(true).isEmpty() && !Managed::denied("savedAccess");
+    return !link && !sharing && sessions.isEmpty() && !team->signedIn() && !team->managed() && !powerStarting() &&
+        (idDesk || (!served && !Saved::devices(true).isEmpty())) && !Managed::denied("savedAccess");
 }
 void Home::toTray() {
     listenForSaved();

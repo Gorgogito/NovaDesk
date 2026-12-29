@@ -525,6 +525,8 @@ Controles de jogo
 Modo de privacidade
 Encerrando o acesso…
 Mais
+
+
 É preciso um novo código
 Este computador permite a entrada uma vez para cada código.
 Mostrar
@@ -821,6 +823,7 @@ A outra tela também mostra este número. Se for diferente, escolha Recusar.
 Está em %1 e tem o seu código. Permita somente se você souber quem é.
 %1 recebeu um convite. %2
 Continuando o acesso…
+
 Agora escolha Permitir no outro computador
 Ele também mostra este número. Se for diferente, escolha Cancelar.
 Ele pergunta lá se deve deixar você entrar. Você tem um minuto.
@@ -897,6 +900,7 @@ Gerenciar seus computadores
 Código do outro computador
 Doze dígitos. Um link de convite também funciona.
 Cole um código ou um link de convite
+
 Esse é um código completo. Escolha Conectar.
 Abre o SSH para %1: terminal, arquivos e túneis.
 ID de anfitrião assinado · %1
@@ -925,6 +929,9 @@ Escolha quem pode ver.
 1 computador
 %1 computadores
 Mostra um código que permite a entrada de alguém.
+
+
+
 Escolha Mostrar código em %1 e digite-o aqui.
 Colocar na área de trabalho
 Não foi possível criar um atalho na área de trabalho.
@@ -989,6 +996,39 @@ Aguardando %1 voltar
 A conexão foi perdida. O acesso continua como foi aprovado se o mesmo dispositivo voltar a tempo. Ninguém mais pode usá-lo.
 1 tela
 %1 telas
+
+
+
+
+
+
+
+
+
+
+
+
+A outra pessoa pode
+
+
+
+Desativar
+
+Salvar
+
+
+
+
+
+Lembrar neste computador
+
+
+
+
+
+
+
+
 Reabre assim que responder: %1
 Não abrir
 %1 não permite mais este computador. Peça um novo código.
@@ -1258,6 +1298,7 @@ Estatísticas de uso anônimas
 telemetria análise privacidade rastreamento configurações compartilhar aptabase
 Inicialização e login
 iniciar login boot área de trabalho remota windows senha pin
+
 Computadores permitidos
 dispositivos permitidos confiáveis sempre permitir remover acesso aprovação a qualquer momento
 Tamanho do texto e contraste
@@ -1501,11 +1542,12 @@ Após perder a conexão
 Alguém que você deixou entrar pode voltar sem um novo código. Nunca depois que você encerrar a sessão.
 Computadores que podem se conectar a qualquer momento
 Dispositivos permitidos
+Configurar…
+
 SSH para estes computadores
 Os que podem usar o mouse e o teclado também podem acessar o servidor SSH daqui. Ele ainda pede uma conta.
 Manter este computador ativo para eles
 Ele não pode ser alcançado enquanto está em repouso. Somente enquanto estiver ligado na tomada. A tela ainda pode desligar.
-Configurar…
 Deixar que entrem após reiniciar, também antes de alguém fazer login.
 Permitir que assistentes como Claude Code ou Codex operem o %1 por MCP.
 Tamanho do texto
@@ -1528,6 +1570,7 @@ Mantém pequenos detalhes nítidos no movimento. Muda para Equilibrado em comput
 Mantém as cores exatas. Imagens em movimento podem usar muitos dados.
 Mantém o texto nítido e economiza dados enviando apenas as partes da tela que mudam.
 Seu espaço de trabalho desativou isto.
+
 Nenhum ainda. Cada conexão pede primeiro. Para deixar um dos seus computadores entrar a qualquer momento, escolha Sempre permitir este computador quando ele se conectar.
 Pode usar este computador
 Só pode assistir
@@ -1570,7 +1613,6 @@ Seu convite privado
 Revelar convite
 Ocultar convite
 Não estão no mesmo lugar? Envie um link.
-A outra pessoa pode
 A outra pessoa usa o mouse e o teclado, e tudo o mais que você compartilhar.
 Sempre permitir este computador
 Perguntar antes que se conecte novamente
@@ -1784,7 +1826,6 @@ Entrar como %1
 Essa frase secreta não está correta.
 Isso não foi aceito. Tente novamente.
 O servidor aceita a chave %1. Digite a frase secreta dela. Ela não sai deste computador.
-Lembrar neste computador
 Guardada em %1.
 Desbloquear
 Sem esta chave
@@ -1847,7 +1888,6 @@ A porta abre no servidor. As conexões a ela chegam ao endereço que você infor
 127.0.0.1 significa o próprio servidor. Qualquer outro computador que ele alcance também funciona.
 Abrir túnel
 Informe um nome ou endereço, sem URL.
-Desativar
 Não foi possível configurar. Use a pasta completa do NovaDesk e aprove o aviso do Windows como administrador.
 Não foi possível desativar. Aprove o aviso do Windows como administrador.
 O acesso antes do login está ativado. %1 pode alcançar este PC após reiniciar, na tela de login e enquanto ele estiver bloqueado. O Windows continua pedindo uma senha lá.
@@ -1968,7 +2008,6 @@ Somente estas pessoas (opcional)
 Permitir controle do teclado e do mouse
 A política da equipe permite somente visualização.
 Enquanto o NovaDesk estiver aberto e conectado à conta aqui, as pessoas que você escolher podem se conectar sem perguntar. Pessoas nomeadas também precisam estar em um grupo escolhido. Um aviso mostra quem está conectado e permite encerrar o acesso. Desativar isto encerra na hora um acesso em andamento.
-Salvar
 Dê um nome a este computador e escolha até 32 grupos com nomes válidos.
 O suporte não assistido exige X11. O seletor de tela do Wayland pergunta a alguém todas as vezes.
 Salvando…

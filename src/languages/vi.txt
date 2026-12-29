@@ -525,6 +525,8 @@ Tay cầm chơi game
 Chế độ riêng tư
 Đang kết thúc lượt kết nối…
 Thêm
+
+
 Cần mã mới
 Máy tính này chỉ cho bạn vào một lần với mỗi mã.
 Hiện
@@ -821,6 +823,7 @@ Màn hình bên kia cũng hiển thị số này. Nếu khác, hãy chọn Từ 
 Người này ở %1 và có mã của bạn. Chỉ cho phép nếu bạn biết đó là ai.
 Đã mời %1. %2
 Đang tiếp tục lượt kết nối…
+
 Giờ hãy chọn Cho phép trên máy tính kia
 Máy đó cũng hiển thị số này. Nếu khác, hãy chọn Hủy.
 Ở đó đang hỏi có cho bạn vào không. Bạn có một phút.
@@ -897,6 +900,7 @@ Quản lý máy tính của bạn
 Mã từ máy tính kia
 Mười hai chữ số. Liên kết mời cũng dùng được.
 Dán mã hoặc liên kết mời
+
 Mã đã đầy đủ. Chọn Kết nối.
 Mở SSH đến %1: terminal, tệp và đường hầm.
 ID máy chia sẻ đã ký · %1
@@ -925,6 +929,9 @@ Chọn ai được xem.
 1 máy tính
 %1 máy tính
 Hiện một mã để cho người khác vào.
+
+
+
 Chọn Hiện mã trên %1, rồi nhập mã tại đây.
 Đặt lên màn hình nền
 Không tạo được lối tắt trên màn hình nền.
@@ -989,6 +996,39 @@ Chặn yêu cầu
 Đã mất kết nối. Lượt kết nối sẽ tiếp tục theo phê duyệt cũ nếu cùng thiết bị đó quay lại kịp. Không ai khác dùng được.
 1 màn hình
 %1 màn hình
+
+
+
+
+
+
+
+
+
+
+
+
+Họ có thể
+
+
+
+Tắt
+
+Lưu
+
+
+
+
+
+Ghi nhớ trên máy tính này
+
+
+
+
+
+
+
+
 Sẽ mở lại ngay khi có phản hồi: %1
 Không mở
 %1 không còn cho phép máy tính này. Hãy xin mã mới.
@@ -1258,6 +1298,7 @@ Số liệu sử dụng ẩn danh
 đo lường từ xa phân tích quyền riêng tư theo dõi cài đặt chia sẻ aptabase
 Khởi động và đăng nhập
 khởi động đăng nhập boot máy tính từ xa windows mật khẩu mã pin
+
 Máy tính được phép
 thiết bị được phép tin cậy luôn cho phép xóa quyền truy cập phê duyệt bất cứ lúc nào
 Cỡ chữ và độ tương phản
@@ -1501,11 +1542,12 @@ Sau khi mất kết nối
 Người bạn đã cho vào có thể quay lại mà không cần mã mới. Không áp dụng sau khi bạn kết thúc phiên.
 Máy tính có thể kết nối bất cứ lúc nào
 Thiết bị được phép
+Thiết lập…
+
 SSH cho các máy tính này
 Những máy được dùng chuột và bàn phím cũng có thể truy cập máy chủ SSH ở đây. Máy chủ vẫn yêu cầu tài khoản.
 Giữ máy tính này luôn thức cho chúng
 Máy không liên lạc được khi đang ngủ. Chỉ áp dụng khi cắm điện. Màn hình vẫn có thể tắt.
-Thiết lập…
 Cho họ vào sau khi khởi động lại, kể cả trước khi có người đăng nhập.
 Cho phép các trợ lý như Claude Code hoặc Codex vận hành %1 qua MCP.
 Cỡ chữ
@@ -1528,6 +1570,7 @@ Giữ rõ chi tiết nhỏ khi chuyển động. Chuyển sang Cân bằng trên
 Giữ màu chính xác. Hình chuyển động có thể tốn nhiều dữ liệu.
 Giữ chữ sắc nét và tiết kiệm dữ liệu bằng cách chỉ gửi phần màn hình thay đổi.
 Không gian làm việc của bạn đã tắt tính năng này.
+
 Chưa có. Mọi kết nối đều hỏi trước. Để cho một máy tính của bạn vào bất cứ lúc nào, hãy chọn Luôn cho máy tính này vào khi máy đó kết nối.
 Được dùng máy tính này
 Chỉ được xem
@@ -1570,7 +1613,6 @@ Lời mời riêng của bạn
 Hiện lời mời
 Ẩn lời mời
 Không ở cùng một nơi? Hãy gửi liên kết.
-Họ có thể
 Họ dùng chuột, bàn phím và những gì khác bạn chia sẻ.
 Luôn cho máy tính này vào
 Hỏi trước khi máy đó kết nối lại
@@ -1784,7 +1826,6 @@ Mở khóa của bạn
 Cụm mật khẩu đó không đúng.
 Không được chấp nhận. Hãy thử lại.
 Máy chủ chấp nhận khóa %1. Nhập cụm mật khẩu của khóa. Cụm mật khẩu không rời khỏi máy này.
-Ghi nhớ trên máy tính này
 Được lưu trong %1.
 Mở khóa
 Không dùng khóa này
@@ -1847,7 +1888,6 @@ Cổng được mở trên máy chủ. Kết nối đến cổng đó sẽ tới
 127.0.0.1 là chính máy chủ. Máy khác mà máy chủ truy cập được cũng dùng được.
 Mở đường hầm
 Nhập tên hoặc địa chỉ, không phải URL.
-Tắt
 Không thiết lập được. Hãy dùng thư mục NovaDesk đầy đủ và chấp thuận lời nhắc của Windows bằng tài khoản quản trị viên.
 Không tắt được. Hãy chấp thuận lời nhắc của Windows bằng tài khoản quản trị viên.
 Truy cập trước khi đăng nhập đang bật. %1 có thể truy cập PC này sau khi khởi động lại, ở màn hình đăng nhập và khi máy đang khóa. Windows vẫn yêu cầu mật khẩu ở đó.
@@ -1968,7 +2008,6 @@ Chỉ những người này (không bắt buộc)
 Cho phép điều khiển bàn phím và chuột
 Chính sách của nhóm chỉ cho phép xem.
 Khi NovaDesk đang mở và đã đăng nhập ở đây, những người bạn chọn có thể kết nối mà không cần hỏi. Người được nêu tên cũng phải thuộc một nhóm đã chọn. Một thông báo nêu tên người đang kết nối và cho phép kết thúc lượt đó. Tắt tính năng này sẽ kết thúc ngay lượt đang diễn ra.
-Lưu
 Đặt tên cho máy tính này và chọn tối đa 32 nhóm có tên hợp lệ.
 Hỗ trợ khi không có người trực cần X11. Trình chọn màn hình của Wayland lần nào cũng hỏi người dùng.
 Đang lưu…

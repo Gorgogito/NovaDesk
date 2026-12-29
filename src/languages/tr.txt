@@ -525,6 +525,8 @@ Oyun kumandaları
 Gizlilik modu
 Ziyaret sonlandırılıyor…
 Diğer
+
+
 Yeni kod gerekiyor
 Bu bilgisayar her kodla yalnızca bir kez girmenize izin verir.
 Göster
@@ -821,6 +823,7 @@ Diğer ekranda da bu sayı görünür. Farklıysa Reddet'i seçin.
 Bağlanan %1 adresinde ve kodunuzu biliyor. Yalnızca kim olduğunu biliyorsanız izin verin.
 %1 davet edildi. %2
 Ziyaret sürdürülüyor…
+
 Şimdi diğer bilgisayarda İzin ver'i seçin
 Orada da bu sayı görünür. Farklıysa İptal'i seçin.
 Orada, sizin içeri alınıp alınmayacağınız soruluyor. Bir dakikanız var.
@@ -897,6 +900,7 @@ Bilgisayarlarınızı yönetin
 Diğer bilgisayardaki kod
 On iki rakam. Davet bağlantısı da olur.
 Bir kod veya davet bağlantısı yapıştırın
+
 Kod tamam. Bağlan'ı seçin.
 SSH bağlantısı açar: %1. Terminal, dosyalar ve tüneller.
 İmzalı ana bilgisayar kimliği · %1
@@ -925,6 +929,9 @@ Kimin görebileceğini seçin.
 1 bilgisayar
 %1 bilgisayar
 Birini içeri alan bir kod gösterir.
+
+
+
 %1 bilgisayarında Kodu göster'i seçin, ardından kodu buraya yazın.
 Masaüstüne koy
 Masaüstünde kısayol oluşturulamadı.
@@ -989,6 +996,39 @@ Görüntüleyenin geri gelmesi bekleniyor
 Bağlantı koptu. Aynı aygıt zamanında dönerse ziyaret onaylandığı gibi sürer. Onu başka kimse kullanamaz.
 1 ekran
 %1 ekran
+
+
+
+
+
+
+
+
+
+
+
+
+Şunları yapabilirler
+
+
+
+Kapat
+
+Kaydet
+
+
+
+
+
+Bu bilgisayarda hatırla
+
+
+
+
+
+
+
+
 Yanıt verir vermez yeniden açılır: %1
 Açılmasın
 %1 artık bu bilgisayara izin vermiyor. Yeni bir kod isteyin.
@@ -1258,6 +1298,7 @@ Anonim kullanım istatistikleri
 telemetri analiz gizlilik izleme ayarlar paylaş aptabase
 Başlangıç ve oturum açma
 başlat giriş açılış uzak masaüstü windows parola pin
+
 İzin verilen bilgisayarlar
 izinli aygıtlar güvenilen her zaman izin ver erişimi kaldır onay her zaman
 Metin boyutu ve karşıtlık
@@ -1501,11 +1542,12 @@ Kopan bağlantıdan sonra
 İçeri aldığınız biri yeni kod olmadan geri dönebilir. Oturumu siz sonlandırdıktan sonra asla.
 Her zaman bağlanabilen bilgisayarlar
 İzin verilen aygıtlar
+Kur…
+
 Bu bilgisayarlar için SSH
 Fare ve klavyeyi kullanabilenler buradaki SSH sunucusuna da erişebilir. Sunucu yine de bir hesap ister.
 Onlar için bu bilgisayarı uyanık tut
 Uyurken ulaşılamaz. Yalnızca fişe takılıyken. Ekran yine de kapanabilir.
-Kur…
 Yeniden başlatmadan sonra, kimse oturum açmadan önce de içeri alın.
 Claude Code veya Codex gibi asistanların MCP üzerinden %1 uygulamasını kullanmasına izin verin.
 Metin boyutu
@@ -1528,6 +1570,7 @@ Hareket sırasında küçük ayrıntıları net tutar. Desteklenmeyen bilgisayar
 Renkleri birebir korur. Hareketli görüntüler çok veri kullanabilir.
 Metni keskin tutar ve yalnızca ekranın değişen bölümlerini göndererek veri tasarrufu yapar.
 Çalışma alanınız bunu kapattı.
+
 Henüz yok. Her bağlantı önce sorar. Kendi bilgisayarlarınızdan birini her zaman içeri almak için, bağlandığında Bu bilgisayarı her zaman içeri al seçeneğini belirleyin.
 Bu bilgisayarı kullanabilir
 Yalnızca izleyebilir
@@ -1570,7 +1613,6 @@ Buraya dönüp İzin ver'i seçin.
 Daveti göster
 Daveti gizle
 Aynı yerde değil misiniz? Bunun yerine bağlantı gönderin.
-Şunları yapabilirler
 Fareyi, klavyeyi ve paylaştığınız diğer her şeyi kullanırlar.
 Bu bilgisayarı her zaman içeri al
 Yeniden bağlanmadan önce sor
@@ -1784,7 +1826,6 @@ Anahtarınızın kilidini açın
 Bu parola ifadesi doğru değildi.
 Kabul edilmedi. Yeniden deneyin.
 Sunucu %1 anahtarını kabul ediyor. Parola ifadesini girin. Bu bilgisayardan dışarı çıkmaz.
-Bu bilgisayarda hatırla
 Saklandığı yer: %1.
 Kilidi aç
 Bu anahtar olmadan
@@ -1847,7 +1888,6 @@ Bağlantı noktası sunucuda açılır. Ona gelen bağlantılar buraya girdiğin
 127.0.0.1 sunucunun kendisi demektir. Ulaşabildiği başka herhangi bir bilgisayar da olur.
 Tüneli aç
 URL olmadan bir ad veya adres girin.
-Kapat
 Kurulamadı. NovaDesk klasörünün tamamını kullanın ve Windows istemini yönetici olarak onaylayın.
 Kapatılamadı. Windows istemini yönetici olarak onaylayın.
 Oturum açma öncesi erişim açık. %1 yeniden başlatmadan sonra, oturum açma ekranında ve kilitliyken bu bilgisayara ulaşabilir. Windows orada yine de parola ister.
@@ -1968,7 +2008,6 @@ Yalnızca bu kişiler (isteğe bağlı)
 Klavye ve fare denetimine izin ver
 Ekip ilkesi yalnızca görüntülemeye izin veriyor.
 NovaDesk burada açık ve oturum açılmışken seçtiğiniz kişiler sormadan bağlanabilir. Adı verilen kişiler ayrıca seçili bir grupta olmalıdır. Bir bildirim bağlanan kişinin adını gösterir ve ziyareti bitirebilir. Bunu kapatmak süren ziyareti hemen bitirir.
-Kaydet
 Bu bilgisayara ad verin ve geçerli adlara sahip en fazla 32 grup seçin.
 Gözetimsiz destek X11 gerektirir. Wayland ekran seçicisi her seferinde birine sorar.
 Kaydediliyor…

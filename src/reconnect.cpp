@@ -3,6 +3,7 @@
 #include "awake.h"
 #include "computers.h"
 #include "guide.h"
+#include "idaccess.h"
 #include "brandinfo.h"
 #include "log.h"
 #include "managed.h"
@@ -117,7 +118,8 @@ void Home::refreshDevices() {
 }
 // Someone who may connect anytime needs this computer awake.
 void Home::keepAwake() {
-    Awake::keep(Awake::wanted() && !team->signedIn() && !team->managed() && !Managed::denied("savedAccess") && !Saved::devices(true).isEmpty());
+    Awake::keep(Awake::wanted() && !team->signedIn() && !team->managed() && !Managed::denied("savedAccess") &&
+        (IdAccess::host().on || !Saved::devices(true).isEmpty()));
 }
 void Home::checkConnection() {
     auto *check=new ConnectionCheck(relayAccess(),true,this);
@@ -340,6 +342,7 @@ void Home::stopListeners() {
 }
 
 void Home::listenForSaved() {
+    tendIdAccess();
     if (busy() || !sessions.isEmpty() || team->signedIn() || team->managed()) return;
     if (Managed::denied("savedAccess")) return stopListeners();
     auto allowed=Saved::devices(true);

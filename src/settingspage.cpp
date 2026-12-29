@@ -1,5 +1,6 @@
 // Settings, one topic at a time. Everything saves as it changes.
 #include "home.h"
+#include "idaccess.h"
 #include "language.h"
 #include "sshwindow.h"
 #include "awake.h"
@@ -300,6 +301,12 @@ QWidget *Home::settingsPage() {
     allowedDevices->setObjectName("allowedDevices");allowedDevices->setMenu(new QMenu(allowedDevices));
     allowedDevices->hide();access->addWidget(allowedDevices);
     access->addWidget(line());
+    auto *lasting=button(tr("Set up…"));lasting->setObjectName("idSetup");
+    lasting->setAccessibleName(tr("Connect with ID and password"));
+    access->addWidget(option(tr("Connect with ID and password"),tr("Reach this computer from any other without anyone choosing Allow here."),lasting));
+    connect(lasting,&QPushButton::clicked,this,&Home::openIdAccess);
+    idNote=label("","note");idNote->setObjectName("idNote");access->addWidget(idNote);
+    access->addWidget(line());
     if (ShellDoor::permitted()) {
         auto *ssh=toggle(ShellDoor::wanted());ssh->setObjectName("sshThrough");
         access->addWidget(option(tr("SSH for these computers"),tr("Those that may use the mouse and keyboard can also reach the SSH server here. It still asks for an account."),ssh));
@@ -401,6 +408,7 @@ void Home::fillAccess() {
     const auto allowed=Saved::devices(true);
     if (Managed::denied("savedAccess") || allowed.isEmpty()) {
         auto *empty=label(Managed::denied("savedAccess")?tr("Your workspace turned this off."):
+            IdAccess::host().on?tr("None yet. Connections with a code ask first, those with ID and password don't."):
             tr("None yet. Every connection asks first. To let one of your own computers in anytime, choose Always let this computer in when it connects."),"note");
         accessRows->addWidget(empty);
         return;

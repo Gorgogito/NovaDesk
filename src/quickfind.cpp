@@ -185,6 +185,7 @@ void Home::quickFind() {
     search->add(Icon::Wifi,tr("Check my connection"),tr("test network internet problem firewall slow offline cannot connect"),[this]{checkConnection();});
     if (shareStatistics) topic(Icon::Stats,tr("Anonymous usage statistics"),tr("telemetry analytics privacy tracking settings share aptabase"),shareStatistics);
     topic(Icon::Settings,tr("Startup and sign-in"),tr("start login boot remote desktop windows password pin"),startup);
+    if (personal) search->add(Icon::Key,tr("Connect with ID and password"),tr("permanent unattended access fixed id password without asking"),[this]{openIdAccess();});
     if (personal) topic(Icon::Shield,tr("Allowed computers"),tr("allowed devices trusted always allow remove access approval anytime"),
                         accessList->findChild<QPushButton *>("changeAccess")?static_cast<QWidget *>(accessList->findChild<QPushButton *>("changeAccess")):startup);
     topic(Icon::Accessibility,tr("Text size and contrast"),tr("accessibility large bigger font zoom vision readable high contrast"),textSizes->group->checkedButton());

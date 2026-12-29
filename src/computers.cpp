@@ -1,5 +1,6 @@
 #include "computers.h"
 #include "language.h"
+#include "idaccess.h"
 #include "parts.h"
 #include <QGridLayout>
 #include <QMenu>
@@ -39,14 +40,16 @@ public:
     }
     void show(Presence::State state) {
         auto words=Presence::label(state);
-        if (device.key.isEmpty()) words={tr("New code needed"),tr("This computer lets you in once for each code.")};
+        const bool known=device.key.isEmpty() && !IdAccess::idOf(device.name).isEmpty();
+        if (known) words={tr("ID and password"),tr("Connects with the ID of this computer and its password.")};
+        else if (device.key.isEmpty()) words={tr("New code needed"),tr("This computer lets you in once for each code.")};
         dot->show(state);
         word->setText(words.text);word->setToolTip(words.hint);
         word->setProperty("status",int(state));repolish(word);
         const auto name=Saved::nameOf(device);
-        go->setText(state==Presence::Connected?tr("Show"):state==Presence::Removed?tr("Enter new code"):tr("Connect"));
+        go->setText(state==Presence::Connected?tr("Show"):state==Presence::Removed && !known?tr("Enter new code"):tr("Connect"));
         go->setProperty("status",int(state));go->setProperty("statusText",words.text);
-        go->setAccessibleName(state==Presence::Connected?tr("Show %1").arg(name):state==Presence::Removed?tr("Enter a new code for %1").arg(name):tr("Connect to %1").arg(name));
+        go->setAccessibleName(state==Presence::Connected?tr("Show %1").arg(name):state==Presence::Removed && !known?tr("Enter a new code for %1").arg(name):tr("Connect to %1").arg(name));
         go->setAccessibleDescription(words.text+". "+words.hint);
         go->setToolTip(words.hint);
     }
@@ -66,7 +69,7 @@ ComputerGrid::~ComputerGrid()=default;
 void ComputerGrid::setComputers(const QList<Saved::Device> &devices) {
     // The same computers keep their cards, and whoever uses the keyboard their place.
     QStringList next;
-    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+'));
+    for (const auto &d:devices) next.append(QString::fromLatin1(d.key.toHex())+Saved::nameOf(d)+QChar(d.shell.isEmpty()?'-':'+')+(d.key.isEmpty()?IdAccess::idOf(d.name):QString()));
     if (next==shown) return;
     shown=next;
     for (auto *card:std::exchange(cards,{})) {card->hide();card->deleteLater();}

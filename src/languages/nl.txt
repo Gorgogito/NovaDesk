@@ -525,6 +525,8 @@ Gamepads
 Privacymodus
 Bezoek beëindigen…
 Meer
+
+
 Nieuwe code nodig
 Deze computer laat je één keer per code binnen.
 Tonen
@@ -821,6 +823,7 @@ Het andere scherm toont dit nummer ook. Kies Weigeren als het anders is.
 Het adres is %1 en het heeft je code. Sta het alleen toe als je weet wie het is.
 %1 uitgenodigd. %2
 Bezoek voortzetten…
+
 Kies nu Toestaan op de andere computer
 Die toont dit nummer ook. Kies Annuleren als het anders is.
 Daar wordt gevraagd of je binnen mag. Je hebt één minuut.
@@ -897,6 +900,7 @@ Je computers beheren
 Code van de andere computer
 Twaalf cijfers. Een uitnodigingslink werkt ook.
 Plak een code of een uitnodigingslink
+
 Dat is een volledige code. Kies Verbinden.
 Opent SSH naar %1: een terminal, bestanden en tunnels.
 Ondertekende host-ID · %1
@@ -925,6 +929,9 @@ Kies wie het mag zien.
 1 computer
 %1 computers
 Toont een code waarmee je iemand binnenlaat.
+
+
+
 Kies Code tonen op %1 en typ die dan hier in.
 Op het bureaublad zetten
 Kan geen snelkoppeling op het bureaublad maken.
@@ -989,6 +996,39 @@ Wachten tot %1 terugkomt
 De verbinding is verbroken. Het bezoek gaat door zoals goedgekeurd als hetzelfde apparaat op tijd terugkomt. Niemand anders kan het gebruiken.
 1 scherm
 %1 schermen
+
+
+
+
+
+
+
+
+
+
+
+
+Ze kunnen
+
+
+
+Uitzetten
+
+Opslaan
+
+
+
+
+
+Onthouden op deze computer
+
+
+
+
+
+
+
+
 Gaat weer open zodra de computer antwoordt: %1
 Niet openen
 %1 staat deze computer niet meer toe. Vraag om een nieuwe code.
@@ -1258,6 +1298,7 @@ Anonieme gebruiksstatistieken
 telemetrie analyse privacy tracking instellingen delen aptabase
 Opstarten en aanmelden
 starten inloggen opstarten extern bureaublad windows wachtwoord pincode
+
 Toegestane computers
 toegestane apparaten vertrouwd altijd toestaan verwijderen toegang goedkeuring altijd
 Tekstgrootte en contrast
@@ -1501,11 +1542,12 @@ Na een verbroken verbinding
 Iemand die je hebt binnengelaten, kan zonder nieuwe code terugkomen. Nooit nadat jij de sessie beëindigt.
 Computers die altijd kunnen verbinden
 Toegestane apparaten
+Instellen…
+
 SSH voor deze computers
 Computers die de muis en het toetsenbord mogen gebruiken, kunnen ook de SSH-server hier bereiken. Die vraagt nog steeds om een account.
 Deze computer voor hen wakker houden
 In slaapstand is hij niet bereikbaar. Alleen als de stekker erin zit. Het scherm kan wel uitgaan.
-Instellen…
 Laat ze na een herstart binnen, ook voordat iemand zich aanmeldt.
 Laat assistenten zoals Claude Code of Codex %1 bedienen via MCP.
 Tekstgrootte
@@ -1528,6 +1570,7 @@ Houdt kleine details scherp bij beweging. Schakelt op niet-ondersteunde computer
 Houdt kleuren exact. Bewegende beelden kunnen veel data gebruiken.
 Houdt tekst scherp en bespaart data door alleen de delen van het scherm te versturen die veranderen.
 Je werkruimte heeft dit uitgezet.
+
 Nog geen. Elke verbinding vraagt het eerst. Wil je een van je eigen computers altijd binnenlaten, kies dan Deze computer altijd binnenlaten als hij verbindt.
 Kan deze computer gebruiken
 Kan alleen meekijken
@@ -1570,7 +1613,6 @@ Je persoonlijke uitnodiging
 Uitnodiging tonen
 Uitnodiging verbergen
 Niet op dezelfde plek? Stuur dan een link.
-Ze kunnen
 Ze gebruiken de muis en het toetsenbord, en wat je verder deelt.
 Deze computer altijd binnenlaten
 Eerst vragen voor hij weer verbindt
@@ -1784,7 +1826,6 @@ Aanmelden als %1
 Die wachtwoordzin klopte niet.
 Dat is niet geaccepteerd. Probeer het opnieuw.
 De server accepteert de sleutel %1. Voer de wachtwoordzin ervan in. Die verlaat deze computer niet.
-Onthouden op deze computer
 Bewaard in %1.
 Ontgrendelen
 Zonder deze sleutel
@@ -1847,7 +1888,6 @@ De poort wordt op de server geopend. Verbindingen ernaartoe komen aan op het adr
 127.0.0.1 betekent de server zelf. Elke andere computer die de server kan bereiken, werkt ook.
 Tunnel openen
 Voer een naam of adres in, zonder URL.
-Uitzetten
 Kan het niet instellen. Gebruik de volledige NovaDesk-map en keur de Windows-vraag goed als administrator.
 Kan het niet uitzetten. Keur de Windows-vraag goed als administrator.
 Toegang vóór aanmelding staat aan voor: %1. Zo is deze pc na een herstart bereikbaar, op het aanmeldscherm en als hij vergrendeld is. Windows vraagt daar nog steeds om een wachtwoord.
@@ -1968,7 +2008,6 @@ Alleen deze mensen (optioneel)
 Besturing met toetsenbord en muis toestaan
 Het teambeleid staat alleen meekijken toe.
 Zolang NovaDesk hier open en aangemeld is, kunnen de mensen die je kiest zonder vragen verbinden. Genoemde mensen moeten ook in een gekozen groep zitten. Een melding noemt wie verbonden is en kan het bezoek beëindigen. Als je dit uitzet, stopt een lopend bezoek meteen.
-Opslaan
 Geef deze computer een naam en kies maximaal 32 groepen met geldige namen.
 Voor onbeheerde ondersteuning is X11 nodig. De schermkiezer van Wayland vraagt het elke keer aan iemand.
 Opslaan…

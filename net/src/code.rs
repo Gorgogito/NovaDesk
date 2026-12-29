@@ -7,6 +7,10 @@
 //! with its invitation. From there a session starts as if someone had pasted
 //! that invitation, and the person at the host still has to allow it.
 //!
+//! A permanent ID with a password (src/idaccess.h) meets the same way. Its
+//! secret comes from both, the host prepares an invitation only once a visitor
+//! has proved it, and fx_code_visits tells the host that one is waiting.
+//!
 //! Relays only see a public key that is gone a few minutes later. It does not
 //! tell them the code: every guess costs a slow, memory hungry derivation.
 use crate::{
@@ -22,7 +26,7 @@ use std::{
     slice,
     sync::{
         Arc,
-        atomic::{AtomicU8, AtomicU16, Ordering::Relaxed},
+        atomic::{AtomicU8, AtomicU16, AtomicU32, Ordering::Relaxed},
     },
     thread,
     time::Duration,
@@ -80,11 +84,17 @@ async fn bind(dir: &Directory, relay_only: bool, host: Option<SecretKey>) -> Res
 pub struct Desk {
     words: watch::Sender<Vec<u8>>,
     port: Arc<AtomicU16>,
+    visits: Arc<AtomicU32>,
     stop: oneshot::Sender<()>,
     thread: thread::JoinHandle<()>,
 }
 
-async fn answer(incoming: Incoming, proof: [u8; 16], mut words: watch::Receiver<Vec<u8>>) {
+async fn answer(
+    incoming: Incoming,
+    proof: [u8; 16],
+    mut words: watch::Receiver<Vec<u8>>,
+    proved: Arc<AtomicU32>,
+) {
     let visit = async {
         let conn = timeout(Duration::from_secs(5), incoming)
             .await
@@ -102,6 +112,7 @@ async fn answer(incoming: Incoming, proof: [u8; 16], mut words: watch::Receiver<
             conn.close(1u32.into(), WRONG_TOKEN);
             return None;
         }
+        proved.fetch_add(1, Relaxed);
         let text = timeout(PATIENCE, words.wait_for(|w| !w.is_empty()))
             .await
             .ok()?
@@ -125,6 +136,7 @@ async fn tend(
     options: i32,
     words: watch::Receiver<Vec<u8>>,
     port: Arc<AtomicU16>,
+    proved: Arc<AtomicU32>,
     mut stop: oneshot::Receiver<()>,
 ) -> Result<()> {
     let mut ticket = vec![0; TICKET];
@@ -139,7 +151,7 @@ async fn tend(
             _ = &mut stop => break,
             Some(_) = visits.join_next(), if !visits.is_empty() => {}
             next = ep.accept(), if visits.len() < VISITS => match next {
-                Some(incoming) => {visits.spawn(answer(incoming, proof, words.clone()));}
+                Some(incoming) => {visits.spawn(answer(incoming, proof, words.clone(), proved.clone()));}
                 None => return Err("The connection code stopped working by itself."),
             },
         }
@@ -160,6 +172,8 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
     let (stop, stopped) = oneshot::channel();
     let port = Arc::new(AtomicU16::new(0));
     let place = port.clone();
+    let visits = Arc::new(AtomicU32::new(0));
+    let proved = visits.clone();
     let worker = thread::Builder::new()
         .name("NovaDesk code".into())
         .spawn(move || {
@@ -169,7 +183,7 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
             else {
                 return;
             };
-            if let Err(why) = rt.block_on(tend(secret, options, given, place, stopped)) {
+            if let Err(why) = rt.block_on(tend(secret, options, given, place, proved, stopped)) {
                 note(NOTE, format_args!("No one can use the code: {why}"));
             }
             rt.shutdown_timeout(Duration::from_millis(100));
@@ -180,12 +194,14 @@ pub unsafe extern "C" fn fx_code_open(secret: *const Secret, options: i32) -> *m
     Box::into_raw(Box::new(Desk {
         words,
         port,
+        visits,
         stop,
         thread,
     }))
 }
 
-/// What to answer. Visitors wait until it is known, and it can change.
+/// What to answer. Visitors wait until it is known, and it can change. Nothing
+/// lets later visitors wait again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fx_code_offer(desk: *const Desk, text: *const u8, len: usize) {
     if desk.is_null() || text.is_null() || len > LONGEST {
@@ -193,6 +209,20 @@ pub unsafe extern "C" fn fx_code_offer(desk: *const Desk, text: *const u8, len: 
     }
     let text = unsafe { slice::from_raw_parts(text, len) }.to_vec();
     unsafe { &*desk }.words.send_replace(text);
+}
+
+/// How many visitors have proved the secret so far, or -1 once nobody can visit
+/// any more because the endpoint ended by itself.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fx_code_visits(desk: *const Desk) -> i32 {
+    if desk.is_null() {
+        return -1;
+    }
+    let desk = unsafe { &*desk };
+    if desk.thread.is_finished() {
+        return -1;
+    }
+    (desk.visits.load(Relaxed) & 0x7fff_ffff) as i32
 }
 
 /// The UDP port for visitors on the same network, or 0 while it is not open.
@@ -466,8 +496,38 @@ mod tests {
             let visitor = s.spawn(|| search(&[half], &route, &cancel));
             thread::sleep(Duration::from_millis(1500));
             assert!(!visitor.is_finished());
+            // Whoever only knows whom to dial is not even announced.
+            assert_eq!(unsafe { fx_code_visits(host.desk) }, 0);
             cancel.store(1, Relaxed);
             assert_eq!(visitor.join().unwrap().0, STOPPED);
+        });
+    }
+
+    #[test]
+    fn the_host_hears_of_a_visitor_and_can_take_its_answer_back() {
+        let host = Host::new(7, None);
+        let route = host.route();
+        assert_eq!(unsafe { fx_code_visits(host.desk) }, 0);
+        let place = route.clone();
+        let visitor =
+            thread::spawn(move || search(&[secret(7)], &place, &AtomicU8::new(0)));
+        for _ in 0..200 {
+            if unsafe { fx_code_visits(host.desk) } > 0 {
+                break;
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(unsafe { fx_code_visits(host.desk) }, 1);
+        host.offer(b"once");
+        assert_eq!(visitor.join().unwrap(), (4, b"once".to_vec()));
+        host.offer(b"");
+        let cancel = AtomicU8::new(0);
+        thread::scope(|s| {
+            let late = s.spawn(|| search(&[secret(7)], &route, &cancel));
+            thread::sleep(Duration::from_millis(1500));
+            assert!(!late.is_finished());
+            cancel.store(1, Relaxed);
+            assert_eq!(late.join().unwrap().0, STOPPED);
         });
     }
 

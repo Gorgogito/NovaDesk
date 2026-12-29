@@ -7,6 +7,7 @@
 #include <QFutureWatcher>
 #include <QNetworkInterface>
 #include <QThreadPool>
+#include <QTimer>
 #include <QUdpSocket>
 #include <QtConcurrentRun>
 #include <QtEndian>
@@ -19,6 +20,7 @@ extern "C" {
 void *fx_code_open(const uint8_t *secret,int options);
 void fx_code_offer(const void *,const uint8_t *text,size_t size);
 quint16 fx_code_port(const void *);
+int fx_code_visits(const void *);
 void fx_code_close(void *);
 int fx_code_find(const uint8_t *secrets,size_t count,const uint8_t *routes,size_t size,int options,
                  const std::atomic<quint8> *cancel,uint8_t *out,size_t room);
@@ -91,11 +93,24 @@ Nearby askAround(const QList<QByteArray> &tags,const std::atomic<quint8> &stop) 
     }
     return {};
 }
-Answer lookUp(const QString &digits,RelayAccess relays,const std::atomic<quint8> &stop) {
+QByteArray daily(const QString &digits,qint64 day) {return Code::secret(digits,day);}
+QByteArray derive(const QByteArray &words,const QByteArray &salt) {
+    QByteArray key(transportPart+16,0);
+    if (EVP_PBE_scrypt(words.constData(),size_t(words.size()),bytes(salt),size_t(salt.size()),1<<17,8,1,192*1024*1024,
+                       reinterpret_cast<uchar *>(key.data()),size_t(key.size()))!=1) {
+        qCWarning(lcSession)<<"Could not derive the secret of a connection code. This needs 128 MB of free memory.";
+        return {};
+    }
+    return key;
+}
+QList<QByteArray> ofBothDays(const QString &digits) {
     const auto days=Code::days(QDateTime::currentSecsSinceEpoch());
-    auto other=QtConcurrent::run(&pool(),&Code::secret,digits,days[1]);
+    auto other=QtConcurrent::run(&pool(),&daily,digits,days[1]);
+    return {daily(digits,days[0]),other.result()};
+}
+Answer lookUp(const QList<QByteArray> &whole,RelayAccess relays,const std::atomic<quint8> &stop) {
     QList<QByteArray> tags,secrets;
-    for (auto secret:{Code::secret(digits,days[0]),other.result()}) {
+    for (const auto &secret:whole) {
         if (secret.size()!=transportPart+16) return {-2,{}};
         secrets.append(secret.left(transportPart));tags.append(secret.mid(transportPart));
     }
@@ -111,9 +126,9 @@ Answer lookUp(const QString &digits,RelayAccess relays,const std::atomic<quint8>
     return {size,text.left(qMax(0,size))};
 }
 }
-QString Code::create() {
-    QString result;
-    while (result.size()<length-1) {
+namespace {
+QString random(QString result) {
+    while (result.size()<Code::length-1) {
         uchar value=0;
         // An operating system without random numbers cannot keep anything secret.
         if (RAND_bytes(&value,1)!=1) throw std::runtime_error("No random numbers for a connection code");
@@ -122,6 +137,9 @@ QString Code::create() {
     }
     return result+QChar('0'+check(result));
 }
+}
+QString Code::create() {return random({});}
+QString Code::createLasting() {return random("0");}
 QString Code::digits(const QString &text) {
     QString result;
     for (const auto c:text) {
@@ -157,14 +175,11 @@ QByteArray Code::secret(const QString &digits,qint64 day) {
     // A code is short, so guessing has to be expensive: 128 MiB of memory and
     // about a third of a second for each try. The day keeps lists of all codes
     // from being worth the effort.
-    QByteArray key(transportPart+16,0);
-    const auto code=digits.toLatin1(),salt="NovaDesk connection code v1\n"+QByteArray::number(day);
-    if (EVP_PBE_scrypt(code.constData(),size_t(code.size()),bytes(salt),size_t(salt.size()),1<<17,8,1,192*1024*1024,
-                       reinterpret_cast<uchar *>(key.data()),size_t(key.size()))!=1) {
-        qCWarning(lcSession)<<"Could not derive the secret of a connection code. This needs 128 MB of free memory.";
-        return {};
-    }
-    return key;
+    return derive(digits.toLatin1(),"NovaDesk connection code v1\n"+QByteArray::number(day));
+}
+QByteArray Code::secret(const QString &digits,const QString &password) {
+    // Both computers must agree on every byte, however a keyboard makes accents.
+    return derive(password.normalized(QString::NormalizationForm_C).toUtf8(),"NovaDesk permanent ID v1\n"+digits.toLatin1());
 }
 CodeDesk::CodeDesk(RelayAccess relays,QObject *parent):QObject(parent),digits(Code::create()),relays(relays) {
     Link::hear();
@@ -173,7 +188,22 @@ CodeDesk::CodeDesk(RelayAccess relays,QObject *parent):QObject(parent),digits(Co
         watcher->deleteLater();
         open(watcher->result());
     });
-    watcher->setFuture(QtConcurrent::run(&pool(),&Code::secret,digits,Code::day()));
+    watcher->setFuture(QtConcurrent::run(&pool(),&daily,digits,Code::day()));
+}
+CodeDesk::CodeDesk(const QByteArray &secret,RelayAccess relays,QObject *parent):QObject(parent),relays(relays) {
+    Link::hear();
+    // Later, so that whoever made this can listen for failed().
+    QTimer::singleShot(0,this,[this,secret]{
+        open(secret);
+        if (!desk) return;
+        auto *watch=new QTimer(this);
+        connect(watch,&QTimer::timeout,this,[this,watch]{
+            const int now=fx_code_visits(desk);
+            if (now<0) {watch->stop();emit failed();return;}
+            if (std::exchange(visits,now)!=now) emit visited();
+        });
+        watch->start(200);
+    });
 }
 CodeDesk::~CodeDesk() {
     // Closing waits for the endpoint.
@@ -211,7 +241,13 @@ void CodeDesk::offer(const QString &invitation) {
     words=invitation.toUtf8();
     if (desk) fx_code_offer(desk,bytes(words),size_t(words.size()));
 }
-void CodeSearch::start(const QString &digits,RelayAccess relays) {
+void CodeDesk::withdraw() {
+    words.clear();
+    if (desk) fx_code_offer(desk,bytes(words),0);
+}
+void CodeSearch::start(const QString &digits,RelayAccess relays) {look([digits]{return ofBothDays(digits);},relays);}
+void CodeSearch::start(const QByteArray &secret,RelayAccess relays) {look([secret]{return QList<QByteArray>{secret};},relays);}
+void CodeSearch::look(std::function<QList<QByteArray>()> secrets,RelayAccess relays) {
     cancel();
     Link::hear();
     stop=std::make_shared<std::atomic<quint8>>(quint8(0));
@@ -223,7 +259,7 @@ void CodeSearch::start(const QString &digits,RelayAccess relays) {
         if (answer.size>0) emit found(QString::fromUtf8(answer.text));
         else emit failed(answer.size==-2?Problem::Offline:answer.size==-3?Problem::NoWay:Problem::NotFound);
     });
-    watcher->setFuture(QtConcurrent::run(&pool(),[digits,relays,mine=stop]{return lookUp(digits,relays,*mine);}));
+    watcher->setFuture(QtConcurrent::run(&pool(),[secrets,relays,mine=stop]{return lookUp(secrets(),relays,*mine);}));
 }
 void CodeSearch::cancel() {
     if (stop) stop->store(1);

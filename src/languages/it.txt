@@ -525,6 +525,8 @@ Gamepad
 Modalità privacy
 Chiusura della sessione…
 Altro
+
+
 Serve un nuovo codice
 Questo computer ti fa entrare una sola volta per ogni codice.
 Mostra
@@ -821,6 +823,7 @@ Anche l'altro schermo mostra questo numero. Se è diverso, scegli Rifiuta.
 Si trova su %1 e ha il tuo codice. Consenti solo se sai di chi si tratta.
 Invitato: %1. %2
 Ripresa della sessione…
+
 Ora scegli Consenti sull'altro computer
 Mostra anche questo numero. Se è diverso, scegli Annulla.
 Lì viene chiesto se farti entrare. Hai un minuto.
@@ -897,6 +900,7 @@ Gestisci i tuoi computer
 Codice dell'altro computer
 Dodici cifre. Va bene anche un link di invito.
 Incolla un codice o un link di invito
+
 Il codice è completo. Scegli Connetti.
 Apre SSH verso %1: un terminale, file e tunnel.
 ID host firmato · %1
@@ -925,6 +929,9 @@ Scegli chi può vederlo.
 1 computer
 %1 computer
 Mostra un codice che fa entrare qualcuno.
+
+
+
 Scegli Mostra codice su %1, poi digitalo qui.
 Metti sul desktop
 Impossibile creare un collegamento sul desktop.
@@ -989,6 +996,39 @@ In attesa che %1 ritorni
 La connessione si è interrotta. La sessione continua come approvata se lo stesso dispositivo ritorna in tempo. Nessun altro può usarla.
 1 schermo
 %1 schermi
+
+
+
+
+
+
+
+
+
+
+
+
+Può
+
+
+
+Disattiva
+
+Salva
+
+
+
+
+
+Ricordala su questo computer
+
+
+
+
+
+
+
+
 Si riapre appena risponde: %1
 Non aprire
 %1 non consente più questo computer. Chiedi un nuovo codice.
@@ -1258,6 +1298,7 @@ Statistiche di utilizzo anonime
 telemetria analisi privacy tracciamento impostazioni condividi aptabase
 Avvio e accesso
 avvio accesso login desktop remoto windows password pin
+
 Computer consentiti
 dispositivi consentiti attendibili consenti sempre rimuovi accesso approvazione in qualsiasi momento
 Dimensione testo e contrasto
@@ -1501,11 +1542,12 @@ Dopo una connessione persa
 Chi hai fatto entrare può tornare senza un nuovo codice. Mai dopo che hai terminato la sessione.
 Computer che possono connettersi in qualsiasi momento
 Dispositivi consentiti
+Configura…
+
 SSH per questi computer
 Quelli che possono usare mouse e tastiera possono anche raggiungere il server SSH di qui. Il server chiede comunque un account.
 Tieni attivo questo computer per loro
 Non è raggiungibile mentre è in sospensione. Solo quando è collegato alla corrente. Lo schermo può comunque spegnersi.
-Configura…
 Falli entrare dopo un riavvio, anche prima che qualcuno acceda.
 Consenti ad assistenti come Claude Code o Codex di usare %1 tramite MCP.
 Dimensione testo
@@ -1528,6 +1570,7 @@ Mantiene nitidi i piccoli dettagli in movimento. Sui computer non supportati pas
 Mantiene i colori esatti. Le immagini in movimento possono usare molti dati.
 Mantiene il testo nitido e risparmia dati inviando solo le parti dello schermo che cambiano.
 La tua area di lavoro l'ha disattivato.
+
 Ancora nessuno. Ogni connessione chiede prima. Per far entrare un tuo computer in qualsiasi momento, scegli Fai sempre entrare questo computer quando si connette.
 Può usare questo computer
 Può solo guardare
@@ -1570,7 +1613,6 @@ Il tuo invito privato
 Mostra invito
 Nascondi invito
 Non siete nello stesso posto? Invia invece un link.
-Può
 Usa mouse e tastiera e tutto ciò che condividi.
 Fai sempre entrare questo computer
 Chiedi prima che si riconnetta
@@ -1784,7 +1826,6 @@ Accedi come %1
 Passphrase non corretta.
 Non è stato accettato. Riprova.
 Il server accetta la chiave %1. Inserisci la sua passphrase. Non esce da questo computer.
-Ricordala su questo computer
 Conservata in %1.
 Sblocca
 Senza questa chiave
@@ -1847,7 +1888,6 @@ La porta si apre sul server. Le connessioni a essa arrivano all'indirizzo che in
 127.0.0.1 indica il server stesso. Va bene anche qualsiasi altro computer che esso può raggiungere.
 Apri tunnel
 Inserisci un nome o un indirizzo, senza URL.
-Disattiva
 Impossibile configurarlo. Usa la cartella completa di NovaDesk e approva la richiesta di Windows come amministratore.
 Impossibile disattivarlo. Approva la richiesta di Windows come amministratore.
 L'accesso prima del login è attivo. %1 può raggiungere questo PC dopo un riavvio, nella schermata di accesso e quando è bloccato. Lì Windows chiede comunque una password.
@@ -1968,7 +2008,6 @@ Solo queste persone (facoltativo)
 Consenti il controllo di tastiera e mouse
 I criteri del team consentono solo la visualizzazione.
 Finché NovaDesk è aperto e hai effettuato l'accesso qui, le persone che scegli possono connettersi senza chiedere. Le persone indicate devono far parte anche di un gruppo scelto. Un avviso nomina chi è connesso e permette di terminare la sessione. Disattivando questa opzione una sessione in corso termina subito.
-Salva
 Dai un nome a questo computer e scegli fino a 32 gruppi con nomi validi.
 L'assistenza non presidiata richiede X11. Il selettore di schermo di Wayland chiede a qualcuno ogni volta.
 Salvataggio…

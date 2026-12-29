@@ -4,6 +4,7 @@
 #include <QList>
 #include <QObject>
 #include <atomic>
+#include <functional>
 #include <memory>
 class QUdpSocket;
 
@@ -15,6 +16,12 @@ namespace nova {
 struct Code {
     static constexpr int length=12;
     static QString create();
+    // The permanent ID of a computer. It starts with 0, as no short-lived code does.
+    static QString createLasting();
+    static bool lasting(const QString &digits) {return valid(digits) && digits[0]=='0';}
+    // The same 64 bytes as secret(), from a permanent ID and its password. It
+    // stays the same every day. Takes about a third of a second, on purpose.
+    static QByteArray secret(const QString &digits,const QString &password);
     // The digits of any script in what someone typed or pasted, without the
     // spaces and dashes between them. Empty if there is anything else.
     static QString digits(const QString &text);
@@ -36,10 +43,15 @@ class CodeDesk final : public QObject {
     Q_OBJECT
 public:
     explicit CodeDesk(RelayAccess relays,QObject *parent=nullptr);
+    // For a permanent ID: whoever proves the secret is announced with visited()
+    // and waits for offer().
+    CodeDesk(const QByteArray &secret,RelayAccess relays,QObject *parent=nullptr);
     ~CodeDesk() override;
     QString code() const {return digits;}
     void offer(const QString &invitation);
+    void withdraw(); // Later visitors wait again.
 signals:
+    void visited();
     void failed(); // Nobody can find the code.
 private:
     void open(const QByteArray &secret);
@@ -49,6 +61,7 @@ private:
     void *desk=nullptr;
     QUdpSocket *nearby=nullptr;
     QByteArray tag,words;
+    int visits=0;
 };
 // Viewer: finds the invitation behind a code.
 class CodeSearch final : public QObject {
@@ -59,11 +72,13 @@ public:
     explicit CodeSearch(QObject *parent=nullptr):QObject(parent) {}
     ~CodeSearch() override {cancel();}
     void start(const QString &digits,RelayAccess relays);
+    void start(const QByteArray &secret,RelayAccess relays); // Of a permanent ID.
     void cancel();
 signals:
     void found(QString invitation);
     void failed(nova::CodeSearch::Problem problem);
 private:
+    void look(std::function<QList<QByteArray>()> secrets,RelayAccess relays);
     std::shared_ptr<std::atomic<quint8>> stop;
 };
 }

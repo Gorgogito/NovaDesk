@@ -525,6 +525,8 @@ Gamepads
 Datenschutzmodus
 Besuch wird beendet…
 Mehr
+
+
 Neuer Code nötig
 Dieser Computer lässt Sie pro Code einmal ein.
 Anzeigen
@@ -821,6 +823,7 @@ Der andere Bildschirm zeigt diese Zahl auch. Wenn sie abweicht, wählen Sie „A
 Die Anfrage kommt von %1 mit Ihrem Code. Erlauben Sie nur, wenn Sie wissen, wer das ist.
 %1 eingeladen. %2
 Der Besuch wird fortgesetzt…
+
 Wählen Sie jetzt am anderen Computer „Erlauben“
 Er zeigt diese Zahl auch. Wenn sie abweicht, wählen Sie „Abbrechen“.
 Dort wird gefragt, ob Sie hereindürfen. Sie haben eine Minute.
@@ -897,6 +900,7 @@ Ihre Computer verwalten
 Code vom anderen Computer
 Zwölf Ziffern. Ein Einladungslink geht auch.
 Code oder Einladungslink einfügen
+
 Der Code ist vollständig. Wählen Sie „Verbinden“.
 Öffnet SSH zu %1: Terminal, Dateien und Tunnel.
 Signierte Host-ID · %1
@@ -925,6 +929,9 @@ Wählen Sie, wer ihn sehen darf.
 1 Computer
 %1 Computer
 Zeigt einen Code, der jemanden hereinlässt.
+
+
+
 Wählen Sie auf %1 „Code anzeigen“ und geben Sie den Code hier ein.
 Auf den Desktop legen
 Auf dem Desktop konnte keine Verknüpfung erstellt werden.
@@ -989,6 +996,39 @@ Warten, bis %1 zurückkommt
 Die Verbindung wurde unterbrochen. Der Besuch läuft wie genehmigt weiter, wenn dasselbe Gerät rechtzeitig zurückkommt. Niemand sonst kann ihn nutzen.
 1 Bildschirm
 %1 Bildschirme
+
+
+
+
+
+
+
+
+
+
+
+
+Die Gegenseite darf
+
+
+
+Ausschalten
+
+Speichern
+
+
+
+
+
+Auf diesem Computer merken
+
+
+
+
+
+
+
+
 Öffnet sich wieder, sobald der Computer antwortet: %1
 Nicht öffnen
 %1 erlaubt diesen Computer nicht mehr. Bitten Sie um einen neuen Code.
@@ -1258,6 +1298,7 @@ Anonyme Nutzungsstatistik
 telemetrie analyse datenschutz tracking einstellungen teilen aptabase
 Start und Anmeldung
 start login anmeldung booten remotedesktop windows passwort pin
+
 Erlaubte Computer
 erlaubte geräte vertraut immer erlauben entfernen zugriff bestätigung jederzeit
 Textgröße und Kontrast
@@ -1501,11 +1542,12 @@ Nach einer unterbrochenen Verbindung
 Wen Sie hereingelassen haben, kann ohne neuen Code zurückkommen. Niemals, nachdem Sie die Sitzung beendet haben.
 Computer, die sich jederzeit verbinden können
 Erlaubte Geräte
+Einrichten…
+
 SSH für diese Computer
 Wer Maus und Tastatur benutzen darf, kann auch den SSH-Server hier erreichen. Dieser verlangt weiterhin ein Konto.
 Diesen Computer für sie wach halten
 Im Ruhezustand ist er nicht erreichbar. Nur bei Netzbetrieb. Der Bildschirm kann sich trotzdem ausschalten.
-Einrichten…
 Nach einem Neustart hereinlassen, auch bevor sich jemand anmeldet.
 Assistenten wie Claude Code oder Codex erlauben, %1 über MCP zu bedienen.
 Textgröße
@@ -1528,6 +1570,7 @@ Hält kleine Details in Bewegung klar. Wechselt auf nicht unterstützten Compute
 Hält Farben exakt. Bewegte Bilder können viele Daten verbrauchen.
 Hält Text scharf und spart Daten, indem nur die geänderten Teile des Bildschirms gesendet werden.
 Ihr Arbeitsbereich hat das ausgeschaltet.
+
 Noch keine. Jede Verbindung fragt zuerst. Um einen eigenen Computer jederzeit hereinzulassen, wählen Sie bei seiner Verbindung „Diesen Computer immer einlassen“.
 Darf diesen Computer verwenden
 Darf nur zusehen
@@ -1570,7 +1613,6 @@ Ihre private Einladung
 Einladung anzeigen
 Einladung ausblenden
 Nicht am selben Ort? Senden Sie stattdessen einen Link.
-Die Gegenseite darf
 Sie verwendet Maus und Tastatur und alles, was Sie sonst noch teilen.
 Diesen Computer immer einlassen
 Vor der nächsten Verbindung fragen
@@ -1784,7 +1826,6 @@ Als %1 anmelden
 Diese Passphrase war nicht richtig.
 Das wurde nicht akzeptiert. Versuchen Sie es erneut.
 Der Server akzeptiert den Schlüssel %1. Geben Sie seine Passphrase ein. Sie verlässt diesen Computer nicht.
-Auf diesem Computer merken
 Gespeichert in %1.
 Entsperren
 Ohne diesen Schlüssel
@@ -1847,7 +1888,6 @@ Der Port öffnet sich auf dem Server. Verbindungen dorthin kommen an der Adresse
 127.0.0.1 meint den Server selbst. Jeder andere Computer, den er erreicht, geht auch.
 Tunnel öffnen
 Geben Sie einen Namen oder eine Adresse ein, ohne URL.
-Ausschalten
 Die Einrichtung ist fehlgeschlagen. Verwenden Sie den vollständigen NovaDesk-Ordner und bestätigen Sie die Windows-Abfrage als Administrator.
 Ausschalten fehlgeschlagen. Bestätigen Sie die Windows-Abfrage als Administrator.
 Der Zugriff vor der Anmeldung ist an. %1 kann diesen PC nach einem Neustart, am Anmeldebildschirm und bei gesperrtem PC erreichen. Windows verlangt dort weiterhin ein Passwort.
@@ -1968,7 +2008,6 @@ Nur diese Personen (optional)
 Steuerung mit Tastatur und Maus erlauben
 Die Teamrichtlinie erlaubt nur Ansehen.
 Solange NovaDesk hier geöffnet und angemeldet ist, können sich die gewählten Personen ohne Nachfrage verbinden. Namentlich genannte Personen müssen auch in einer gewählten Gruppe sein. Ein Hinweis nennt, wer verbunden ist, und kann den Besuch beenden. Ausschalten beendet einen laufenden Besuch sofort.
-Speichern
 Benennen Sie diesen Computer und wählen Sie bis zu 32 Gruppen mit gültigen Namen.
 Unbeaufsichtigter Support benötigt X11. Die Bildschirmauswahl von Wayland fragt jedes Mal jemanden.
 Wird gespeichert…

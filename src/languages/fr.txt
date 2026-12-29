@@ -525,6 +525,8 @@ Manettes
 Mode confidentialité
 Fin de la session…
 Plus
+
+
 Nouveau code requis
 Cet ordinateur vous laisse entrer une seule fois par code.
 Afficher
@@ -821,6 +823,7 @@ L’autre écran affiche aussi ce nombre. S’il est différent, choisissez Refu
 La demande vient de %1 et a votre code. N’autorisez que si vous savez qui c’est.
 %1 a reçu une invitation. %2
 Reprise de la session…
+
 Choisissez maintenant Autoriser sur l’autre ordinateur
 Il affiche aussi ce nombre. S’il est différent, choisissez Annuler.
 La question s’affiche là-bas pour savoir s’il faut vous laisser entrer. Vous avez une minute.
@@ -897,6 +900,7 @@ Gérer vos ordinateurs
 Code de l’autre ordinateur
 Douze chiffres. Un lien d’invitation fonctionne aussi.
 Collez un code ou un lien d’invitation
+
 Le code est complet. Choisissez Se connecter.
 Ouvre SSH vers %1 : un terminal, des fichiers et des tunnels.
 ID d’hôte signé · %1
@@ -925,6 +929,9 @@ Choisissez qui peut le voir.
 1 ordinateur
 %1 ordinateurs
 Affiche un code qui permet à quelqu’un d’entrer.
+
+
+
 Choisissez Afficher le code sur %1, puis saisissez-le ici.
 Placer sur le bureau
 Impossible de créer un raccourci sur le bureau.
@@ -989,6 +996,39 @@ En attente du retour de %1
 La connexion a été perdue. La session continue telle qu’approuvée si le même appareil revient à temps. Personne d’autre ne peut l’utiliser.
 1 écran
 %1 écrans
+
+
+
+
+
+
+
+
+
+
+
+
+Cette personne peut
+
+
+
+Désactiver
+
+Enregistrer
+
+
+
+
+
+La mémoriser sur cet ordinateur
+
+
+
+
+
+
+
+
 Se rouvre dès que l’ordinateur répond : %1
 Ne pas ouvrir
 %1 n’autorise plus cet ordinateur. Demandez un nouveau code.
@@ -1258,6 +1298,7 @@ Statistiques d’utilisation anonymes
 télémétrie analyses confidentialité suivi réglages partager aptabase
 Démarrage et ouverture de session
 démarrage session amorçage bureau à distance windows mot de passe code pin
+
 Ordinateurs autorisés
 autorisés appareils fiables toujours autoriser retirer accès approbation à tout moment
 Taille du texte et contraste
@@ -1501,11 +1542,12 @@ Après une connexion perdue
 Une personne que vous avez laissée entrer peut revenir sans nouveau code. Jamais après que vous avez mis fin à la session.
 Ordinateurs pouvant se connecter à tout moment
 Appareils autorisés
+Configurer…
+
 SSH pour ces ordinateurs
 Ceux qui peuvent utiliser la souris et le clavier peuvent aussi accéder au serveur SSH d’ici. Celui-ci demande toujours un compte.
 Garder cet ordinateur éveillé pour eux
 Il est injoignable en veille. Uniquement lorsqu’il est branché. L’écran peut tout de même s’éteindre.
-Configurer…
 Les laisser entrer après un redémarrage, même avant toute ouverture de session.
 Permettre à des assistants comme Claude Code ou Codex de piloter %1 via MCP.
 Taille du texte
@@ -1528,6 +1570,7 @@ Garde les petits détails nets pendant les mouvements. Passe à Équilibré sur 
 Garde les couleurs exactes. Les images en mouvement peuvent consommer beaucoup de données.
 Garde le texte net et économise les données en n’envoyant que les parties de l’écran qui changent.
 Votre espace de travail a désactivé cette option.
+
 Aucun pour l’instant. Chaque connexion demande d’abord. Pour laisser entrer l’un de vos ordinateurs à tout moment, choisissez Toujours laisser entrer cet ordinateur quand il se connecte.
 Peut utiliser cet ordinateur
 Peut seulement regarder
@@ -1570,7 +1613,6 @@ Votre invitation privée
 Montrer l’invitation
 Masquer l’invitation
 Pas au même endroit ? Envoyez plutôt un lien.
-Cette personne peut
 Elle utilise la souris et le clavier, et tout ce que vous partagez d’autre.
 Toujours laisser entrer cet ordinateur
 Demander avant une nouvelle connexion
@@ -1784,7 +1826,6 @@ S’identifier en tant que %1
 Cette phrase secrète est incorrecte.
 Cela n’a pas été accepté. Réessayez.
 Le serveur accepte la clé %1. Saisissez sa phrase secrète. Elle ne quitte pas cet ordinateur.
-La mémoriser sur cet ordinateur
 Conservée dans %1.
 Déverrouiller
 Sans cette clé
@@ -1847,7 +1888,6 @@ Le port s’ouvre sur le serveur. Les connexions vers lui arrivent à l’adress
 127.0.0.1 désigne le serveur lui-même. Tout autre ordinateur qu’il peut atteindre fonctionne aussi.
 Ouvrir le tunnel
 Saisissez un nom ou une adresse, sans URL.
-Désactiver
 Impossible de le configurer. Utilisez le dossier NovaDesk complet et approuvez l’invite Windows en tant qu’administrateur.
 Impossible de le désactiver. Approuvez l’invite Windows en tant qu’administrateur.
 L’accès avant ouverture de session est activé. %1 peut joindre ce PC après un redémarrage, sur l’écran d’ouverture de session et lorsqu’il est verrouillé. Windows y demande toujours un mot de passe.
@@ -1968,7 +2008,6 @@ Seulement ces personnes (facultatif)
 Autoriser le contrôle du clavier et de la souris
 La politique d’équipe autorise seulement l’affichage.
 Tant que NovaDesk est ouvert avec votre identification ici, les personnes que vous choisissez peuvent se connecter sans demander. Les personnes nommées doivent aussi faire partie d’un groupe choisi. Un avis indique qui est connecté et permet de mettre fin à la session. Désactiver cette option met immédiatement fin à une session en cours.
-Enregistrer
 Nommez cet ordinateur et choisissez jusqu’à 32 groupes avec des noms valides.
 L’assistance sans surveillance nécessite X11. Le sélecteur d’écran Wayland demande à quelqu’un à chaque fois.
 Enregistrement…

@@ -86,6 +86,18 @@ private:
     std::unique_ptr<CodeDesk> desk;
     std::unique_ptr<CodeSearch> search;
     void joinCode(const QString &digits);
+    // Shows that it looks, and then hands over the invitation or the problem.
+    void lookFor(std::function<void(CodeSearch &,RelayAccess)> begin,std::function<void(const QString &)> found,std::function<void(int)> failed);
+    // A permanent ID with a password, where nobody chooses Allow. See idaccess.h.
+    std::unique_ptr<CodeDesk> idDesk;
+    RelayAccess idRelays=RelayAccess::Disabled;
+    bool byId=false; // The session or attempt at hand came about that way.
+    void tendIdAccess();
+    void openIdAccess();
+    void admitById();
+    void joinById(const QString &id,bool ask=false);
+    void lookForId(const QString &id,const QByteArray &secret,bool keep);
+    QLabel *idNote=nullptr;
     void codeFailed(int problem);
     void shapeCode();
     void fitPaste();

@@ -525,6 +525,8 @@ Pady do gier
 Tryb prywatności
 Kończenie wizyty…
 Więcej
+
+
 Potrzebny nowy kod
 Ten komputer wpuszcza jeden raz na każdy kod.
 Pokaż
@@ -821,6 +823,7 @@ Na drugim ekranie też widać ten numer. Jeśli jest inny, wybierz Odrzuć.
 Łączy się z %1 i ma Twój kod. Zezwól tylko, jeśli wiesz, kto to.
 Wysłano zaproszenie: %1. %2
 Kontynuowanie wizyty…
+
 Teraz wybierz Zezwól na drugim komputerze
 Widać tam też ten numer. Jeśli jest inny, wybierz Anuluj.
 Tam pojawia się pytanie, czy Cię wpuścić. Masz minutę.
@@ -897,6 +900,7 @@ Zarządzaj swoimi komputerami
 Kod z drugiego komputera
 Dwanaście cyfr. Link z zaproszeniem też działa.
 Wklej kod lub link z zaproszeniem
+
 To pełny kod. Wybierz Połącz.
 Otwiera SSH do %1: terminal, pliki i tunele.
 Podpisany identyfikator hosta · %1
@@ -925,6 +929,9 @@ Wybierz, kto może to zobaczyć.
 1 komputer
 Komputery: %1
 Wyświetla kod, który pozwala komuś wejść.
+
+
+
 Wybierz Pokaż kod na %1, a potem wpisz go tutaj.
 Umieść na pulpicie
 Nie można utworzyć skrótu na pulpicie.
@@ -989,6 +996,39 @@ Czekanie na powrót: %1
 Połączenie zostało utracone. Wizyta będzie trwać dalej zgodnie z zatwierdzeniem, jeśli to samo urządzenie wróci na czas. Nikt inny nie może z niej skorzystać.
 1 ekran
 Ekrany: %1
+
+
+
+
+
+
+
+
+
+
+
+
+Druga strona może
+
+
+
+Wyłącz
+
+Zapisz
+
+
+
+
+
+Zapamiętaj na tym komputerze
+
+
+
+
+
+
+
+
 Otworzy się ponownie, gdy tylko odpowie: %1
 Nie otwieraj
 %1 już nie zezwala temu komputerowi. Poproś o nowy kod.
@@ -1258,6 +1298,7 @@ Anonimowe statystyki użycia
 telemetria analityka prywatność śledzenie ustawienia udostępnianie aptabase
 Uruchamianie i logowanie
 start logowanie rozruch pulpit zdalny windows hasło pin
+
 Dozwolone komputery
 dozwolone urządzenia zaufane zawsze zezwalaj usuń dostęp zatwierdzanie w każdej chwili
 Rozmiar tekstu i kontrast
@@ -1501,11 +1542,12 @@ Po utracie połączenia
 Wpuszczona osoba może wrócić bez nowego kodu. Nigdy po zakończeniu sesji przez Ciebie.
 Komputery, które mogą łączyć się w każdej chwili
 Dozwolone urządzenia
+Skonfiguruj…
+
 SSH dla tych komputerów
 Te, które mogą używać myszy i klawiatury, mają też dostęp do tutejszego serwera SSH. Serwer nadal wymaga konta.
 Nie usypiaj tego komputera ze względu na nie
 W uśpieniu jest nieosiągalny. Tylko przy podłączonym zasilaniu. Ekran nadal może się wyłączyć.
-Skonfiguruj…
 Wpuszczaj po ponownym uruchomieniu, także zanim ktokolwiek się zaloguje.
 Pozwól asystentom, takim jak Claude Code czy Codex, obsługiwać %1 przez MCP.
 Rozmiar tekstu
@@ -1528,6 +1570,7 @@ Zachowuje wyraźne drobne szczegóły w ruchu. Na nieobsługiwanych komputerach 
 Zachowuje dokładne kolory. Ruchome obrazy mogą zużywać dużo danych.
 Zachowuje ostry tekst i oszczędza dane, wysyłając tylko zmieniające się części ekranu.
 Twoja przestrzeń robocza to wyłączyła.
+
 Jeszcze żadnych. Każde połączenie najpierw pyta. Aby wpuszczać jeden ze swoich komputerów w każdej chwili, wybierz Zawsze wpuszczaj ten komputer, gdy się łączy.
 Może korzystać z tego komputera
 Może tylko oglądać
@@ -1570,7 +1613,6 @@ Twoje prywatne zaproszenie
 Pokaż zaproszenie
 Ukryj zaproszenie
 Nie jesteście w tym samym miejscu? Wyślij link.
-Druga strona może
 Używa myszy i klawiatury oraz wszystkiego, co jeszcze udostępnisz.
 Zawsze wpuszczaj ten komputer
 Pytaj przed ponownym połączeniem
@@ -1784,7 +1826,6 @@ Zaloguj się jako %1
 To hasło klucza było błędne.
 Nie przyjęto. Spróbuj ponownie.
 Serwer przyjmuje klucz %1. Wpisz jego hasło. Nie opuszcza ono tego komputera.
-Zapamiętaj na tym komputerze
 Przechowywane w %1.
 Odblokuj
 Bez tego klucza
@@ -1847,7 +1888,6 @@ Port otwiera się na serwerze. Połączenia z nim trafiają pod adres wpisany tu
 127.0.0.1 oznacza sam serwer. Może to być też każdy inny komputer, który jest z niego osiągalny.
 Otwórz tunel
 Wpisz nazwę lub adres, bez URL.
-Wyłącz
 Nie można skonfigurować. Użyj kompletnego folderu NovaDesk i zatwierdź monit Windows jako administrator.
 Nie można wyłączyć. Zatwierdź monit Windows jako administrator.
 Dostęp przed zalogowaniem jest włączony. %1 może połączyć się z tym komputerem PC po ponownym uruchomieniu, na ekranie logowania i gdy jest zablokowany. Windows nadal wymaga tam hasła.
@@ -1968,7 +2008,6 @@ Tylko te osoby (opcjonalnie)
 Zezwalaj na sterowanie klawiaturą i myszą
 Zasady zespołu pozwalają tylko na podgląd.
 Gdy NovaDesk jest tutaj otwarty i zalogowany, wybrane osoby mogą łączyć się bez pytania. Wskazane osoby muszą też należeć do wybranej grupy. Powiadomienie pokazuje, kto jest połączony, i pozwala zakończyć wizytę. Wyłączenie tej opcji od razu kończy trwającą wizytę.
-Zapisz
 Nazwij ten komputer i wybierz do 32 grup o prawidłowych nazwach.
 Pomoc bez nadzoru wymaga X11. Wybór ekranu w Wayland za każdym razem pyta kogoś o zgodę.
 Zapisywanie…
